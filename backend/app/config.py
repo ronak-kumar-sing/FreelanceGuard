@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Never commit .env. See .env.example.
@@ -16,6 +17,15 @@ class Settings(BaseSettings):
     app_env: Literal["dev", "test", "prod"] = "dev"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     database_url: str = "postgresql+psycopg:///dealguard"
+
+    llm_provider: Literal["ollama", "gemini"] = "ollama"
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen3:4b"
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-3.5-flash-lite"
+    llm_timeout_seconds: int = 120
+    llm_max_input_chars: int = 60_000
+    clarity_gate_required: bool = True
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,

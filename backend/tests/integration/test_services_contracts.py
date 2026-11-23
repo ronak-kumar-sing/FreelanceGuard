@@ -64,7 +64,7 @@ def setup_seed_users(db_session: Session) -> None:
 def test_create_deal_makes_version_one_accepted_by_client(db_session: Session) -> None:
     """Test that creating a deal produces version 1 accepted by the client."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
 
     assert deal_row.status == DealStatus.DRAFT
     assert deal_row.client_id == CLIENT_ID
@@ -87,7 +87,7 @@ def test_create_deal_makes_version_one_accepted_by_client(db_session: Session) -
 def test_freelancer_accept_locks_and_creates_milestones(db_session: Session) -> None:
     """Test that freelancer acceptance locks the deal and creates milestone rows."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
 
     version = accept_version(db_session, deal_row.id, FREELANCER_ID, 1, contract_hash(deal), NOW)
 
@@ -126,7 +126,7 @@ def test_freelancer_accept_locks_and_creates_milestones(db_session: Session) -> 
 def test_accept_with_wrong_hash_is_refused(db_session: Session) -> None:
     """Test that accepting a version with an incorrect hash raises ContractError."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
 
     with pytest.raises(ContractError, match="This version changed: read it again before accepting"):
         accept_version(db_session, deal_row.id, FREELANCER_ID, 1, "0" * 64, NOW)
@@ -135,10 +135,10 @@ def test_accept_with_wrong_hash_is_refused(db_session: Session) -> None:
 def test_accept_old_version_is_refused(db_session: Session) -> None:
     """Test that accepting a superseded version of a contract is refused."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
 
     v2_deal = dataclasses.replace(deal, title="Brand kit for a cafe (updated)")
-    propose_version(db_session, deal_row.id, FREELANCER_ID, v2_deal, NOW)
+    propose_version(db_session, deal_row.id, FREELANCER_ID, v2_deal, NOW, clarity_required=False)
 
     with pytest.raises(ContractError, match="Only the latest version can be accepted"):
         accept_version(db_session, deal_row.id, CLIENT_ID, 1, contract_hash(deal), NOW)
@@ -147,7 +147,7 @@ def test_accept_old_version_is_refused(db_session: Session) -> None:
 def test_expired_proposal_is_refused(db_session: Session) -> None:
     """Test that accepting a proposal older than 7 days raises ContractError."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
 
     with pytest.raises(ContractError, match="This proposal expired: propose a new version"):
         accept_version(
@@ -163,7 +163,7 @@ def test_expired_proposal_is_refused(db_session: Session) -> None:
 def test_stranger_gets_access_denied(db_session: Session) -> None:
     """Test that an unrelated user cannot interact with a deal."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
 
     stranger = User(
         id=uuid.uuid4(),
@@ -180,7 +180,7 @@ def test_stranger_gets_access_denied(db_session: Session) -> None:
 def test_admin_cannot_accept(db_session: Session) -> None:
     """Test that an administrator cannot accept a proposed deal version."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
 
     with pytest.raises(ContractError, match="Only the client or the freelancer can do this"):
         accept_version(db_session, deal_row.id, ADMIN_ID, 1, contract_hash(deal), NOW)
@@ -189,17 +189,17 @@ def test_admin_cannot_accept(db_session: Session) -> None:
 def test_cannot_propose_after_lock(db_session: Session) -> None:
     """Test that proposing a new contract version after lock is refused."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
     accept_version(db_session, deal_row.id, FREELANCER_ID, 1, contract_hash(deal), NOW)
 
     with pytest.raises(ContractError, match="Deal is locked: the contract cannot change"):
-        propose_version(db_session, deal_row.id, CLIENT_ID, deal, NOW)
+        propose_version(db_session, deal_row.id, CLIENT_ID, deal, NOW, clarity_required=False)
 
 
 def test_cannot_change_currency_in_new_version(db_session: Session) -> None:
     """Test that changing currency in a subsequent proposal raises ContractError."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
 
     jpy_milestone = Milestone(
         title="Logo design",
@@ -215,13 +215,15 @@ def test_cannot_change_currency_in_new_version(db_session: Session) -> None:
     )
 
     with pytest.raises(ContractError, match="Country and currency cannot change in a new version"):
-        propose_version(db_session, deal_row.id, FREELANCER_ID, jpy_deal, NOW)
+        propose_version(
+            db_session, deal_row.id, FREELANCER_ID, jpy_deal, NOW, clarity_required=False
+        )
 
 
 def test_fund_needs_money(db_session: Session) -> None:
     """Test that funding without wallet balance raises InsufficientFundsError."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
     accept_version(db_session, deal_row.id, FREELANCER_ID, 1, contract_hash(deal), NOW)
 
     stmt = (
@@ -241,7 +243,7 @@ def test_fund_needs_money(db_session: Session) -> None:
 def test_full_happy_path(db_session: Session) -> None:
     """Test complete contract lifecycle from lock to completion and verify balances."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
     accept_version(db_session, deal_row.id, FREELANCER_ID, 1, contract_hash(deal), NOW)
 
     provider = SimulatedPaymentProvider()
@@ -283,7 +285,7 @@ def test_full_happy_path(db_session: Session) -> None:
 def test_revision_limit_from_terms(db_session: Session) -> None:
     """Test that requesting more revisions than permitted by terms raises TransitionError."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
     accept_version(db_session, deal_row.id, FREELANCER_ID, 1, contract_hash(deal), NOW)
 
     provider = SimulatedPaymentProvider()
@@ -311,7 +313,7 @@ def test_revision_limit_from_terms(db_session: Session) -> None:
 def test_cancel_refund_after_ghosted(db_session: Session) -> None:
     """Test that client receives escrow refund after marking milestone ghosted."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
     accept_version(db_session, deal_row.id, FREELANCER_ID, 1, contract_hash(deal), NOW)
 
     provider = SimulatedPaymentProvider()
@@ -352,13 +354,13 @@ def test_same_user_cannot_be_both_sides(db_session: Session) -> None:
     """Test that a user cannot be both client and freelancer on a deal."""
     deal = make_brand_kit_deal()
     with pytest.raises(ContractError, match="Client and freelancer must be different users"):
-        create_deal(db_session, CLIENT_ID, CLIENT_ID, deal, NOW)
+        create_deal(db_session, CLIENT_ID, CLIENT_ID, deal, NOW, clarity_required=False)
 
 
 def test_cannot_accept_twice(db_session: Session) -> None:
     """Test that a user cannot accept a contract version they have already accepted."""
     deal = make_brand_kit_deal()
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
 
     with pytest.raises(ContractError, match="You already accepted this version"):
         accept_version(db_session, deal_row.id, CLIENT_ID, 1, contract_hash(deal), NOW)
@@ -370,7 +372,7 @@ def test_custom_revision_limit_is_used(db_session: Session) -> None:
         make_brand_kit_deal(),
         terms=ContractTerms(revisions_per_milestone=1),
     )
-    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW)
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
     accept_version(db_session, deal_row.id, FREELANCER_ID, 1, contract_hash(deal), NOW)
 
     provider = SimulatedPaymentProvider()

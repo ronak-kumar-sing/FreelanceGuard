@@ -9,7 +9,8 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
 
 import app as app_package
-from app.api import deals
+from app.ai.llm_client import LLMClient
+from app.api import ai, deals
 from app.config import Settings, get_settings
 from app.db.session import make_engine, make_session_factory
 from app.domain.hashing import ChainError
@@ -31,6 +32,7 @@ class HealthResponse(BaseModel):
 def create_app(
     settings: Settings | None = None,
     session_factory: sessionmaker[Session] | None = None,
+    llm_client: LLMClient | None = None,
 ) -> FastAPI:
     """Create and configure the DealGuard FastAPI application."""
     settings = settings or get_settings()
@@ -43,7 +45,9 @@ def create_app(
     application = FastAPI(title="DealGuard API", version=app_package.__version__)
     application.state.settings = settings
     application.state.session_factory = session_factory
+    application.state.llm_client = llm_client
     application.include_router(deals.router)
+    application.include_router(ai.router)
 
     def lookup_error_handler(request: Request, exc: LookupError) -> JSONResponse:
         return JSONResponse(status_code=404, content={"detail": str(exc)})

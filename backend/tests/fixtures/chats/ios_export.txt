@@ -1,0 +1,8 @@
+[12/11/26, 10:14:00 AM] Messages and calls are end-to-end encrypted.
+[12/11/26, 10:15:10 AM] Asha: Hi Kenji, I need a bilingual portfolio website in Tokyo.
+Here are my contact details:
+Phone: +91 98765 43210 and email: asha@example.test
+[12/11/26, 10:16:20 AM] Kenji: Konnichiwa Asha! I can build that for you.
+[12/11/26, 10:17:45 AM] Asha: Perfect. Milestone 1: homepage and about page for ¥80,000 by 2026-12-15.
+[12/11/26, 10:18:30 AM] Kenji: Understood, ¥80,000 for the initial pages sounds good.
+[12/11/26, 10:19:00 AM] Asha: Let's proceed with this agreement.

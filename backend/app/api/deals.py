@@ -3,7 +3,7 @@
 import logging
 from uuid import UUID
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Request, status
 from sqlalchemy import or_, select
 
 from app.api.deps import CurrentUserId, DbSession, Now
@@ -50,6 +50,7 @@ def create_new_deal(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    request: Request,
 ) -> DealDetailOut:
     """Create a new deal with the caller as client."""
     deal_row = create_deal(
@@ -58,6 +59,7 @@ def create_new_deal(
         freelancer_id=body.freelancer_id,
         deal=body.to_domain(),
         now=now,
+        clarity_required=request.app.state.settings.clarity_gate_required,
     )
     logger.info("Deal created: %s", deal_row.id)
     return DealDetailOut.from_deal(session, deal_row)
@@ -118,6 +120,7 @@ def propose_new_version(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    request: Request,
 ) -> VersionOut:
     """Propose a new contract version for an existing draft deal."""
     version = propose_version(
@@ -126,6 +129,7 @@ def propose_new_version(
         user_id=current_user,
         deal=body.to_domain(),
         now=now,
+        clarity_required=request.app.state.settings.clarity_gate_required,
     )
     logger.info("Version %s proposed for deal %s", version.number, deal_id)
     return VersionOut.from_row(version)

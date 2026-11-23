@@ -8,6 +8,8 @@ from uuid import UUID
 from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
+from app.ai.factory import make_llm_client
+from app.ai.llm_client import LLMClient
 from app.db.models import User
 
 
@@ -65,3 +67,15 @@ def current_user_id(
 
 
 CurrentUserId = Annotated[UUID, Depends(current_user_id, scope="function")]
+
+
+def get_llm_client(request: Request) -> LLMClient:
+    """Provide the application LLM client, instantiating it lazily if not provided."""
+    client = getattr(request.app.state, "llm_client", None)
+    if client is None:
+        client = make_llm_client(request.app.state.settings)
+        request.app.state.llm_client = client
+    return client
+
+
+LLM = Annotated[LLMClient, Depends(get_llm_client)]

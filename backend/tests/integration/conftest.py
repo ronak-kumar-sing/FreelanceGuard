@@ -8,7 +8,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.api.deps import get_db, get_now
+from app.ai.testing import FakeLLMClient
+from app.api.deps import get_db, get_llm_client, get_now
 from app.config import Settings
 from app.db.seed import seed_users
 from app.main import create_app
@@ -28,7 +29,7 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
 
     session_factory: sessionmaker[Session] = sessionmaker(bind=db_session.get_bind())
     app = create_app(
-        settings=Settings(_env_file=None, app_env="test"),
+        settings=Settings(_env_file=None, app_env="test", clarity_gate_required=False),
         session_factory=session_factory,
     )
 
@@ -45,6 +46,50 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
 
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_now] = override_get_now
+
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+@pytest.fixture
+def fake_llm() -> FakeLLMClient:
+    """Provide a FakeLLMClient that tests can populate with responses."""
+    return FakeLLMClient([])
+
+
+@pytest.fixture
+def gated_client(
+    db_session: Session,
+    fake_llm: FakeLLMClient,
+) -> Generator[TestClient, None, None]:
+    """Provide a TestClient with clarity_gate_required=True and fake_llm injected."""
+    seed_users(db_session)
+    db_session.commit()
+
+    session_factory: sessionmaker[Session] = sessionmaker(bind=db_session.get_bind())
+    app = create_app(
+        settings=Settings(_env_file=None, app_env="test", clarity_gate_required=True),
+        session_factory=session_factory,
+        llm_client=fake_llm,
+    )
+
+    def override_get_db() -> Generator[Session, None, None]:
+        try:
+            yield db_session
+            db_session.commit()
+        except Exception:
+            db_session.rollback()
+            raise
+
+    def override_get_now() -> datetime:
+        return FIXED_NOW
+
+    def override_get_llm_client() -> FakeLLMClient:
+        return fake_llm
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_now] = override_get_now
+    app.dependency_overrides[get_llm_client] = override_get_llm_client
 
     with TestClient(app) as test_client:
         yield test_client

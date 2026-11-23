@@ -1,0 +1,8 @@
+12/11/26, 10:14 - Messages and calls are end-to-end encrypted.
+12/11/26, 10:15 - Asha: Hi Ravi, I need a new brand design for my cafe.
+Can you do a logo and a menu card?
+Reach me at +91 98765 43210 or asha@example.test.
+12/11/26, 10:16 - Ravi: Hi Asha, yes I can design both!
+12/11/26, 10:18 - Asha: Great! First milestone is logo design for ₹15,000 by next Friday.
+12/11/26, 10:19 - Asha: Second milestone is menu card layout for ₹5,000 due in two weeks.
+12/11/26, 10:20 - Ravi: Deal! I will start on the logo today.

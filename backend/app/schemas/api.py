@@ -4,7 +4,7 @@ from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -221,3 +221,58 @@ class EventOut(BaseModel):
             hash=row.hash,
             created_at=row.created_at,
         )
+
+
+class ChatToDealIn(BaseModel):
+    """Schema for chat text input to generate a draft deal."""
+
+    chat_text: str = Field(max_length=60_000)
+
+
+class ChatDraftMilestoneOut(BaseModel):
+    """Draft milestone deliverable returned by the chat-to-deal pipeline."""
+
+    title: str
+    done_when: list[str]
+    price: int | None = None
+    due_date: date | None = None
+    evidence: list[str] = Field(default_factory=list)
+
+
+DraftMilestoneOut = ChatDraftMilestoneOut
+
+
+class ChatDraftOut(BaseModel):
+    """Draft contract deal produced from freelance chat export."""
+
+    title: str
+    country: Country | None
+    currency: Currency | None
+    milestones: list[ChatDraftMilestoneOut]
+    missing_info: list[str]
+    model: str
+    ai_run_id: UUID
+
+
+class ClarityGoalIn(BaseModel):
+    """Goal deliverable to be evaluated by the Clarity Gate."""
+
+    title: str
+    done_when: list[str]
+
+
+class ClarityCheckIn(BaseModel):
+    """Input payload containing goals to check for checkability."""
+
+    goals: list[ClarityGoalIn] = Field(min_length=1, max_length=10)
+
+
+class ClarityOut(BaseModel):
+    """Clarity check verdict for a single goal."""
+
+    title: str
+    score: int
+    passed: bool
+    problems: list[str]
+    suggested_done_when: list[str]
+    goal_hash: str

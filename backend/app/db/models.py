@@ -9,6 +9,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, str_enum
+from app.domain.ai_run import AiRunStatus
 from app.domain.country import Country
 from app.domain.deal import DealStatus, MilestoneStatus
 from app.domain.ledger import AccountKind, TransactionKind
@@ -173,6 +174,61 @@ class EventRow(Base):
     actor_id: Mapped[uuid.UUID | None] = mapped_column(sa.ForeignKey("users.id"), nullable=True)
     prev_hash: Mapped[str] = mapped_column(sa.String(64))
     hash: Mapped[str] = mapped_column(sa.String(64))
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
+    )
+
+
+class AiRun(Base):
+    """AI execution run record for tracking cost, latency, and status."""
+
+    __tablename__ = "ai_runs"
+    __table_args__ = (
+        sa.CheckConstraint("attempts >= 0", name="attempts_non_negative"),
+        sa.CheckConstraint("input_tokens >= 0", name="input_tokens_non_negative"),
+        sa.CheckConstraint("output_tokens >= 0", name="output_tokens_non_negative"),
+        sa.CheckConstraint("thought_tokens >= 0", name="thought_tokens_non_negative"),
+        sa.CheckConstraint("cost_micro_usd >= 0", name="cost_micro_usd_non_negative"),
+        sa.CheckConstraint("latency_ms >= 0", name="latency_ms_non_negative"),
+        sa.Index("ix_ai_runs_created_at", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    feature: Mapped[str] = mapped_column(sa.String(64))
+    prompt_version: Mapped[str] = mapped_column(sa.String(32))
+    provider: Mapped[str] = mapped_column(sa.String(32))
+    model: Mapped[str] = mapped_column(sa.String(100))
+    status: Mapped[AiRunStatus] = mapped_column(str_enum(AiRunStatus, name="status"))
+    attempts: Mapped[int] = mapped_column(sa.Integer, default=0, server_default=sa.text("0"))
+    input_tokens: Mapped[int] = mapped_column(sa.Integer, default=0, server_default=sa.text("0"))
+    output_tokens: Mapped[int] = mapped_column(sa.Integer, default=0, server_default=sa.text("0"))
+    thought_tokens: Mapped[int] = mapped_column(sa.Integer, default=0, server_default=sa.text("0"))
+    cost_micro_usd: Mapped[int] = mapped_column(
+        sa.BigInteger, default=0, server_default=sa.text("0")
+    )
+    latency_ms: Mapped[int] = mapped_column(sa.Integer, default=0, server_default=sa.text("0"))
+    error: Mapped[str | None] = mapped_column(sa.String(500), nullable=True)
+    deal_id: Mapped[uuid.UUID | None] = mapped_column(sa.ForeignKey("deals.id"), nullable=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(sa.ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
+    )
+
+
+class ClarityCheck(Base):
+    """Clarity Gate evaluation record for a goal."""
+
+    __tablename__ = "clarity_checks"
+    __table_args__ = (
+        sa.CheckConstraint("score >= 0 AND score <= 100", name="score_between_0_and_100"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    goal_hash: Mapped[str] = mapped_column(sa.String(64), index=True)
+    score: Mapped[int] = mapped_column(sa.Integer)
+    passed: Mapped[bool] = mapped_column(sa.Boolean)
+    ai_run_id: Mapped[uuid.UUID | None] = mapped_column(sa.ForeignKey("ai_runs.id"), nullable=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(
         sa.DateTime(timezone=True), server_default=sa.func.now()
     )

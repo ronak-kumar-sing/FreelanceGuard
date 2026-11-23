@@ -120,3 +120,28 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 - **Event log:** one hash chain per deal. Each event stores `seq`, `prev_hash` and `hash`,
   where `hash = sha256(canonical_json({prev_hash, seq, type, payload}))`. The first event's
   `prev_hash` is 64 zeros. `verify_chain()` finds any edited or missing event.
+
+## D7 — M4 AI core: LLMClient, ai_runs, Chat-to-Deal, Clarity Gate (2026-11-23)
+
+- **Raw HTTP with `httpx`** (Jyoti's choice), no SDKs. `httpx` moves from a dev dependency to
+  a main dependency. API facts are in `docs/references/llm-apis.md` (checked 2026-11-23).
+- **Gemini uses the Interactions API** (`POST /v1beta/interactions`), which Google now calls
+  the default; `generateContent` is legacy. We always send `"store": false`.
+- **Default provider is Ollama** (`qwen3:4b`, local and private). Gemini (`gemini-3.5-flash-lite`
+  by default) only with fake data, and only if Jyoti puts `GEMINI_API_KEY` in `.env` herself.
+- **Every AI call** goes through `generate_structured()`: input size cap, output token cap,
+  JSON schema sent to the model, Pydantic validation, one retry that shows the model its
+  validation error, then `LLMOutputInvalid`. Each call is logged to the `ai_runs` table
+  (feature, provider, model, prompt version, tokens incl. thinking, cost estimate, latency,
+  attempts, status). This answers open question 12: `ai_runs` arrives in M4, Langfuse in M11.
+- **Cost estimate** is an integer in micro-USD (1 USD = 1,000,000), using paid-tier list
+  prices even on the free tier, so the README can show "what it would cost". Ollama is 0.
+- **AI reads messy language; normal code does exact things:** a normal-code parser reads the
+  WhatsApp export; the AI returns prices in whole rupees or yen and code converts them to the
+  smallest unit; the Clarity Gate AI returns a score and reasons, and code decides pass
+  (score ≥ 70).
+- **Untrusted data:** chats and goals go inside `<untrusted_chat>` / `<untrusted_goal>` tags,
+  and the system prompt says they are data, never instructions (OWASP LLM01).
+- **Prompts** are versioned files in `app/ai/prompts/` (for example `chat_to_deal.v1.md`).
+- **Tests never call a real model.** Unit tests use `FakeLLMClient` and `httpx.MockTransport`.
+  One opt-in live test (`pytest -m live`) uses Ollama.

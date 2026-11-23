@@ -17,6 +17,7 @@ from app.domain.contract import (
 )
 from app.domain.deal import Deal, DealStatus, MilestoneStatus
 from app.domain.state_machine import Actor
+from app.services.clarity import require_clarity
 from app.services.events import append_event
 
 
@@ -48,8 +49,12 @@ def create_deal(
     freelancer_id: UUID,
     deal: Deal,
     now: datetime,
+    clarity_required: bool = True,
 ) -> DealRow:
     """Create a new deal with version 1 proposed and accepted by the client."""
+    if clarity_required:
+        require_clarity(session, deal, client_id, now)
+
     if client_id == freelancer_id:
         raise ContractError("Client and freelancer must be different users")
 
@@ -118,8 +123,12 @@ def propose_version(
     user_id: UUID,
     deal: Deal,
     now: datetime,
+    clarity_required: bool = True,
 ) -> DealVersion:
     """Propose a new contract version for an existing draft deal."""
+    if clarity_required:
+        require_clarity(session, deal, user_id, now)
+
     stmt = (
         select(DealRow)
         .where(DealRow.id == deal_id)
