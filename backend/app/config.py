@@ -15,6 +15,7 @@ class Settings(BaseSettings):
 
     app_env: Literal["dev", "test", "prod"] = "dev"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    database_url: str = "postgresql+psycopg:///dealguard"
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,

@@ -22,6 +22,15 @@ class MilestoneStatus(StrEnum):
     REFUNDED = "refunded"
 
 
+class DealStatus(StrEnum):
+    """Lifecycle status of a deal."""
+
+    DRAFT = "draft"
+    LOCKED = "locked"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
 @dataclass(frozen=True, slots=True)
 class Milestone:
     """A distinct deliverable within a deal, with checklist and pricing."""

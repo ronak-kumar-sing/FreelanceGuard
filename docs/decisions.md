@@ -80,3 +80,43 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 - **Notes from the M2 run:** `fastapi` 0.165.0 also installs `opentelemetry-api` (an indirect
   dependency, not one we chose). Starlette 1.10 warns that `TestClient` should use `httpx2`
   instead of `httpx`; switching is a new dependency, so it waits for Jyoti's OK.
+
+## D6 — M3 core: database, state machine, ledger, contract lock, event log (2026-11-23)
+
+- **Database for development:** Postgres 18.7 from Homebrew on Jyoti's Mac, with pgvector
+  0.8.7 (for M6). Tests use a separate `dealguard_test` database. Neon comes in M14.
+- **New dependencies (approved by Jyoti):** `SQLAlchemy` 2.1.x, `alembic` 1.20.x,
+  `psycopg[binary]` 3.3.x.
+- **Order:** pure logic first (state machine, ledger rules, hashing), then the database, then
+  the API. Pure logic has no database imports and is tested without Postgres.
+- **Users before login (open question 13):** a `users` table with fake seed users (client,
+  freelancer, admin). The API reads an `X-User-Id` header until M10. Every deal query checks
+  that the user belongs to the deal.
+- **Milestone state machine (open question 16):** only these moves are allowed.
+
+  | Action | From | To | Who | Extra rule |
+  | --- | --- | --- | --- | --- |
+  | fund | draft | funded | client | contract must be locked |
+  | submit | funded, revision | submitted | freelancer | |
+  | request_revision | submitted | revision | client | revisions used < limit |
+  | approve | submitted | paid | client | |
+  | auto_release | submitted | paid | system | 7-day timer (M13) |
+  | open_dispute | funded, submitted, revision, ghosted | disputed | client, freelancer | |
+  | resolve_pay | disputed | paid | admin | |
+  | resolve_refund | disputed | refunded | admin | |
+  | mark_ghosted | funded, revision | ghosted | system | abandonment rule (M13) |
+  | extend | ghosted | funded | client | |
+  | cancel_refund | ghosted | refunded | client | only if no work was submitted |
+
+  `paid` and `refunded` are final. If work was submitted, a refund needs a dispute and an admin.
+- **Ledger:** double entry with signed integer postings. Accounts: `world` (outside money),
+  `client_wallet` (per user), `escrow` (per milestone), `freelancer_wallet` (per user). Every
+  transaction has at least two postings in one currency that add up to zero. No account except
+  `world` may go below zero. Money enters only through a `PaymentProvider`
+  (`SimulatedPaymentProvider` for now).
+- **Contract versions:** the contract content is canonical JSON (sorted keys, no spaces, no
+  floats) with a SHA-256 hash. The deal locks when client and freelancer accept the same
+  hash. A proposal expires after 7 days.
+- **Event log:** one hash chain per deal. Each event stores `seq`, `prev_hash` and `hash`,
+  where `hash = sha256(canonical_json({prev_hash, seq, type, payload}))`. The first event's
+  `prev_hash` is 64 zeros. `verify_chain()` finds any edited or missing event.
