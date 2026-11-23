@@ -45,3 +45,21 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 - **Reuse later:** its Expo config ideas and brand images (`apps/mobile/assets/brand/`) can
   be copied in M9. The leftover untracked files from it were moved to
   `~/.Trash/DealGuard-leftovers-2026-11-23`.
+
+## D4 — Domain model basics for M1 (2026-11-23)
+
+- **Plain Python first:** M1 uses `dataclasses` and `Enum`s. Pydantic comes in M2 (API
+  schemas) and SQLAlchemy in M3 (tables). The domain code in `backend/app/domain/` has no
+  web or database imports.
+- **Money:** `int` in the smallest unit (paise for INR, yen for JPY), never `float`. A `Money`
+  value carries its currency. Adding two different currencies is an error.
+- **One currency per deal:** INR or JPY. Every milestone price must use the deal's currency.
+  (Answers open question 14.)
+- **Countries:** `IN` (India) and `JP` (Japan). The country decides which rules apply, for
+  example clause 9 (Japan's required terms) exists only for `JP` deals.
+- **Contract numbers are normal code:** the defaults from the design doc (3 revisions, 7-day
+  auto-release, 2 working days to reply, weekly check-in, 3-day grace period, 60-day payment
+  limit in Japan) live in one typed `ContractTerms` object, never in AI output.
+- **Milestone status:** an `Enum` with draft, funded, submitted, revision, paid, disputed,
+  ghosted, refunded. Which moves are allowed is decided in M3 (the state machine), not in M1.
+  (Open question 16 stays open until M3.)

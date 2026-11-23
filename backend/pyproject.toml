@@ -1,7 +1,7 @@
 [project]
 name = "dealguard-backend"
 version = "0.1.0"
-description = "Add your description here"
+description = "DealGuard backend: chat deals to checkable contracts, with a simulated escrow ledger."
 requires-python = ">=3.12"
 dependencies = []
 
