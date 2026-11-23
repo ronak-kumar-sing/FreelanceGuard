@@ -1,15 +1,16 @@
 """API request and response schemas for DealGuard."""
 
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.db.models import ChangeRequestRow, DealVersion, EventRow, MilestoneRow
 from app.db.models import Deal as DealRow
-from app.db.models import DealVersion, EventRow, MilestoneRow
+from app.domain.change_request import ChangeLabel, ChangeRequestStatus
 from app.domain.country import Country
 from app.domain.deal import DealStatus, MilestoneStatus
 from app.domain.ledger import AccountKind, AccountRef
@@ -276,3 +277,51 @@ class ClarityOut(BaseModel):
     problems: list[str]
     suggested_done_when: list[str]
     goal_hash: str
+
+
+class ChangeRequestIn(BaseModel):
+    """Schema for requesting a change on a deal milestone."""
+
+    milestone_id: UUID
+    text: str = Field(min_length=1, max_length=2000)
+
+
+class DecisionIn(BaseModel):
+    """Schema for deciding on a change request."""
+
+    decision: Literal["accepted_revision", "accepted_new_work", "rejected"]
+
+
+class ChangeRequestOut(BaseModel):
+    """Schema representing a change request."""
+
+    id: UUID
+    milestone_id: UUID
+    requested_by_id: UUID
+    text: str
+    status: ChangeRequestStatus
+    ai_label: ChangeLabel | None
+    ai_reason: str | None
+    ai_confidence: int | None
+    decided_by_id: UUID | None
+    decided_at: datetime | None
+    created_at: datetime
+    ai_error: str | None = None
+
+    @classmethod
+    def from_row(cls, row: ChangeRequestRow, ai_error: str | None = None) -> "ChangeRequestOut":
+        """Create a ChangeRequestOut schema from a ChangeRequestRow model."""
+        return cls(
+            id=row.id,
+            milestone_id=row.milestone_id,
+            requested_by_id=row.requested_by_id,
+            text=row.text,
+            status=row.status,
+            ai_label=row.ai_label,
+            ai_reason=row.ai_reason,
+            ai_confidence=row.ai_confidence,
+            decided_by_id=row.decided_by_id,
+            decided_at=row.decided_at,
+            created_at=row.created_at,
+            ai_error=ai_error,
+        )

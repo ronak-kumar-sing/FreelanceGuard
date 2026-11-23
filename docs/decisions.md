@@ -145,3 +145,31 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 - **Prompts** are versioned files in `app/ai/prompts/` (for example `chat_to_deal.v1.md`).
 - **Tests never call a real model.** Unit tests use `FakeLLMClient` and `httpx.MockTransport`.
   One opt-in live test (`pytest -m live`) uses Ollama.
+
+## D8 — M5 Change Request Classifier and the tool loop (2026-11-23)
+
+- **Two phases, because "tools + JSON schema in one request" is not confirmed** for Gemini or
+  Ollama (see `docs/references/llm-apis.md`): (1) a tool loop where the model may call
+  read-only tools, at most 4 calls; (2) one `generate_structured` call with the JSON schema,
+  where the user text includes the tool results inside `<untrusted_tool_results>` tags.
+- **Tools are read-only and bound to one deal and milestone by our code.** Their parameters
+  never include a deal id, so the model cannot read another deal. Unknown tools or bad
+  arguments get an error result, not an exception. Tool arguments are validated with Pydantic.
+- **Who decides:** the person who did **not** ask for the change decides (usually the
+  freelancer for a client's request). Choices: accept as revision (runs `request_revision`,
+  which counts against the limit), mark as new work (recorded and shown; a paid amendment after
+  lock is a later task), or reject. The AI label is advice only (golden rule 1).
+- **New work after lock (open question):** since M3 a locked deal cannot get new versions, so
+  "new work" is recorded only. Contract amendments after lock are a separate future task.
+
+## D9 — The classifier is always grounded in the locked scope (2026-11-23)
+
+- **Problem found in the M5-03 live runs:** `qwen3:4b` never called `get_locked_scope`, so its
+  labels were not based on the agreed "done when" list, and it invented a scope item
+  ("logo colour") that is not in the list.
+- **Decision:** grounding must not depend on the model choosing a tool. Our code always runs
+  `get_locked_scope` itself and puts its result in the final structured call (inside
+  `<untrusted_tool_results>`, like any tool result). The model may still call the other tools.
+- **Normal-code check:** every `scope_items` entry of a `revision` verdict must be an exact
+  item of the locked `done_when` list. If not, the answer fails validation and the model gets
+  one retry with the error (the same retry as every structured call).

@@ -9,9 +9,9 @@ Read this file at the start of every session. Update it at the end of every task
 
 ## Where we are now
 
-- **Current milestone:** M4 done (waiting for commit). Next: M5 Change Request Classifier.
+- **Current milestone:** M5 done (waiting for commit). Next: M6 RAG (Evidence Pack + Breach Notice, then Rulebook Check).
 - **Next gate:** Gate 2
-- **Last finished task:** briefs M4-01 to M4-05 (LLMClient, ai_runs, Chat-to-Deal, Clarity Gate, AI API + gate; 216 tests + 1 live)
+- **Last finished task:** briefs M5-01 to M5-04 (tool loop, change_requests, classifier, grounding; 275 tests + 2 live)
 
 Status words: `not started` → `in progress` → `done`. A gate is `not passed` or `passed`.
 
@@ -32,7 +32,7 @@ all by API, with tests passing. No AI yet.
 | Milestone | What we build | Status |
 | --- | --- | --- |
 | M4 First LLM calls | `LLMClient` (Gemini + Ollama adapters), Chat-to-Deal, Clarity Gate, token and cost tracking | done (D7: raw httpx, Interactions API, ai_runs, clarity_checks) |
-| M5 Tools / function calling | Change Request Classifier | not started |
+| M5 Tools / function calling | Change Request Classifier | done (D8, D9: read-only bound tools, required scope, human decides) |
 | M6 RAG | Parsing, chunking, embeddings, pgvector + full-text, RRF, citations: Dispute Evidence Pack + Breach Notice, then Rulebook Check | not started |
 | M7 Agent + guardrails | Submission Checker, Deal Assistant (LangGraph), MCP server, then AI Rescue Match | not started |
 | M8 Evals | Golden JSON sets in `backend/tests/evals/` for every AI feature; baseline scores | not started |
@@ -67,6 +67,7 @@ Open question for Jyoti.
 - M10: login tokens. The design says JWT in httpOnly cookies, which suits the web but not the native Expo app.
 - Antigravity workers cannot run shell commands in headless mode. A narrow allow-rule needs Jyoti's approval.
 - Switch the test client from `httpx` to `httpx2` (Starlette warning)? New dependency, needs approval.
+- From the M5 review: the Gemini tool loop is tested only with fake HTTP (no key yet); qwen3:4b never calls tools by itself (D9 makes the scope required); "new work" after lock is only recorded (contract amendments are a future task, D8); the classifier loads the locked version twice per call.
 - From the M4 review (for M8 evals or later): qwen3:4b misses the currency, gets relative dates wrong, duplicates milestones, writes non-checkable done_when items, adds new work in suggestions, and turns "00" into ":00"; pasted chats split on any `Word:` line; `llm_provider=gemini` without a key gives 500, not 503; `clarity_checks.created_at` uses the DB clock while the 30-day window uses the app clock; one failed goal in a multi-goal check saves no clarity rows.
 - From the M3-07 review (small, for later): `test_system_only_action_returns_409` should use a submitted milestone; `DealDetailOut.from_deal` / `BalancesOut.from_deal` run DB queries inside schemas (move to services); pytest does not cover the real `get_db` commit/rollback (only the live smoke test did); wallets are per user across deals (D6), so the balances view mixes deals for the same user.
 
@@ -81,4 +82,5 @@ Open question for Jyoti.
 | 2026-11-23 | Briefs M2-01, M2-02, M2-03 run by Gemini, reviewed by Opus. 50 tests pass; server smoke test OK. | Done, commit 09bcb13 |
 | 2026-11-23 | Postgres 18.7 + pgvector via Homebrew. Briefs M3-01 to M3-04: pure logic, then 7 tables and the first migration. 107 tests; `alembic check` clean. | Done, commit 810425c |
 | 2026-11-23 | Briefs M3-05 to M3-07: event log + ledger services (race-tested), contract lock + milestone actions (race-tested), API on Postgres with `X-User-Id`. **Gate 1 passed.** 140 tests. | Done, commit e7b5567 |
-| 2026-11-23 | M4: D7, API facts checked; briefs M4-01 to M4-05 (raw-httpx LLMClient for Ollama + Gemini Interactions, ai_runs + cost, Chat-to-Deal, Clarity Gate, AI endpoints, gate on `POST /deals`). 216 tests + live Ollama test. Injection lines ignored in live runs. | Done, not committed |
+| 2026-11-23 | M4: D7, API facts checked; briefs M4-01 to M4-05 (raw-httpx LLMClient for Ollama + Gemini Interactions, ai_runs + cost, Chat-to-Deal, Clarity Gate, AI endpoints, gate on `POST /deals`). 216 tests + live Ollama test. Injection lines ignored in live runs. | Done, commit e86343a |
+| 2026-11-23 | M5: tool-calling facts checked; D8, D9; briefs M5-01 to M5-04 (tool loop for Ollama + Gemini, change_requests with other-side decisions, classifier with bound read-only tools, required scope + exact scope_items). 275 tests + 2 live. Injection ignored in live runs. | Done, not committed |

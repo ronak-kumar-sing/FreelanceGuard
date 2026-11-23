@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 import app as app_package
 from app.ai.llm_client import LLMClient
-from app.api import ai, deals
+from app.api import ai, change_requests, deals
 from app.config import Settings, get_settings
 from app.db.session import make_engine, make_session_factory
 from app.domain.hashing import ChainError
@@ -47,6 +47,7 @@ def create_app(
     application.state.session_factory = session_factory
     application.state.llm_client = llm_client
     application.include_router(deals.router)
+    application.include_router(change_requests.router)
     application.include_router(ai.router)
 
     def lookup_error_handler(request: Request, exc: LookupError) -> JSONResponse:

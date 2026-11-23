@@ -2,10 +2,14 @@
 
 import logging
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from pydantic import BaseModel, ValidationError
+
+if TYPE_CHECKING:
+    from app.ai.tools import Tool, ToolStep, ToolTurn
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +75,16 @@ class LLMClient(Protocol):
         """Request a JSON completion adhering to the given schema."""
         ...
 
+    def chat_with_tools(
+        self,
+        system: str,
+        history: Sequence["ToolTurn"],
+        tools: Sequence["Tool"],
+        max_output_tokens: int,
+    ) -> "ToolStep":
+        """Request a tool-calling chat step."""
+        ...
+
 
 @dataclass(frozen=True, slots=True)
 class LLMResult[T: BaseModel]:
@@ -102,6 +116,7 @@ def generate_structured[T: BaseModel](
     schema: type[T],
     max_output_tokens: int,
     max_input_chars: int = 60_000,
+    validation_context: dict[str, Any] | None = None,
 ) -> LLMResult[T]:
     """Generate structured output validated against a Pydantic schema with retry."""
     if len(system) + len(user) > max_input_chars:
@@ -125,7 +140,7 @@ def generate_structured[T: BaseModel](
     raw_text = completion.text
 
     try:
-        value = schema.model_validate_json(raw_text)
+        value = schema.model_validate_json(raw_text, context=validation_context)
     except ValidationError as first_err:
         attempts = 2
         err_msg = _format_errors(first_err)
@@ -147,7 +162,7 @@ def generate_structured[T: BaseModel](
         raw_text = retry_completion.text
 
         try:
-            value = schema.model_validate_json(raw_text)
+            value = schema.model_validate_json(raw_text, context=validation_context)
         except ValidationError as second_err:
             latency_ms = int((time.perf_counter() - start_time) * 1000)
             logger.info(

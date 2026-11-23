@@ -10,6 +10,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, str_enum
 from app.domain.ai_run import AiRunStatus
+from app.domain.change_request import ChangeLabel, ChangeRequestStatus
 from app.domain.country import Country
 from app.domain.deal import DealStatus, MilestoneStatus
 from app.domain.ledger import AccountKind, TransactionKind
@@ -229,6 +230,48 @@ class ClarityCheck(Base):
     passed: Mapped[bool] = mapped_column(sa.Boolean)
     ai_run_id: Mapped[uuid.UUID | None] = mapped_column(sa.ForeignKey("ai_runs.id"), nullable=True)
     user_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
+    )
+
+
+class ChangeRequestRow(Base):
+    """Change request submitted on a live contract milestone."""
+
+    __tablename__ = "change_requests"
+    __table_args__ = (
+        sa.CheckConstraint(
+            "ai_confidence IS NULL OR (ai_confidence >= 0 AND ai_confidence <= 100)",
+            name="ai_confidence_between_0_and_100",
+        ),
+        sa.CheckConstraint(
+            "(decided_by_id IS NULL AND decided_at IS NULL) "
+            "OR (decided_by_id IS NOT NULL AND decided_at IS NOT NULL)",
+            name="decided_both_set_or_null",
+        ),
+        sa.Index("ix_change_requests_deal_id_created_at", "deal_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    deal_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("deals.id"))
+    milestone_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("milestones.id"))
+    requested_by_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("users.id"))
+    text: Mapped[str] = mapped_column(sa.String(2000))
+    status: Mapped[ChangeRequestStatus] = mapped_column(
+        str_enum(ChangeRequestStatus, name="status"),
+        default=ChangeRequestStatus.PENDING,
+        server_default=sa.text("'pending'"),
+    )
+    ai_label: Mapped[ChangeLabel | None] = mapped_column(
+        str_enum(ChangeLabel, name="ai_label"), nullable=True
+    )
+    ai_reason: Mapped[str | None] = mapped_column(sa.String(500), nullable=True)
+    ai_confidence: Mapped[int | None] = mapped_column(sa.Integer, nullable=True)
+    ai_run_id: Mapped[uuid.UUID | None] = mapped_column(sa.ForeignKey("ai_runs.id"), nullable=True)
+    decided_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        sa.ForeignKey("users.id"), nullable=True
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         sa.DateTime(timezone=True), server_default=sa.func.now()
     )
