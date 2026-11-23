@@ -3,13 +3,19 @@
 import logging
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.orm import Session, sessionmaker
 
 import app as app_package
 from app.api import deals
 from app.config import Settings, get_settings
-from app.services.deal_repository import InMemoryDealRepository
+from app.db.session import make_engine, make_session_factory
+from app.domain.hashing import ChainError
+from app.domain.ledger import InsufficientFundsError, LedgerError
+from app.domain.state_machine import TransitionError
+from app.services.contracts import AccessDenied, ContractError
 
 logger = logging.getLogger(__name__)
 
@@ -22,14 +28,43 @@ class HealthResponse(BaseModel):
     version: str
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    session_factory: sessionmaker[Session] | None = None,
+) -> FastAPI:
     """Create and configure the DealGuard FastAPI application."""
     settings = settings or get_settings()
     logging.basicConfig(level=settings.log_level)
+
+    if session_factory is None:
+        engine = make_engine(settings.database_url)
+        session_factory = make_session_factory(engine)
+
     application = FastAPI(title="DealGuard API", version=app_package.__version__)
     application.state.settings = settings
-    application.state.deal_repository = InMemoryDealRepository()
+    application.state.session_factory = session_factory
     application.include_router(deals.router)
+
+    def lookup_error_handler(request: Request, exc: LookupError) -> JSONResponse:
+        return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+    def access_denied_handler(request: Request, exc: AccessDenied) -> JSONResponse:
+        return JSONResponse(status_code=403, content={"detail": str(exc)})
+
+    def conflict_error_handler(request: Request, exc: Exception) -> JSONResponse:
+        return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+    def value_error_handler(request: Request, exc: ValueError) -> JSONResponse:
+        return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+    application.add_exception_handler(LookupError, lookup_error_handler)
+    application.add_exception_handler(AccessDenied, access_denied_handler)
+    application.add_exception_handler(ContractError, conflict_error_handler)
+    application.add_exception_handler(TransitionError, conflict_error_handler)
+    application.add_exception_handler(LedgerError, conflict_error_handler)
+    application.add_exception_handler(InsufficientFundsError, conflict_error_handler)
+    application.add_exception_handler(ChainError, conflict_error_handler)
+    application.add_exception_handler(ValueError, value_error_handler)
 
     @application.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:

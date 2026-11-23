@@ -1,0 +1,55 @@
+"""Seed initial users for DealGuard development and testing."""
+
+import logging
+from uuid import UUID
+
+from sqlalchemy.orm import Session
+
+from app.config import get_settings
+from app.db.models import User
+from app.db.session import make_engine, make_session_factory
+
+logger = logging.getLogger(__name__)
+
+CLIENT_ID = UUID("00000000-0000-0000-0000-000000000001")
+FREELANCER_ID = UUID("00000000-0000-0000-0000-000000000002")
+ADMIN_ID = UUID("00000000-0000-0000-0000-000000000003")
+
+
+def seed_users(session: Session) -> None:
+    """Insert the three fixed seed users if they do not already exist."""
+    users = (
+        User(
+            id=CLIENT_ID,
+            email="client@example.test",
+            display_name="Asha Client",
+        ),
+        User(
+            id=FREELANCER_ID,
+            email="freelancer@example.test",
+            display_name="Kenji Freelancer",
+        ),
+        User(
+            id=ADMIN_ID,
+            email="admin@example.test",
+            display_name="Admin",
+            is_admin=True,
+        ),
+    )
+    for user in users:
+        if session.get(User, user.id) is None:
+            session.add(user)
+    session.flush()
+
+
+def main() -> None:
+    """Open a session, seed users, commit transaction, and log completion."""
+    session_factory = make_session_factory(make_engine(get_settings().database_url))
+    with session_factory() as session:
+        seed_users(session)
+        session.commit()
+        logger.info("Seed users created successfully.")
+
+
+if __name__ == "__main__":
+    main()

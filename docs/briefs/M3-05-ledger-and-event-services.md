@@ -4,7 +4,7 @@
   and `ledger_entries` tables. Decision D6.
 - **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-3.8-flash-high`, effort high.
 - **Runs after:** M3-04.
-- **Status:** ready to run
+- **Status:** done 2026-11-23
 
 ## Design (Opus, source of truth for this brief)
 

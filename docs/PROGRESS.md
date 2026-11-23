@@ -9,9 +9,9 @@ Read this file at the start of every session. Update it at the end of every task
 
 ## Where we are now
 
-- **Current milestone:** M3 PostgreSQL + SQLAlchemy + Alembic — in progress (M3-01 to M3-04 done)
-- **Next gate:** Gate 1
-- **Last finished task:** briefs M3-01 to M3-04 (state machine, ledger, hashing, 7 tables + migration; 107 tests)
+- **Current milestone:** M3 done. **Gate 1 passed.** Phase 2 (M4) waits for Jyoti's OK.
+- **Next gate:** Gate 2
+- **Last finished task:** briefs M3-05 to M3-07 (DB services, API on Postgres, Gate 1 test; 140 tests)
 
 Status words: `not started` → `in progress` → `done`. A gate is `not passed` or `passed`.
 
@@ -22,9 +22,9 @@ Status words: `not started` → `in progress` → `done`. A gate is `not passed`
 | M0 Setup | uv, Python, Git repo, `.gitignore`, `.env.example`, Ruff, pytest, folder structure | done (other folders are made in the milestone that needs them) |
 | M1 Python refresh | Typed models for Deal, Milestone, Clause | done (D4: dataclasses, int money, one currency per deal) |
 | M2 FastAPI + Pydantic | Health endpoint, deals and milestones endpoints, tests | done (D5: in-memory storage, no users yet) |
-| M3 PostgreSQL + SQLAlchemy + Alembic | Tables from the design doc, double-entry ledger, contract versions with hash + lock, hash-chained event log, milestone state machine | in progress (D6) |
+| M3 PostgreSQL + SQLAlchemy + Alembic | Tables from the design doc, double-entry ledger, contract versions with hash + lock, hash-chained event log, milestone state machine | done (D6) |
 
-**Gate 1 — not passed.** A contract can be created, locked, funded and paid in the fake ledger,
+**Gate 1 — passed (2026-11-23).** `tests/integration/test_gate1.py` runs a full Japan deal by HTTP: create, accept, lock, top up, fund, submit, approve, paid; ledger balances; event chain verifies. Also checked live on the dev server. A contract can be created, locked, funded and paid in the fake ledger,
 all by API, with tests passing. No AI yet.
 
 ## Phase 2 — AI core
@@ -67,6 +67,7 @@ Open question for Jyoti.
 - M10: login tokens. The design says JWT in httpOnly cookies, which suits the web but not the native Expo app.
 - Antigravity workers cannot run shell commands in headless mode. A narrow allow-rule needs Jyoti's approval.
 - Switch the test client from `httpx` to `httpx2` (Starlette warning)? New dependency, needs approval.
+- From the M3-07 review (small, for later): `test_system_only_action_returns_409` should use a submitted milestone; `DealDetailOut.from_deal` / `BalancesOut.from_deal` run DB queries inside schemas (move to services); pytest does not cover the real `get_db` commit/rollback (only the live smoke test did); wallets are per user across deals (D6), so the balances view mixes deals for the same user.
 
 ## Log
 
@@ -77,4 +78,5 @@ Open question for Jyoti.
 | 2026-11-23 | Brief M0-01 run by Gemini, reviewed by Opus. Ruff and pytest pass (1 test). | Done, commit 4c15af4 |
 | 2026-11-23 | Briefs M1-01, M1-02, M1-03 run by Gemini, reviewed by Opus. 30 tests pass. | Done, commit b2aa8f9 |
 | 2026-11-23 | Briefs M2-01, M2-02, M2-03 run by Gemini, reviewed by Opus. 50 tests pass; server smoke test OK. | Done, commit 09bcb13 |
-| 2026-11-23 | Postgres 18.7 + pgvector via Homebrew. Briefs M3-01 to M3-04: pure logic, then 7 tables and the first migration. 107 tests; `alembic check` clean. | Done, not committed |
+| 2026-11-23 | Postgres 18.7 + pgvector via Homebrew. Briefs M3-01 to M3-04: pure logic, then 7 tables and the first migration. 107 tests; `alembic check` clean. | Done, commit 810425c |
+| 2026-11-23 | Briefs M3-05 to M3-07: event log + ledger services (race-tested), contract lock + milestone actions (race-tested), API on Postgres with `X-User-Id`. **Gate 1 passed.** 140 tests. | Done, not committed |

@@ -1,0 +1,223 @@
+"""API request and response schemas for DealGuard."""
+
+from datetime import date, datetime
+from typing import Any
+from uuid import UUID
+
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.db.models import Deal as DealRow
+from app.db.models import DealVersion, EventRow, MilestoneRow
+from app.domain.country import Country
+from app.domain.deal import DealStatus, MilestoneStatus
+from app.domain.ledger import AccountKind, AccountRef
+from app.domain.money import Currency
+from app.domain.state_machine import Action
+from app.schemas.deal import DealIn, PriceInt
+from app.services.ledger_service import account_balance
+
+
+class CreateDealIn(DealIn):
+    """Schema for creating a deal specifying freelancer ID."""
+
+    freelancer_id: UUID
+
+
+class AcceptIn(BaseModel):
+    """Schema for accepting a proposed deal version."""
+
+    content_hash: str
+
+
+class TopUpIn(BaseModel):
+    """Schema for topping up client funds for a deal."""
+
+    amount: PriceInt
+
+
+class ActionIn(BaseModel):
+    """Schema for requesting a milestone state transition action."""
+
+    action: Action
+
+
+class VersionOut(BaseModel):
+    """Schema representing a contract version."""
+
+    number: int
+    content_hash: str
+    content: dict[str, Any]
+    proposed_by_id: UUID
+    proposed_at: datetime
+    client_accepted_at: datetime | None
+    freelancer_accepted_at: datetime | None
+
+    @classmethod
+    def from_row(cls, row: DealVersion) -> "VersionOut":
+        """Create a VersionOut schema from a DealVersion model."""
+        return cls(
+            number=row.number,
+            content_hash=row.content_hash,
+            content=row.content,
+            proposed_by_id=row.proposed_by_id,
+            proposed_at=row.proposed_at,
+            client_accepted_at=row.client_accepted_at,
+            freelancer_accepted_at=row.freelancer_accepted_at,
+        )
+
+
+class MilestoneStateOut(BaseModel):
+    """Schema representing live milestone state within a deal."""
+
+    id: UUID
+    position: int
+    title: str
+    price: int
+    due_date: date
+    status: MilestoneStatus
+    revisions_used: int
+    has_submission: bool
+
+    @classmethod
+    def from_row(cls, row: MilestoneRow) -> "MilestoneStateOut":
+        """Create a MilestoneStateOut schema from a MilestoneRow model."""
+        return cls(
+            id=row.id,
+            position=row.position,
+            title=row.title,
+            price=row.price_amount,
+            due_date=row.due_date,
+            status=row.status,
+            revisions_used=row.revisions_used,
+            has_submission=row.has_submission,
+        )
+
+
+class DealDetailOut(BaseModel):
+    """Detailed deal schema including latest version and milestone deliverables."""
+
+    id: UUID
+    title: str
+    country: Country
+    currency: Currency
+    status: DealStatus
+    client_id: UUID
+    freelancer_id: UUID
+    latest_version: VersionOut
+    locked_version_number: int | None
+    milestones: list[MilestoneStateOut]
+    total_price: int
+
+    @classmethod
+    def from_deal(cls, session: Session, deal: DealRow) -> "DealDetailOut":
+        """Build DealDetailOut from a DealRow and database session."""
+        stmt = (
+            select(DealVersion)
+            .where(DealVersion.deal_id == deal.id)
+            .order_by(DealVersion.number.desc())
+            .limit(1)
+        )
+        latest_version = session.execute(stmt).scalar_one()
+
+        locked_version_number: int | None = None
+        if deal.locked_version_id is not None:
+            locked_v = session.get(DealVersion, deal.locked_version_id)
+            if locked_v is not None:
+                locked_version_number = locked_v.number
+
+        milestones: list[MilestoneStateOut] = []
+        if deal.status != DealStatus.DRAFT:
+            m_stmt = (
+                select(MilestoneRow)
+                .where(MilestoneRow.deal_id == deal.id)
+                .order_by(MilestoneRow.position.asc())
+            )
+            milestones = [
+                MilestoneStateOut.from_row(m) for m in session.execute(m_stmt).scalars().all()
+            ]
+
+        raw_milestones = latest_version.content.get("milestones", [])
+        total_price = sum(
+            int(m["price"]) for m in raw_milestones if isinstance(m, dict) and "price" in m
+        )
+
+        return cls(
+            id=deal.id,
+            title=deal.title,
+            country=deal.country,
+            currency=deal.currency,
+            status=deal.status,
+            client_id=deal.client_id,
+            freelancer_id=deal.freelancer_id,
+            latest_version=VersionOut.from_row(latest_version),
+            locked_version_number=locked_version_number,
+            milestones=milestones,
+            total_price=total_price,
+        )
+
+
+class BalancesOut(BaseModel):
+    """Account balances for a deal across wallets and escrow."""
+
+    currency: Currency
+    client_wallet: int
+    freelancer_wallet: int
+    escrow: dict[UUID, int]
+
+    @classmethod
+    def from_deal(cls, session: Session, deal: DealRow) -> "BalancesOut":
+        """Calculate balances for client, freelancer, and escrow accounts in a deal."""
+        cw = account_balance(
+            session,
+            AccountRef(AccountKind.CLIENT_WALLET, owner_id=deal.client_id),
+        )
+        fw = account_balance(
+            session,
+            AccountRef(AccountKind.FREELANCER_WALLET, owner_id=deal.freelancer_id),
+        )
+        m_stmt = (
+            select(MilestoneRow)
+            .where(MilestoneRow.deal_id == deal.id)
+            .order_by(MilestoneRow.position.asc())
+        )
+        milestones = session.execute(m_stmt).scalars().all()
+        escrow = {
+            m.id: account_balance(
+                session,
+                AccountRef(AccountKind.ESCROW, milestone_id=m.id),
+            )
+            for m in milestones
+        }
+        return cls(
+            currency=deal.currency,
+            client_wallet=cw,
+            freelancer_wallet=fw,
+            escrow=escrow,
+        )
+
+
+class EventOut(BaseModel):
+    """Cryptographic audit chain event schema."""
+
+    seq: int
+    event_type: str
+    payload: dict[str, Any]
+    actor_id: UUID | None
+    prev_hash: str
+    hash: str
+    created_at: datetime
+
+    @classmethod
+    def from_row(cls, row: EventRow) -> "EventOut":
+        """Create an EventOut schema from an EventRow database model."""
+        return cls(
+            seq=row.seq,
+            event_type=row.event_type,
+            payload=row.payload,
+            actor_id=row.actor_id,
+            prev_hash=row.prev_hash,
+            hash=row.hash,
+            created_at=row.created_at,
+        )
