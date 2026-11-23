@@ -1,0 +1,27 @@
+[project]
+name = "dealguard-backend"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+# Ruff formatting and general configuration
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+# Ruff linter rules
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+# Pytest configuration
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"

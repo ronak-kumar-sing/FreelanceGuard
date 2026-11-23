@@ -2,4 +2,16 @@
 
 # DealGuard
 
-Created in [T3 Code](https://t3.codes).
+DealGuard turns a chat deal into a clear, checkable contract, holds the money per milestone (simulated), and uses AI to check the work.
+
+## Run the checks
+
+```bash
+cd backend
+uv sync
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+```
+
+Design: `docs/dealguard-prototype.md`. Progress: `docs/PROGRESS.md`.

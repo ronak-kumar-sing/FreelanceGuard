@@ -1,0 +1,30 @@
+# Secrets: never commit real keys
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Frontend (from M9)
+node_modules/
+dist/
+
+# Mac and editors
+.DS_Store
+.vscode/
+.idea/
+
+# Expo (from M9)
+.expo/
+web-build/
+ios/
+android/

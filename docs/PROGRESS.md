@@ -1,0 +1,77 @@
+# DealGuard — Progress
+
+Read this file at the start of every session. Update it at the end of every task.
+
+- **Design doc:** `docs/dealguard-prototype.md`
+- **Rules for how we work:** `CLAUDE.md`
+- **Started:** 2026-11-13
+- **Mode:** Opus writes briefs, Antigravity (Gemini) writes code (decision D2)
+
+## Where we are now
+
+- **Current milestone:** M0 Setup — done, waiting for the first commit
+- **Next gate:** Gate 1
+- **Last finished task:** brief M0-01 (uv backend, Ruff, pytest, `.env.example`, README)
+
+Status words: `not started` → `in progress` → `done`. A gate is `not passed` or `passed`.
+
+## Phase 1 — Foundation
+
+| Milestone | What we build | Status |
+| --- | --- | --- |
+| M0 Setup | uv, Python, Git repo, `.gitignore`, `.env.example`, Ruff, pytest, folder structure | done (other folders are made in the milestone that needs them) |
+| M1 Python refresh | Typed models for Deal, Milestone, Clause | not started |
+| M2 FastAPI + Pydantic | Health endpoint, deals and milestones endpoints, tests | not started |
+| M3 PostgreSQL + SQLAlchemy + Alembic | Tables from the design doc, double-entry ledger, contract versions with hash + lock, hash-chained event log, milestone state machine | not started |
+
+**Gate 1 — not passed.** A contract can be created, locked, funded and paid in the fake ledger,
+all by API, with tests passing. No AI yet.
+
+## Phase 2 — AI core
+
+| Milestone | What we build | Status |
+| --- | --- | --- |
+| M4 First LLM calls | `LLMClient` (Gemini + Ollama adapters), Chat-to-Deal, Clarity Gate, token and cost tracking | not started |
+| M5 Tools / function calling | Change Request Classifier | not started |
+| M6 RAG | Parsing, chunking, embeddings, pgvector + full-text, RRF, citations: Dispute Evidence Pack + Breach Notice, then Rulebook Check | not started |
+| M7 Agent + guardrails | Submission Checker, Deal Assistant (LangGraph), MCP server, then AI Rescue Match | not started |
+| M8 Evals | Golden JSON sets in `backend/tests/evals/` for every AI feature; baseline scores | not started |
+
+**Gate 2 — not passed.** Every built AI feature has an eval score in `docs/EVALS.md`.
+
+## Phase 3 — Product
+
+| Milestone | What we build | Status |
+| --- | --- | --- |
+| M9 Frontend | Expo + NativeWind, also exported for the web (D1) | not started |
+| M10 Auth and security | argon2 passwords, JWT in httpOnly cookies, email verification, per-user access check, rate limits, daily AI budget | not started |
+| M11 Observability | Langfuse traces, `ai_runs` table, cost and latency per feature | not started |
+
+**Gate 3 — not passed.** Two users finish a full deal in the browser.
+
+## Phase 4 — Ship
+
+| Milestone | What we build | Status |
+| --- | --- | --- |
+| M12 Docker | Docker + Docker Compose | not started |
+| M13 GitHub Actions | Ruff, pytest and evals on every push; fail if eval scores drop; daily job for the 7-day timer and ghost protocol | not started |
+| M14 Deploy | Render (API + static frontend) + Neon (Postgres); fake data only | not started |
+| M15 Showcase | README with architecture diagram, eval numbers, cost per deal, demo video script, resume bullets | not started |
+
+**Gate 4 — not defined yet.** The design doc says "4 gates" but `CLAUDE.md` lists only 3.
+Open question for Jyoti.
+
+## Open questions
+
+- Questions 6–20 from the first session (2026-11-13) are still open. Answers go to `docs/decisions.md`.
+- M10: login tokens. The design says JWT in httpOnly cookies, which suits the web but not the native Expo app.
+- Antigravity workers cannot run shell commands in headless mode. A narrow allow-rule needs Jyoti's approval.
+- `backend/pyproject.toml` still has uv's placeholder `description`. Fix it in the next brief.
+
+## Log
+
+| Date | Task | Result |
+| --- | --- | --- |
+| 2026-11-13 | Read `CLAUDE.md` and the design doc. Created this file. Proposed the M0 plan. | Done |
+| 2026-11-23 | Moved to the T3 folder (now `~/Desktop/DealGuard`). Decisions D1–D3. Tested the Antigravity chain. | Done |
+| 2026-11-23 | Brief M0-01 run by Gemini, reviewed by Opus. Ruff and pytest pass (1 test). | Done, not committed |
