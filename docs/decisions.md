@@ -63,3 +63,20 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 - **Milestone status:** an `Enum` with draft, funded, submitted, revision, paid, disputed,
   ghosted, refunded. Which moves are allowed is decided in M3 (the state machine), not in M1.
   (Open question 16 stays open until M3.)
+
+## D5 — M2 API setup (2026-11-23)
+
+- **New dependencies (approved by Jyoti):** `fastapi` (brings `pydantic`), `pydantic-settings`,
+  `uvicorn` (runs the server), and `httpx` as a dev dependency (FastAPI's `TestClient`).
+- **In-memory storage for M2:** deals live in an `InMemoryDealRepository` behind a
+  `DealRepository` protocol. M3 swaps in Postgres without changing the endpoints.
+- **No users in M2:** client and freelancer arrive in M3 with a simple fake-user header (for
+  Gate 1). Real login is M10. (Open question 13.)
+- **Money in JSON:** prices are integers in the smallest unit (paise or yen), using the deal's
+  currency. Floats, strings and booleans are rejected.
+- **One source for defaults:** API terms are optional; any term left out takes its default
+  from `ContractTerms` in the domain code.
+- **Errors:** invalid input returns 422 with a clear message; an unknown deal id returns 404.
+- **Notes from the M2 run:** `fastapi` 0.165.0 also installs `opentelemetry-api` (an indirect
+  dependency, not one we chose). Starlette 1.10 warns that `TestClient` should use `httpx2`
+  instead of `httpx`; switching is a new dependency, so it waits for Jyoti's OK.

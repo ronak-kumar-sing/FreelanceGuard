@@ -9,9 +9,9 @@ Read this file at the start of every session. Update it at the end of every task
 
 ## Where we are now
 
-- **Current milestone:** M1 Python refresh — done, waiting for commit
+- **Current milestone:** M2 FastAPI + Pydantic — done, waiting for commit
 - **Next gate:** Gate 1
-- **Last finished task:** briefs M1-01 to M1-03 (Money, clauses, Deal and Milestone; 30 tests)
+- **Last finished task:** briefs M2-01 to M2-03 (settings, /health, schemas, deals API; 50 tests)
 
 Status words: `not started` → `in progress` → `done`. A gate is `not passed` or `passed`.
 
@@ -21,7 +21,7 @@ Status words: `not started` → `in progress` → `done`. A gate is `not passed`
 | --- | --- | --- |
 | M0 Setup | uv, Python, Git repo, `.gitignore`, `.env.example`, Ruff, pytest, folder structure | done (other folders are made in the milestone that needs them) |
 | M1 Python refresh | Typed models for Deal, Milestone, Clause | done (D4: dataclasses, int money, one currency per deal) |
-| M2 FastAPI + Pydantic | Health endpoint, deals and milestones endpoints, tests | not started |
+| M2 FastAPI + Pydantic | Health endpoint, deals and milestones endpoints, tests | done (D5: in-memory storage, no users yet) |
 | M3 PostgreSQL + SQLAlchemy + Alembic | Tables from the design doc, double-entry ledger, contract versions with hash + lock, hash-chained event log, milestone state machine | not started |
 
 **Gate 1 — not passed.** A contract can be created, locked, funded and paid in the fake ledger,
@@ -66,6 +66,8 @@ Open question for Jyoti.
 - Questions 6–20 from the first session (2026-11-13) are still open. Answers go to `docs/decisions.md`.
 - M10: login tokens. The design says JWT in httpOnly cookies, which suits the web but not the native Expo app.
 - Antigravity workers cannot run shell commands in headless mode. A narrow allow-rule needs Jyoti's approval.
+- agy login expired during M2-03. Jyoti must run `agy` once to log in again before the next brief.
+- Switch the test client from `httpx` to `httpx2` (Starlette warning)? New dependency, needs approval.
 
 ## Log
 
@@ -74,4 +76,5 @@ Open question for Jyoti.
 | 2026-11-13 | Read `CLAUDE.md` and the design doc. Created this file. Proposed the M0 plan. | Done |
 | 2026-11-23 | Moved to the T3 folder (now `~/Desktop/DealGuard`). Decisions D1–D3. Tested the Antigravity chain. | Done |
 | 2026-11-23 | Brief M0-01 run by Gemini, reviewed by Opus. Ruff and pytest pass (1 test). | Done, commit 4c15af4 |
-| 2026-11-23 | Briefs M1-01, M1-02, M1-03 run by Gemini, reviewed by Opus. 30 tests pass. | Done, not committed |
+| 2026-11-23 | Briefs M1-01, M1-02, M1-03 run by Gemini, reviewed by Opus. 30 tests pass. | Done, commit b2aa8f9 |
+| 2026-11-23 | Briefs M2-01, M2-02, M2-03 run by Gemini, reviewed by Opus. 50 tests pass; server smoke test OK. | Done, not committed |
