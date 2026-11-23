@@ -1,0 +1,28 @@
+{
+  "name": "dealguard",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p supabase/tests/tsconfig.json --noEmit",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "vitest run",
+    "test:db": "vitest run --project db",
+    "test:unit": "vitest run --project shared --project app",
+    "sync:shared": "node scripts/sync-shared.mjs",
+    "check:shared": "node scripts/sync-shared.mjs --check",
+    "functions:check": "deno check --config supabase/functions/deno.json supabase/functions/*/index.ts supabase/functions/tests/*.ts evals/*.ts",
+    "functions:test": "deno test --config supabase/functions/deno.json --allow-env --allow-read supabase/functions/tests/",
+    "eval": "deno run --config supabase/functions/deno.json --allow-env --allow-read evals/run.ts",
+    "export:web": "npm run export:web -w apps/mobile"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.17",
+    "@electric-sql/pglite-pgvector": "0.0.18",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  }
+}

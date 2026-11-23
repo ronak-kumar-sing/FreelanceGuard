@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# env files (never commit real secrets)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+supabase/functions/.env
+
+# build output
+dist/
+web-build/
+.expo/
+coverage/
+
+# supabase local
+supabase/.branches
+supabase/.temp
+
+# deno
+.deno/
+
+# os / editor
+.DS_Store
+*.log
+*.tsbuildinfo
