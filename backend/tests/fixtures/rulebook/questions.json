@@ -1,0 +1,34 @@
+[
+  {
+    "q": "What must the written terms include?",
+    "expected": "Article 2 (Written terms)"
+  },
+  {
+    "q": "How many days does the client have to pay?",
+    "expected": "Article 3 (Payment deadline)"
+  },
+  {
+    "q": "pay within two months of receiving the work",
+    "expected": "Article 3 (Payment deadline)"
+  },
+  {
+    "q": "Can the client lower the price after delivery?",
+    "expected": "Article 4 (No unfair reduction)"
+  },
+  {
+    "q": "Can delivered work be sent back for no reason?",
+    "expected": "Article 5 (No unfair returns)"
+  },
+  {
+    "q": "How much notice before cancelling a long contract?",
+    "expected": "Article 7 (Notice before ending)"
+  },
+  {
+    "q": "payment method",
+    "expected": "Article 2 (Written terms)"
+  },
+  {
+    "q": "Where can a freelancer complain about a breach?",
+    "expected": "Article 10 (Reports)"
+  }
+]

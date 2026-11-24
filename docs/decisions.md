@@ -173,3 +173,27 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 - **Normal-code check:** every `scope_items` entry of a `revision` verdict must be an exact
   item of the locked `done_when` list. If not, the answer fails validation and the model gets
   one retry with the error (the same retry as every structured call).
+
+## D10 — M6 RAG: evidence from the event chain, law texts by article (2026-11-24)
+
+- **Evidence comes from the hash-chained event log.** Normal code turns every event of a deal
+  into a numbered item `[E<seq>]` with a fixed text template, plus the locked clauses as
+  `[C<n>]` and the milestones as `[M<position>]`. The chain is verified first: if
+  `verify_chain` fails, no Evidence Pack is made ("the evidence cannot be trusted").
+- **Grounded answers only.** The AI returns sentences with a list of refs. Code keeps a
+  sentence only if it cites at least one ref that exists; dropped sentences are reported.
+- **Breach Notice:** code decides if clause 6 was triggered (milestone `funded` or `revision`,
+  `now >= due_date + abandonment_grace_days`, no event by the freelancer since the due date).
+  The remedies are written by code from clause 6, not by the AI. The AI drafts the wording.
+  The notice is a draft until the client marks it sent (in-app; no email yet). AI never sends.
+- **Law texts:** the official English translation of Japan's Freelance Act could not be fetched
+  automatically (search form only; JFTC blocks automated readers). Jyoti downloads it in her
+  browser into `docs/rulebook/sources/`. The site's terms allow reuse under the Public Data
+  License 1.0; the translation is not the legally binding text, so citations say so.
+- **India:** our own good-practice checklist in `docs/rulebook/india-good-practice.md`, citing
+  the Indian Contract Act sections it relies on.
+- **Embeddings:** local Ollama `qwen3-embedding:0.6b` (639 MB, 32K context, 100+ languages);
+  the dimension is read from the model at setup and stored with each chunk. Checked 2026-11-24:
+  1024 dimensions, unit-length vectors; an English and a Japanese sentence about the 60-day
+  payment rule had cosine similarity 0.677. `/api/embed`
+  returns L2-normalised vectors, so cosine distance is used.

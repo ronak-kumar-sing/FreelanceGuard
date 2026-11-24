@@ -1,8 +1,12 @@
 """Test utilities and fake LLM client for testing."""
 
+import hashlib
+import math
+import random
 from collections.abc import Sequence
 from typing import Any
 
+from app.ai.embeddings import EMBEDDING_DIM
 from app.ai.llm_client import LLMUsage, RawCompletion
 from app.ai.tools import Tool, ToolStep, ToolTurn
 
@@ -104,3 +108,30 @@ class FakeLLMClient:
         step = self.tool_steps[self._tool_index]
         self._tool_index += 1
         return step
+
+
+def _deterministic_unit_vector(text: str, dim: int = EMBEDDING_DIM) -> list[float]:
+    """Generate a deterministic unit vector of given dimension from text SHA-256."""
+    digest = hashlib.sha256(text.encode("utf-8")).digest()
+    rng = random.Random(digest)
+    raw = [rng.gauss(0.0, 1.0) for _ in range(dim)]
+    norm = math.sqrt(sum(x * x for x in raw))
+    if norm == 0.0:
+        raw[0] = 1.0
+        norm = 1.0
+    return [x / norm for x in raw]
+
+
+class FakeEmbeddingClient:
+    """Fake embedding client returning deterministic unit vectors for testing."""
+
+    def __init__(self, model: str = "fake-embedding-model") -> None:
+        """Initialize fake embedding client."""
+        self.model = model
+        self.calls: list[list[str]] = []
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        """Generate deterministic unit vectors of length 1024 for each text."""
+        text_list = list(texts)
+        self.calls.append(text_list)
+        return [_deterministic_unit_vector(t) for t in text_list]

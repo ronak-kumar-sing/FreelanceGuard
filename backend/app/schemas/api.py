@@ -8,8 +8,15 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import ChangeRequestRow, DealVersion, EventRow, MilestoneRow
+from app.db.models import (
+    AiDocumentRow,
+    ChangeRequestRow,
+    DealVersion,
+    EventRow,
+    MilestoneRow,
+)
 from app.db.models import Deal as DealRow
+from app.domain.ai_document import AiDocumentKind, AiDocumentStatus
 from app.domain.change_request import ChangeLabel, ChangeRequestStatus
 from app.domain.country import Country
 from app.domain.deal import DealStatus, MilestoneStatus
@@ -324,4 +331,40 @@ class ChangeRequestOut(BaseModel):
             decided_at=row.decided_at,
             created_at=row.created_at,
             ai_error=ai_error,
+        )
+
+
+class EvidencePackIn(BaseModel):
+    """Schema for requesting evidence pack creation."""
+
+    milestone_id: UUID | None = None
+    focus: str | None = Field(default=None, max_length=1000)
+
+
+class AiDocumentOut(BaseModel):
+    """Schema representing an AI document (evidence pack or breach notice)."""
+
+    id: UUID
+    kind: AiDocumentKind
+    status: AiDocumentStatus
+    milestone_id: UUID | None
+    content: dict[str, Any]
+    chain_head_hash: str
+    created_by_id: UUID | None
+    created_at: datetime
+    sent_at: datetime | None
+
+    @classmethod
+    def from_row(cls, row: AiDocumentRow) -> "AiDocumentOut":
+        """Create an AiDocumentOut schema from an AiDocumentRow model."""
+        return cls(
+            id=row.id,
+            kind=row.kind,
+            status=row.status,
+            milestone_id=row.milestone_id,
+            content=row.content,
+            chain_head_hash=row.chain_head_hash,
+            created_by_id=row.created_by_id,
+            created_at=row.created_at,
+            sent_at=row.sent_at,
         )

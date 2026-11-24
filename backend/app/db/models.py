@@ -5,10 +5,12 @@ from datetime import date, datetime
 from typing import Any
 
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import JSONB
+from pgvector.sqlalchemy import Vector
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, str_enum
+from app.domain.ai_document import AiDocumentKind, AiDocumentStatus
 from app.domain.ai_run import AiRunStatus
 from app.domain.change_request import ChangeLabel, ChangeRequestStatus
 from app.domain.country import Country
@@ -275,3 +277,103 @@ class ChangeRequestRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         sa.DateTime(timezone=True), server_default=sa.func.now()
     )
+
+
+class AiDocumentRow(Base):
+    """Generated AI document (evidence pack or breach notice) for a deal."""
+
+    __tablename__ = "ai_documents"
+    __table_args__ = (
+        sa.CheckConstraint(
+            "(status = 'sent' AND sent_at IS NOT NULL) OR (status <> 'sent' AND sent_at IS NULL)",
+            name="status_sent_iff_sent_at",
+        ),
+        sa.Index("ix_ai_documents_deal_id_created_at", "deal_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    deal_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("deals.id"))
+    milestone_id: Mapped[uuid.UUID | None] = mapped_column(
+        sa.ForeignKey("milestones.id"), nullable=True
+    )
+    kind: Mapped[AiDocumentKind] = mapped_column(str_enum(AiDocumentKind, name="kind"))
+    status: Mapped[AiDocumentStatus] = mapped_column(
+        str_enum(AiDocumentStatus, name="status"),
+        default=AiDocumentStatus.DRAFT,
+        server_default=sa.text("'draft'"),
+    )
+    content: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    chain_head_hash: Mapped[str] = mapped_column(sa.String(64))
+    ai_run_id: Mapped[uuid.UUID | None] = mapped_column(sa.ForeignKey("ai_runs.id"), nullable=True)
+    created_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        sa.ForeignKey("users.id"), nullable=True
+    )
+    sent_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
+    )
+
+
+class DocumentRow(Base):
+    """Reference document (law, regulation, guideline) chunked for RAG."""
+
+    __tablename__ = "documents"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    slug: Mapped[str] = mapped_column(sa.String(100), unique=True)
+    title: Mapped[str] = mapped_column(sa.String(300))
+    jurisdiction: Mapped[Country] = mapped_column(str_enum(Country, name="country"))
+    source_url: Mapped[str] = mapped_column(sa.String(500))
+    source_note: Mapped[str] = mapped_column(sa.String(500))
+    file_sha256: Mapped[str] = mapped_column(sa.String(64))
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
+    )
+
+    chunks: Mapped[list["ChunkRow"]] = relationship(
+        back_populates="document",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+
+class ChunkRow(Base):
+    """Individual chunk of a reference document with vector embedding and full-text search."""
+
+    __tablename__ = "chunks"
+    __table_args__ = (
+        sa.UniqueConstraint("document_id", "position"),
+        sa.CheckConstraint("position >= 1", name="position_min_1"),
+        sa.Index(
+            "ix_chunks_embedding",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_with={"m": 16, "ef_construction": 64},
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+        sa.Index(
+            "ix_chunks_tsv",
+            "tsv",
+            postgresql_using="gin",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        sa.ForeignKey("documents.id", ondelete="CASCADE")
+    )
+    position: Mapped[int] = mapped_column(sa.Integer)
+    heading: Mapped[str | None] = mapped_column(sa.String(200), nullable=True)
+    text: Mapped[str] = mapped_column(sa.Text)
+    embedding: Mapped[list[float]] = mapped_column(Vector(1024))
+    embedding_model: Mapped[str] = mapped_column(sa.String(100))
+    tsv: Mapped[Any] = mapped_column(
+        TSVECTOR,
+        sa.Computed(
+            "to_tsvector('english', coalesce(heading, '') || ' ' || text)",
+            persisted=True,
+        ),
+        nullable=True,
+    )
+
+    document: Mapped["DocumentRow"] = relationship(back_populates="chunks")
