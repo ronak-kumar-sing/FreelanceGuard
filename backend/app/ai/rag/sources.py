@@ -1,11 +1,21 @@
-"""Law source definitions for DealGuard RAG rulebook ingestion."""
+"""Law and reference source definitions for DealGuard RAG rulebook ingestion."""
 
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
 from app.domain.country import Country
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
+
+
+def file_sha256(path: Path) -> str:
+    """Compute the SHA-256 hash of a file."""
+    hasher = hashlib.sha256()
+    with path.open("rb") as f:
+        while chunk := f.read(65536):
+            hasher.update(chunk)
+    return hasher.hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,6 +31,18 @@ class LawSource:
     parsed_path: Path
     pdf_sha256: str
     noise_lines: frozenset[str]
+
+
+@dataclass(frozen=True, slots=True)
+class MarkdownSource:
+    """Metadata and path for a Markdown reference source."""
+
+    key: str
+    title: str
+    jurisdiction: Country
+    source_url: str
+    source_note: str
+    path: Path
 
 
 JP_FREELANCE_ACT = LawSource(
@@ -45,7 +67,22 @@ JP_FREELANCE_ACT = LawSource(
     ),
 )
 
-SOURCES: dict[str, LawSource] = {JP_FREELANCE_ACT.key: JP_FREELANCE_ACT}
+IN_GOOD_PRACTICE = MarkdownSource(
+    key="in-good-practice",
+    title="India freelance good practice (DealGuard summary of the Indian Contract Act, 1872)",
+    jurisdiction=Country.IN,
+    source_url="https://www.indiacode.nic.in/handle/123456789/2187",
+    source_note=(
+        "DealGuard's own summary with short quotes from the Indian Contract Act, 1872 "
+        "(India Code). Not legal advice."
+    ),
+    path=REPO_ROOT / "docs/rulebook/india-good-practice.md",
+)
+
+SOURCES: dict[str, LawSource | MarkdownSource] = {
+    JP_FREELANCE_ACT.key: JP_FREELANCE_ACT,
+    IN_GOOD_PRACTICE.key: IN_GOOD_PRACTICE,
+}
 
 NOTE_EN = (
     "Unofficial English translation (Japanese Law Translation, translated 2024-08-13). "

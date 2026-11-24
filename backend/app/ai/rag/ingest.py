@@ -1,31 +1,28 @@
-"""Ingest law documents into the DealGuard rulebook store."""
+"""Ingest law and reference documents into the DealGuard rulebook store."""
 
-import hashlib
 import logging
 import sys
-from pathlib import Path
 
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import EmbeddingClient
 from app.ai.factory import make_embedding_client
 from app.ai.rag.law_sections import chunk_sections, parse_law_markdown
-from app.ai.rag.sources import NOTE_EN, NOTE_JA, SOURCES, LawSource
+from app.ai.rag.sources import (
+    NOTE_EN,
+    NOTE_JA,
+    SOURCES,
+    LawSource,
+    MarkdownSource,
+    file_sha256,
+)
 from app.config import get_settings
 from app.db.models import DocumentRow
 from app.db.session import make_engine, make_session_factory
+from app.services.markdown_sections import parse_sections
 from app.services.rulebook_store import add_document
 
 logger = logging.getLogger(__name__)
-
-
-def file_sha256(path: Path) -> str:
-    """Compute the SHA-256 hash of a file."""
-    hasher = hashlib.sha256()
-    with path.open("rb") as f:
-        while chunk := f.read(65536):
-            hasher.update(chunk)
-    return hasher.hexdigest()
 
 
 def ingest_law(
@@ -97,8 +94,46 @@ def ingest_law(
     return doc_en, doc_ja
 
 
+def ingest_markdown(
+    session: Session,
+    embedder: EmbeddingClient,
+    source: MarkdownSource,
+) -> DocumentRow:
+    """Ingest a Markdown reference document into the rulebook database.
+
+    Reads the markdown file, parses sections on '## ' headings,
+    computes the file's SHA-256 hash, and creates a DocumentRow record.
+    Does not commit the transaction.
+
+    Args:
+        session: Active SQLAlchemy session.
+        embedder: Embedding client for vector embeddings.
+        source: MarkdownSource configuration.
+
+    Returns:
+        The newly created DocumentRow instance.
+    """
+    sha = file_sha256(source.path)
+    content = source.path.read_text(encoding="utf-8")
+    sections = parse_sections(content)
+    logger.info("Parsed %d markdown sections for %s", len(sections), source.key)
+
+    doc = add_document(
+        session,
+        embedder,
+        slug=source.key,
+        title=source.title,
+        jurisdiction=source.jurisdiction,
+        source_url=source.source_url,
+        source_note=source.source_note,
+        file_sha256=sha,
+        sections=sections,
+    )
+    return doc
+
+
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point for law ingestion."""
+    """CLI entry point for law and markdown reference ingestion."""
     if argv is None:
         argv = sys.argv[1:]
 
@@ -120,16 +155,29 @@ def main(argv: list[str] | None = None) -> int:
     embedder = make_embedding_client(settings)
 
     with session_factory() as session:
-        doc_en, doc_ja = ingest_law(session, embedder, source)
-        session.commit()
-        logger.info(
-            "Successfully ingested %s: EN '%s' (%d chunks), JA '%s' (%d chunks)",
-            source.key,
-            doc_en.slug,
-            len(doc_en.chunks),
-            doc_ja.slug,
-            len(doc_ja.chunks),
-        )
+        if isinstance(source, LawSource):
+            doc_en, doc_ja = ingest_law(session, embedder, source)
+            session.commit()
+            logger.info(
+                "Successfully ingested %s: EN '%s' (%d chunks), JA '%s' (%d chunks)",
+                source.key,
+                doc_en.slug,
+                len(doc_en.chunks),
+                doc_ja.slug,
+                len(doc_ja.chunks),
+            )
+        elif isinstance(source, MarkdownSource):
+            doc = ingest_markdown(session, embedder, source)
+            session.commit()
+            logger.info(
+                "Successfully ingested %s: '%s' (%d chunks)",
+                source.key,
+                doc.slug,
+                len(doc.chunks),
+            )
+        else:
+            logger.error("Unsupported source type: %s", type(source))
+            return 1
 
     return 0
 

@@ -4,23 +4,13 @@ Run with:
     uv run --group ingest python -m app.ai.rag.parse_pdf jp-freelance-act
 """
 
-import hashlib
 import logging
 import sys
 from pathlib import Path
 
-from app.ai.rag.sources import SOURCES, LawSource
+from app.ai.rag.sources import SOURCES, LawSource, file_sha256
 
 logger = logging.getLogger(__name__)
-
-
-def file_sha256(path: Path) -> str:
-    """Compute the SHA-256 hash of a file."""
-    hasher = hashlib.sha256()
-    with path.open("rb") as f:
-        while chunk := f.read(65536):
-            hasher.update(chunk)
-    return hasher.hexdigest()
 
 
 def parse_pdf(source: LawSource) -> Path:
