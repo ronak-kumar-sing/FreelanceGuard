@@ -4,6 +4,7 @@ import uuid
 from dataclasses import dataclass
 
 import sqlalchemy as sa
+from sqlalchemy.dialects.postgresql import TSQUERY
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import EmbeddingClient
@@ -78,7 +79,10 @@ def hybrid_search(
     vector_chunks = list(session.scalars(vector_stmt))
 
     # 2. Keyword full-text retrieval branch
-    tsquery = sa.func.websearch_to_tsquery("english", query)
+    tsquery = sa.cast(
+        sa.func.replace(sa.cast(sa.func.plainto_tsquery("english", query), sa.Text), "&", "|"),
+        TSQUERY,
+    )
     keyword_stmt = (
         sa.select(ChunkRow)
         .join(DocumentRow, ChunkRow.document_id == DocumentRow.id)

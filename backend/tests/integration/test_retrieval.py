@@ -283,3 +283,54 @@ def test_vector_hits_returned_without_keyword_match(db_session: Session) -> None
     assert len(hits) > 0
     assert all(hit.keyword_rank is None for hit in hits)
     assert all(hit.vector_rank is not None for hit in hits)
+
+
+def test_keyword_matches_any_word(db_session: Session) -> None:
+    """A full question with one matching word receives a keyword_rank under any-word matching."""
+    sections = _load_sample_sections()
+    embedder = FakeEmbeddingClient(model="fake-embed-v1")
+
+    add_document(
+        db_session,
+        embedder,
+        slug="keyword-any-word-test",
+        title="Sample Freelance Rules",
+        jurisdiction=Country.JP,
+        source_url="https://example.com/rules",
+        source_note="Test note",
+        file_sha256="a" * 64,
+        sections=sections,
+    )
+
+    query = "How many days does the business have to pay the freelancer?"
+    hits = hybrid_search(db_session, embedder, query, k=10)
+
+    assert len(hits) > 0
+    art3_hits = [h for h in hits if h.heading == "Article 3 (Payment deadline)"]
+    assert len(art3_hits) > 0
+    assert art3_hits[0].keyword_rank is not None
+
+
+def test_stopword_query_still_returns_vector_hits(db_session: Session) -> None:
+    """A query of only stop words gives an empty tsquery; vector hits are returned."""
+    sections = _load_sample_sections()
+    embedder = FakeEmbeddingClient(model="fake-embed-v1")
+
+    add_document(
+        db_session,
+        embedder,
+        slug="stopword-query-test",
+        title="Sample Freelance Rules",
+        jurisdiction=Country.JP,
+        source_url="https://example.com/rules",
+        source_note="Test note",
+        file_sha256="b" * 64,
+        sections=sections,
+    )
+
+    query = "what is the which are"
+    hits = hybrid_search(db_session, embedder, query)
+
+    assert len(hits) > 0
+    assert all(hit.vector_rank is not None for hit in hits)
+    assert all(hit.keyword_rank is None for hit in hits)

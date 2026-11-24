@@ -19,6 +19,9 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+ingest = [
+    "docling>=2.152.0",
+]
 
 # Ruff formatting and general configuration
 [tool.ruff]

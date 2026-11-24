@@ -9,7 +9,7 @@ Read this file at the start of every session. Update it at the end of every task
 
 ## Where we are now
 
-- **Current milestone:** M6 RAG — in progress (Part A done; pgvector ready; hybrid search running; law PDF needed for ingestion)
+- **Current milestone:** M6 RAG — in progress (Part A done; hybrid search done; Freelance Act ingested (M6-06); next: India checklist + Rulebook Check M6-07)
 - **Next gate:** Gate 2
 - **Last finished task:** briefs M5-01 to M5-04 (tool loop, change_requests, classifier, grounding; 275 tests + 2 live)
 
@@ -67,7 +67,7 @@ Open question for Jyoti.
 - M10: login tokens. The design says JWT in httpOnly cookies, which suits the web but not the native Expo app.
 - Antigravity workers cannot run shell commands in headless mode. A narrow allow-rule needs Jyoti's approval.
 - Switch the test client from `httpx` to `httpx2` (Starlette warning)? New dependency, needs approval.
-- From the M6 review: citations are checked to exist, not to support the sentence (M8 eval: citation faithfulness); qwen3:4b sometimes cuts a summary line at 400 chars; add `import pgvector.sqlalchemy` to `script.py.mako` before the next vector migration; embedding client does not check the vector count equals the text count.
+- From the M6 review: citations are checked to exist, not to support the sentence (M8 eval: citation faithfulness); qwen3:4b sometimes cuts a summary line at 400 chars; add `import pgvector.sqlalchemy` to `script.py.mako` before the next vector migration; embedding client does not check the vector count equals the text count. From M6-06: Japanese keyword search does nothing (`english` tsv config; JA hits come from vectors only); `file_sha256` is duplicated in parse_pdf.py and ingest.py; `parse_pdf.main` catches every Exception; the Docker image (M12) must include `docs/rulebook/parsed/` and `sources/`.
 - Waiting on Jyoti: the Freelance Act English PDF in `docs/rulebook/sources/`.
 - From the M5 review: the Gemini tool loop is tested only with fake HTTP (no key yet); qwen3:4b never calls tools by itself (D9 makes the scope required); "new work" after lock is only recorded (contract amendments are a future task, D8); the classifier loads the locked version twice per call.
 - From the M4 review (for M8 evals or later): qwen3:4b misses the currency, gets relative dates wrong, duplicates milestones, writes non-checkable done_when items, adds new work in suggestions, and turns "00" into ":00"; pasted chats split on any `Word:` line; `llm_provider=gemini` without a key gives 500, not 503; `clarity_checks.created_at` uses the DB clock while the 30-day window uses the app clock; one failed goal in a multi-goal check saves no clarity rows.
@@ -86,4 +86,5 @@ Open question for Jyoti.
 | 2026-11-23 | Briefs M3-05 to M3-07: event log + ledger services (race-tested), contract lock + milestone actions (race-tested), API on Postgres with `X-User-Id`. **Gate 1 passed.** 140 tests. | Done, commit e7b5567 |
 | 2026-11-23 | M4: D7, API facts checked; briefs M4-01 to M4-05 (raw-httpx LLMClient for Ollama + Gemini Interactions, ai_runs + cost, Chat-to-Deal, Clarity Gate, AI endpoints, gate on `POST /deals`). 216 tests + live Ollama test. Injection lines ignored in live runs. | Done, commit e86343a |
 | 2026-11-23 | M5: tool-calling facts checked; D8, D9; briefs M5-01 to M5-04 (tool loop for Ollama + Gemini, change_requests with other-side decisions, classifier with bound read-only tools, required scope + exact scope_items). 275 tests + 2 live. Injection ignored in live runs. | Done, commit 60a4e5b |
-| 2026-11-24 | M6 so far: D10; M6-01 evidence builder, M6-02 Evidence Pack, M6-03 Breach Notice, M6-03b date grounding fixes, M6-04 pgvector + embeddings (qwen3-embedding:0.6b, 1024 dims). 363 tests + 2 live. | In progress, not committed |
+| 2026-11-24 | M6 so far: D10; M6-01 evidence builder, M6-02 Evidence Pack, M6-03 Breach Notice, M6-03b date grounding fixes, M6-04 pgvector + embeddings (qwen3-embedding:0.6b, 1024 dims), M6-05 hybrid search. | Committed c494f2a |
+| 2026-11-24 | M6-06: Freelance Act PDF (sha256 7528…cb4) parsed with Docling (`ingest` group only) to Markdown; bilingual article parser; 27 sections → 36 EN + 31 JA chunks; keyword search now any-word. Real law, 10 questions: hybrid recall@5 1.0, MRR 0.85 (vector 1.0/0.845, keyword 0.6/0.525). 393 tests. | Not committed |

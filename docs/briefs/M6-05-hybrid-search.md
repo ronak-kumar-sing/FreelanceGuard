@@ -4,7 +4,7 @@
   with RRF), citations"), resume bullet "retrieval recall@5". Decision D10.
 - **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-3.8-flash-high`, effort high.
 - **Runs after:** M6-04. Does not need the real law text: it uses a clearly **fake** sample rulebook.
-- **Status:** ready to run
+- **Status:** done 2026-11-24 (hybrid recall@5 1.0, MRR 1.0 on the fake rulebook)
 
 ## Design (Opus)
 
