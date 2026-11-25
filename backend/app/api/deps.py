@@ -8,7 +8,8 @@ from uuid import UUID
 from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
-from app.ai.factory import make_llm_client
+from app.ai.embeddings import EmbeddingClient
+from app.ai.factory import make_embedding_client, make_llm_client
 from app.ai.llm_client import LLMClient
 from app.db.models import User
 
@@ -79,3 +80,15 @@ def get_llm_client(request: Request) -> LLMClient:
 
 
 LLM = Annotated[LLMClient, Depends(get_llm_client)]
+
+
+def get_embedding_client(request: Request) -> EmbeddingClient:
+    """Provide the application embedding client, instantiating it lazily if not provided."""
+    client = getattr(request.app.state, "embedding_client", None)
+    if client is None:
+        client = make_embedding_client(request.app.state.settings)
+        request.app.state.embedding_client = client
+    return client
+
+
+Embedder = Annotated[EmbeddingClient, Depends(get_embedding_client)]

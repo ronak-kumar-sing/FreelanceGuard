@@ -29,8 +29,6 @@ class RuleCheck:
 
 def _format_fee(money: Money) -> str:
     """Format money for rule check details."""
-    if hasattr(money, "format"):
-        return str(money.format())  # type: ignore[no-any-return]
     if money.currency == Currency.JPY:
         return f"¥{money.amount:,}"
     if money.currency == Currency.INR:

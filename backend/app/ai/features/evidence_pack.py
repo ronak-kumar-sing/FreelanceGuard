@@ -42,8 +42,8 @@ PROMPT_VERSION: Final = "v1"
 MAX_EVIDENCE_ITEMS: Final = 300
 REF_PATTERN: Final = r"^[ECM][1-9][0-9]*$"
 _INLINE_REF_PATTERN: Final = re.compile(
-    r"\[\s*[ECM][1-9]\d*(?:\s*,\s*[ECM][1-9]\d*)*\s*\]|"
-    r"\(\s*[ECM][1-9]\d*(?:\s*,\s*[ECM][1-9]\d*)*\s*\)"
+    r"\[\s*[ECML][1-9]\d*(?:\s*,\s*[ECML][1-9]\d*)*\s*\]|"
+    r"\(\s*[ECML][1-9]\d*(?:\s*,\s*[ECML][1-9]\d*)*\s*\)"
 )
 
 

@@ -178,18 +178,26 @@ def test_binding_ja_text_returns_japanese_text_and_none_for_unknown(
     source_jp = _make_fake_source(tmp_path, fake_law_fixture_path)
     ingest_law(db_session, embedder, source_jp)
 
-    text_4 = binding_ja_text(db_session, "Article 4 (Payment Due Date)")
+    text_4 = binding_ja_text(
+        db_session, "Article 4 (Payment Due Date)", doc_slug="fake-bilingual-law-ja"
+    )
     assert text_4 is not None
     assert "第四条" in text_4
     assert "六十日以内" in text_4
 
-    text_1 = binding_ja_text(db_session, "Article 1 (Purpose)")
+    text_1 = binding_ja_text(db_session, "Article 1 (Purpose)", doc_slug="fake-bilingual-law-ja")
     assert text_1 is not None
     assert "第一条" in text_1
 
     # Unknown article number returns None
-    assert binding_ja_text(db_session, "Article 999 (Nonexistent)") is None
+    assert (
+        binding_ja_text(db_session, "Article 999 (Nonexistent)", doc_slug="fake-bilingual-law-ja")
+        is None
+    )
 
     # Non-article headings return None
-    assert binding_ja_text(db_session, "Supplementary Provisions") is None
-    assert binding_ja_text(db_session, "IN-1 Clear scope") is None
+    assert (
+        binding_ja_text(db_session, "Supplementary Provisions", doc_slug="fake-bilingual-law-ja")
+        is None
+    )
+    assert binding_ja_text(db_session, "IN-1 Clear scope", doc_slug="fake-bilingual-law-ja") is None

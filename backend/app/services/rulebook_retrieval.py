@@ -54,7 +54,7 @@ def binding_ja_text(
     session: Session,
     article_heading: str,
     *,
-    doc_slug: str | None = None,
+    doc_slug: str = "jp-freelance-act-ja",
 ) -> str | None:
     """Find legally binding Japanese text for an article reference.
 
@@ -65,8 +65,7 @@ def binding_ja_text(
     Args:
         session: Active SQLAlchemy session.
         article_heading: Heading from an English hit (e.g. 'Article 4 ...').
-        doc_slug: Optional specific document slug. If omitted, defaults to
-            searching documents ending with '-ja', prioritizing 'jp-freelance-act-ja'.
+        doc_slug: Specific document slug to search (defaults to 'jp-freelance-act-ja').
 
     Returns:
         First chunk text starting with 第N条, or None if not found or unparseable.
@@ -81,15 +80,11 @@ def binding_ja_text(
     stmt = (
         sa.select(ChunkRow.text)
         .join(DocumentRow, ChunkRow.document_id == DocumentRow.id)
-        .where(ChunkRow.heading.startswith(prefix))
-    )
-
-    if doc_slug is not None:
-        stmt = stmt.where(DocumentRow.slug == doc_slug).order_by(ChunkRow.position.asc())
-    else:
-        stmt = stmt.where(DocumentRow.slug.endswith("-ja")).order_by(
-            sa.case((DocumentRow.slug == "jp-freelance-act-ja", 0), else_=1),
-            ChunkRow.position.asc(),
+        .where(
+            DocumentRow.slug == doc_slug,
+            ChunkRow.heading.startswith(prefix),
         )
+        .order_by(ChunkRow.position.asc())
+    )
 
     return session.scalars(stmt.limit(1)).first()

@@ -1,9 +1,11 @@
 """Integration tests for AI document API endpoints."""
 
 import json
+import re
 import uuid
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -11,8 +13,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.ai.llm_client import LLMUnavailable, RawCompletion
-from app.ai.testing import FakeLLMClient
+from app.ai.llm_client import LLMUnavailable, LLMUsage, RawCompletion
+from app.ai.rag.ingest import ingest_law
+from app.ai.rag.sources import LawSource, file_sha256
+from app.ai.testing import FakeCall, FakeEmbeddingClient, FakeLLMClient
 from app.ai.tools import Tool, ToolStep, ToolTurn
 from app.api.deps import get_llm_client, get_now
 from app.db.models import AiDocumentRow, AiRun, EventRow, MilestoneRow, User
@@ -431,3 +435,145 @@ def test_send_breach_notice_freelancer_403(client: TestClient, db_session: Sessi
     finally:
         client.app.dependency_overrides.pop(get_llm_client, None)
         client.app.dependency_overrides.pop(get_now, None)
+
+
+def _ingest_fake_jp_law(db_session: Session, tmp_path: Path) -> None:
+    fake_law_path = Path(__file__).parents[1] / "fixtures" / "rulebook" / "fake_bilingual_law.md"
+    pdf_path = tmp_path / "mock_fake_jp_law_api.pdf"
+    pdf_path.write_bytes(b"%PDF-1.4 Mock PDF")
+    source = LawSource(
+        key="jp-freelance-act",
+        title_en="Act on Ensuring Proper Transactions",
+        title_ja="特定受託事業者に係る取引の適正化等に関する法律",
+        jurisdiction=Country.JP,
+        source_url="https://example.com/law",
+        pdf_path=pdf_path,
+        parsed_path=fake_law_path,
+        pdf_sha256=file_sha256(pdf_path),
+        noise_lines=frozenset({"Fake Act Header Line"}),
+    )
+    embedder = FakeEmbeddingClient()
+    ingest_law(db_session, embedder, source)
+
+
+class DynamicRulebookLLMClient(FakeLLMClient):
+    """Fake LLM client generating valid explanations matching prompt checks."""
+
+    def complete_json(
+        self,
+        system: str,
+        user: str,
+        json_schema: dict[str, Any],
+        max_output_tokens: int,
+    ) -> RawCompletion:
+        self.calls.append(
+            FakeCall(
+                system=system,
+                user=user,
+                json_schema=json_schema,
+                max_output_tokens=max_output_tokens,
+            )
+        )
+        matches = re.findall(
+            r"\[([A-Z0-9-]+)\][^\n]*\nDetail:[^\n]*\nLaw you may cite for this check:\s*([^\n]*)",
+            user,
+        )
+        explanations = []
+        for check_id, refs_str in matches:
+            first_ref = refs_str.split(",")[0].strip() or "L1"
+            explanations.append(
+                {
+                    "check_id": check_id,
+                    "text": f"Explanation for {check_id}",
+                    "refs": [first_ref],
+                }
+            )
+        payload = json.dumps({"explanations": explanations})
+        return RawCompletion(
+            text=payload,
+            usage=LLMUsage(input_tokens=10, output_tokens=20, thought_tokens=0),
+            model=self.model,
+        )
+
+
+def test_create_rulebook_check_endpoint_201(
+    client: TestClient,
+    db_session: Session,
+    tmp_path: Path,
+) -> None:
+    """POST /deals/{deal_id}/rulebook-check returns 201 with AiDocumentOut."""
+    _ingest_fake_jp_law(db_session, tmp_path)
+    deal_row, _ = setup_abandoned_ramen_deal(db_session)
+
+    fake_llm = DynamicRulebookLLMClient()
+    client.app.dependency_overrides[get_llm_client] = lambda: fake_llm
+
+    try:
+        response = client.post(
+            f"/deals/{deal_row.id}/rulebook-check",
+            headers=as_user(CLIENT_ID),
+        )
+    finally:
+        client.app.dependency_overrides.pop(get_llm_client, None)
+
+    assert response.status_code == 201
+    data = response.json()
+    assert data["kind"] == AiDocumentKind.RULEBOOK_CHECK
+    assert data["status"] == AiDocumentStatus.DRAFT
+    assert data["milestone_id"] is None
+    assert data["content"]["explanations_available"] is True
+    assert len(data["content"]["checks"]) == 6
+    assert data["content"]["country"] == "JP"
+    assert data["content"]["version_number"] == 1
+    assert "disclaimer" in data["content"]
+
+
+def test_create_rulebook_check_ai_down_201(
+    client: TestClient,
+    db_session: Session,
+    tmp_path: Path,
+) -> None:
+    """When AI is unavailable, endpoint still returns 201 with explanations_available false."""
+    _ingest_fake_jp_law(db_session, tmp_path)
+    deal_row, _ = setup_abandoned_ramen_deal(db_session)
+
+    failing_llm = FailingLLMClient([])
+    client.app.dependency_overrides[get_llm_client] = lambda: failing_llm
+
+    try:
+        response = client.post(
+            f"/deals/{deal_row.id}/rulebook-check",
+            headers=as_user(CLIENT_ID),
+        )
+    finally:
+        client.app.dependency_overrides.pop(get_llm_client, None)
+
+    assert response.status_code == 201
+    data = response.json()
+    assert data["kind"] == AiDocumentKind.RULEBOOK_CHECK
+    assert data["status"] == AiDocumentStatus.DRAFT
+    assert data["content"]["explanations_available"] is False
+    assert all(c["explanation"] is None for c in data["content"]["checks"])
+    assert all(c["refs"] == [] for c in data["content"]["checks"])
+
+
+def test_create_rulebook_check_stranger_403(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    """Stranger cannot run rulebook check on a deal (403)."""
+    deal_row, _ = setup_abandoned_ramen_deal(db_session)
+
+    stranger = User(
+        id=uuid.uuid4(),
+        email="stranger_rulebook@example.test",
+        display_name="Stranger User",
+    )
+    db_session.add(stranger)
+    db_session.commit()
+
+    response = client.post(
+        f"/deals/{deal_row.id}/rulebook-check",
+        headers=as_user(stranger.id),
+    )
+    assert response.status_code == 403

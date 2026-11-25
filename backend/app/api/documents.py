@@ -9,13 +9,14 @@ from sqlalchemy import select
 
 from app.ai.features.breach_notice import create_breach_notice
 from app.ai.features.evidence_pack import create_evidence_pack
+from app.ai.features.rulebook_check import create_rulebook_check
 from app.ai.llm_client import (
     LLMError,
     LLMInputTooLong,
     LLMOutputInvalid,
     LLMUnavailable,
 )
-from app.api.deps import LLM, CurrentUserId, DbSession, Now
+from app.api.deps import LLM, CurrentUserId, DbSession, Embedder, Now
 from app.db.models import AiDocumentRow
 from app.db.models import Deal as DealRow
 from app.schemas.api import AiDocumentOut, EvidencePackIn
@@ -25,6 +26,36 @@ from app.services.contracts import role_in_deal
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/deals", tags=["documents"])
+
+
+@router.post(
+    "/{deal_id}/rulebook-check",
+    status_code=status.HTTP_201_CREATED,
+    response_model=AiDocumentOut,
+    responses={
+        403: {"description": "Access denied"},
+        404: {"description": "Deal not found"},
+    },
+)
+def run_rulebook_check(
+    deal_id: UUID,
+    session: DbSession,
+    now: Now,
+    current_user: CurrentUserId,
+    llm: LLM,
+    embedder: Embedder,
+) -> AiDocumentOut:
+    """Run rulebook compliance check on a deal."""
+    doc = create_rulebook_check(
+        client=llm,
+        embedder=embedder,
+        session=session,
+        deal_id=deal_id,
+        user_id=current_user,
+        today=now.date(),
+    )
+    logger.info("Rulebook check %s returned for deal %s", doc.id, deal_id)
+    return AiDocumentOut.from_row(doc)
 
 
 @router.post(

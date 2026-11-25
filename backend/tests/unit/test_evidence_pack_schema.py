@@ -284,3 +284,6 @@ def test_strip_inline_refs_cases() -> None:
         strip_inline_refs("Design (Figma) ready on (2026-12-03).")
         == "Design (Figma) ready on (2026-12-03)."
     )
+    assert strip_inline_refs("Payment terms [L3] checked.") == "Payment terms checked."
+    assert strip_inline_refs("Payment date (L3) required.") == "Payment date required."
+    assert strip_inline_refs("Law applies (L1, L3) clearly.") == "Law applies clearly."

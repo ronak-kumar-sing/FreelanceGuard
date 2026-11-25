@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
 
 import app as app_package
+from app.ai.embeddings import EmbeddingClient
 from app.ai.llm_client import LLMClient
 from app.api import ai, change_requests, deals, documents
 from app.config import Settings, get_settings
@@ -33,6 +34,7 @@ def create_app(
     settings: Settings | None = None,
     session_factory: sessionmaker[Session] | None = None,
     llm_client: LLMClient | None = None,
+    embedding_client: EmbeddingClient | None = None,
 ) -> FastAPI:
     """Create and configure the DealGuard FastAPI application."""
     settings = settings or get_settings()
@@ -46,6 +48,7 @@ def create_app(
     application.state.settings = settings
     application.state.session_factory = session_factory
     application.state.llm_client = llm_client
+    application.state.embedding_client = embedding_client
     application.include_router(deals.router)
     application.include_router(change_requests.router)
     application.include_router(documents.router)

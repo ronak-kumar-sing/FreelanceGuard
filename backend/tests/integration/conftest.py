@@ -8,8 +8,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.ai.testing import FakeLLMClient
-from app.api.deps import get_db, get_llm_client, get_now
+from app.ai.testing import FakeEmbeddingClient, FakeLLMClient
+from app.api.deps import get_db, get_embedding_client, get_llm_client, get_now
 from app.config import Settings
 from app.db.seed import seed_users
 from app.main import create_app
@@ -44,8 +44,14 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
     def override_get_now() -> datetime:
         return FIXED_NOW
 
+    fake_embedder = FakeEmbeddingClient()
+
+    def override_get_embedding_client() -> FakeEmbeddingClient:
+        return fake_embedder
+
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_now] = override_get_now
+    app.dependency_overrides[get_embedding_client] = override_get_embedding_client
 
     with TestClient(app) as test_client:
         yield test_client
