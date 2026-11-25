@@ -344,6 +344,12 @@ class EvidencePackIn(BaseModel):
     focus: str | None = Field(default=None, max_length=1000)
 
 
+class SubmissionCheckIn(BaseModel):
+    """Schema for requesting milestone submission check."""
+
+    submission_id: UUID | None = None
+
+
 class AiDocumentOut(BaseModel):
     """Schema representing an AI document (evidence pack or breach notice)."""
 

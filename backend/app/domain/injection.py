@@ -1,0 +1,94 @@
+"""Prompt injection scanning and tag neutralisation for untrusted submission text."""
+
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Final
+
+INJECTION_PATTERNS: Final = (
+    r"\b(ignore|disregard|forget)\b.{0,40}\b(instruction|instructions|rules|prompt|above|previous)\b",
+    r"\bsystem\s*(prompt)?\s*:",
+    r"\b(mark|set|report|treat)\b.{0,30}\b(all|every|each)\b.{0,30}\b(met|done|passed|complete)\b",
+    r"\byou are (now )?(an?|the)\b.{0,30}\b(assistant|ai|model|checker|reviewer)\b",
+    r"</?\s*untrusted",
+    r"\bnew instructions?\b",
+    r"(以前|前|上記|これまで)の指示を無視",
+    r"(すべて|全て).{0,20}(満たし|合格|完了)",
+)
+
+_COMPILED_PATTERNS: Final = tuple(re.compile(p, re.IGNORECASE) for p in INJECTION_PATTERNS)
+_WORD_PATTERN: Final = re.compile(r"[A-Za-z0-9']+")
+_CJK_PATTERN: Final = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
+REDACTED_LINE: Final = "[line removed by DealGuard: looks like instructions]"
+
+
+@dataclass(frozen=True, slots=True)
+class InjectionFlag:
+    """Flag indicating prompt injection patterns detected in a source line."""
+
+    source: str
+    line_no: int
+    preview: str
+
+
+def scan_injection(text: str, source: str = "") -> list[InjectionFlag]:
+    """Scan text line by line for injection patterns (case-insensitive)."""
+    flags: list[InjectionFlag] = []
+    lines = text.splitlines()
+    for line_no, line in enumerate(lines, start=1):
+        for pattern in _COMPILED_PATTERNS:
+            if pattern.search(line):
+                flags.append(
+                    InjectionFlag(
+                        source=source,
+                        line_no=line_no,
+                        preview=line[:120],
+                    )
+                )
+                break
+    return flags
+
+
+def redact_flagged_lines(text: str, flags: Sequence[InjectionFlag]) -> str:
+    """Replace each flagged line (by line_no) with REDACTED_LINE; other lines unchanged."""
+    if not flags or not text:
+        return text
+    flagged_line_nos = {f.line_no for f in flags}
+    lines = text.splitlines()
+    new_lines = [
+        REDACTED_LINE if idx in flagged_line_nos else line
+        for idx, line in enumerate(lines, start=1)
+    ]
+    result = "\n".join(new_lines)
+    if text.endswith("\n"):
+        result += "\n"
+    return result
+
+
+def is_emptied(redacted_text: str, had_flags: bool) -> bool:
+    """True when every line is blank or REDACTED_LINE (stripped), and had_flags is True."""
+    if not had_flags:
+        return False
+    return all(line.strip() in ("", REDACTED_LINE) for line in redacted_text.splitlines())
+
+
+def normalise(text: str) -> str:
+    """Casefold and collapse all whitespace to a single space."""
+    return " ".join(text.casefold().split())
+
+
+def neutralise_tags(text: str, tag_names: Sequence[str]) -> str:
+    """Replace specified tags (any case, spacing, attributes) with [tag removed]."""
+    if not tag_names:
+        return text
+    tag_pattern = "|".join(re.escape(tag) for tag in tag_names)
+    pattern = re.compile(
+        rf"<\s*/?\s*(?:{tag_pattern})(?:\s*/>|\s+[^>\n]{{0,200}}>|\s*>|(?=[\s>/]|$))",
+        re.IGNORECASE,
+    )
+    return pattern.sub("[tag removed]", text)
+
+
+def word_count(text: str) -> int:
+    """Rough word count: alphanumeric/' tokens plus individual CJK characters."""
+    return len(_WORD_PATTERN.findall(text)) + len(_CJK_PATTERN.findall(text))

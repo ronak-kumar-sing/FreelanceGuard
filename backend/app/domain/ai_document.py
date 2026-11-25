@@ -9,6 +9,7 @@ class AiDocumentKind(StrEnum):
     EVIDENCE_PACK = "evidence_pack"
     BREACH_NOTICE = "breach_notice"
     RULEBOOK_CHECK = "rulebook_check"
+    SUBMISSION_CHECK = "submission_check"
 
 
 class AiDocumentStatus(StrEnum):

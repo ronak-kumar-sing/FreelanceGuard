@@ -10,6 +10,7 @@ from sqlalchemy import select
 from app.ai.features.breach_notice import create_breach_notice
 from app.ai.features.evidence_pack import create_evidence_pack
 from app.ai.features.rulebook_check import create_rulebook_check
+from app.ai.features.submission_checker import check_submission
 from app.ai.llm_client import (
     LLMError,
     LLMInputTooLong,
@@ -19,7 +20,7 @@ from app.ai.llm_client import (
 from app.api.deps import LLM, CurrentUserId, DbSession, Embedder, Now
 from app.db.models import AiDocumentRow
 from app.db.models import Deal as DealRow
-from app.schemas.api import AiDocumentOut, EvidencePackIn
+from app.schemas.api import AiDocumentOut, EvidencePackIn, SubmissionCheckIn
 from app.services.breach import send_document
 from app.services.contracts import role_in_deal
 
@@ -115,6 +116,41 @@ def generate_evidence_pack(
         )
 
     logger.info("Evidence pack %s returned for deal %s", doc.id, deal_id)
+    return AiDocumentOut.from_row(doc)
+
+
+@router.post(
+    "/{deal_id}/milestones/{milestone_id}/submission-check",
+    status_code=status.HTTP_201_CREATED,
+    response_model=AiDocumentOut,
+    responses={
+        403: {"description": "Access denied"},
+        404: {"description": "Deal, milestone or submission not found"},
+        409: {"description": "Milestone has no submission to check"},
+    },
+)
+def run_submission_check(
+    deal_id: UUID,
+    milestone_id: UUID,
+    body: SubmissionCheckIn,
+    session: DbSession,
+    now: Now,
+    current_user: CurrentUserId,
+    llm: LLM,
+) -> AiDocumentOut:
+    """Check delivered work for a milestone against its checklist."""
+    doc = check_submission(
+        client=llm,
+        session=session,
+        deal_id=deal_id,
+        milestone_id=milestone_id,
+        user_id=current_user,
+        submission_id=body.submission_id,
+        today=now.date(),
+    )
+    logger.info(
+        "Submission check %s returned for deal %s milestone %s", doc.id, deal_id, milestone_id
+    )
     return AiDocumentOut.from_row(doc)
 
 

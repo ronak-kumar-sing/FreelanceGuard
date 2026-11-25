@@ -33,6 +33,7 @@ from app.domain.state_machine import Action
 from app.services.contracts import accept_version, create_deal
 from app.services.milestones import perform_action, top_up
 from app.services.payments import SimulatedPaymentProvider
+from app.services.submissions import create_submission
 from tests.integration.conftest import as_user
 
 NOW = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
@@ -574,6 +575,168 @@ def test_create_rulebook_check_stranger_403(
 
     response = client.post(
         f"/deals/{deal_row.id}/rulebook-check",
+        headers=as_user(stranger.id),
+    )
+    assert response.status_code == 403
+
+
+def setup_submitted_deal(db_session: Session) -> tuple[DealRow, MilestoneRow, Any]:
+    """Helper creating a locked deal with a funded milestone and deliverable submission."""
+    deal = Deal(
+        title="Website for a ramen shop",
+        country=Country.JP,
+        currency=Currency.JPY,
+        milestones=(
+            Milestone(
+                title="Design and layout",
+                done_when=("Wireframes approved", "Figma design ready"),
+                price=Money(80_000, Currency.JPY),
+                due_date=date(2026, 12, 15),
+            ),
+        ),
+    )
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
+    accept_version(db_session, deal_row.id, FREELANCER_ID, 1, contract_hash(deal), NOW)
+
+    provider = SimulatedPaymentProvider()
+    top_up(db_session, deal_row.id, CLIENT_ID, 100_000, provider)
+
+    stmt = (
+        select(MilestoneRow)
+        .where(MilestoneRow.deal_id == deal_row.id)
+        .order_by(MilestoneRow.position)
+    )
+    m1 = db_session.execute(stmt).scalars().one()
+    perform_action(db_session, deal_row.id, m1.id, Action.FUND, CLIENT_ID, NOW)
+
+    sub = create_submission(
+        db_session,
+        deal_row.id,
+        m1.id,
+        user_id=FREELANCER_ID,
+        note="Wireframes approved and Figma design ready for review.",
+        files=[],
+        now=NOW,
+    )
+    return deal_row, m1, sub
+
+
+def test_submission_check_endpoint_201(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    """POST submission-check endpoint returns 201 AiDocumentOut."""
+    deal_row, m1, sub = setup_submitted_deal(db_session)
+
+    fake_check = {
+        "items": [
+            {
+                "item": 1,
+                "verdict": "met",
+                "reason": "Wireframes approved in delivery note.",
+                "evidence": [
+                    {"source": "N", "quote": "Wireframes approved and Figma design ready"}
+                ],
+            },
+            {
+                "item": 2,
+                "verdict": "met",
+                "reason": "Figma design ready in delivery note.",
+                "evidence": [{"source": "N", "quote": "Figma design ready for review"}],
+            },
+        ],
+        "instructions_seen": [],
+    }
+    fake_llm = FakeLLMClient(responses=[json.dumps(fake_check)])
+    client.app.dependency_overrides[get_llm_client] = lambda: fake_llm
+
+    try:
+        response = client.post(
+            f"/deals/{deal_row.id}/milestones/{m1.id}/submission-check",
+            json={"submission_id": str(sub.id)},
+            headers=as_user(CLIENT_ID),
+        )
+    finally:
+        client.app.dependency_overrides.pop(get_llm_client, None)
+
+    assert response.status_code == 201
+    data = response.json()
+    assert data["kind"] == AiDocumentKind.SUBMISSION_CHECK
+    assert data["status"] == AiDocumentStatus.DRAFT
+    assert data["milestone_id"] == str(m1.id)
+    assert data["created_by_id"] == str(CLIENT_ID)
+    assert data["content"]["submission_id"] == str(sub.id)
+    assert data["content"]["ai_verdicts_available"] is True
+    assert data["content"]["summary"] == {
+        "met": 2,
+        "not_met": 0,
+        "cannot_check": 0,
+        "no_verdict": 0,
+    }
+    assert data["content"]["source_fixes"] == []
+    assert len(data["content"]["items"]) == 2
+
+
+def test_submission_check_ai_down_503(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    """When AI is unavailable, endpoint returns 201 fallback report and keeps ai_runs."""
+    deal_row, m1, sub = setup_submitted_deal(db_session)
+
+    failing_llm = FailingLLMClient([])
+    client.app.dependency_overrides[get_llm_client] = lambda: failing_llm
+
+    try:
+        response = client.post(
+            f"/deals/{deal_row.id}/milestones/{m1.id}/submission-check",
+            json={"submission_id": str(sub.id)},
+            headers=as_user(CLIENT_ID),
+        )
+    finally:
+        client.app.dependency_overrides.pop(get_llm_client, None)
+
+    assert response.status_code == 201
+    data = response.json()
+    assert data["kind"] == AiDocumentKind.SUBMISSION_CHECK
+    assert data["status"] == AiDocumentStatus.DRAFT
+    assert data["content"]["ai_verdicts_available"] is False
+    assert data["content"]["summary"] == {
+        "met": 0,
+        "not_met": 0,
+        "cannot_check": 0,
+        "no_verdict": 2,
+    }
+    assert all(item["verdict"] is None for item in data["content"]["items"])
+
+    stmt = (
+        select(AiRun)
+        .where(AiRun.deal_id == deal_row.id, AiRun.feature == "submission_checker")
+        .order_by(AiRun.created_at.desc())
+    )
+    runs = db_session.execute(stmt).scalars().all()
+    assert len(runs) == 1
+    assert runs[0].status == AiRunStatus.UNAVAILABLE
+
+
+def test_submission_check_stranger_403(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    """Stranger is forbidden (403) from running submission check."""
+    deal_row, m1, sub = setup_submitted_deal(db_session)
+
+    stranger = User(
+        id=uuid.uuid4(),
+        email="stranger_subcheck@example.test",
+        display_name="Stranger Check",
+    )
+    db_session.add(stranger)
+    db_session.commit()
+
+    response = client.post(
+        f"/deals/{deal_row.id}/milestones/{m1.id}/submission-check",
+        json={"submission_id": str(sub.id)},
         headers=as_user(stranger.id),
     )
     assert response.status_code == 403
