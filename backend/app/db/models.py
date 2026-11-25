@@ -17,6 +17,7 @@ from app.domain.country import Country
 from app.domain.deal import DealStatus, MilestoneStatus
 from app.domain.ledger import AccountKind, TransactionKind
 from app.domain.money import Currency
+from app.domain.submission import TextStatus
 
 
 class User(Base):
@@ -377,3 +378,53 @@ class ChunkRow(Base):
     )
 
     document: Mapped["DocumentRow"] = relationship(back_populates="chunks")
+
+
+class SubmissionRow(Base):
+    """Deliverable submission for a deal milestone."""
+
+    __tablename__ = "submissions"
+    __table_args__ = (
+        sa.UniqueConstraint("milestone_id", "round"),
+        sa.CheckConstraint('"round" >= 1', name="round_min_1"),
+        sa.Index("ix_submissions_milestone_id_round", "milestone_id", "round"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    deal_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("deals.id"))
+    milestone_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("milestones.id"))
+    submitted_by_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("users.id"))
+    round: Mapped[int] = mapped_column(sa.Integer)
+    note: Mapped[str | None] = mapped_column(sa.Text, nullable=True)
+    links: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default=sa.text("'[]'"))
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
+    )
+
+    files: Mapped[list["SubmissionFileRow"]] = relationship(
+        back_populates="submission",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+
+class SubmissionFileRow(Base):
+    """File attachment delivered with a milestone submission."""
+
+    __tablename__ = "submission_files"
+    __table_args__ = (sa.CheckConstraint("size_bytes > 0", name="size_bytes_positive"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    submission_id: Mapped[uuid.UUID] = mapped_column(
+        sa.ForeignKey("submissions.id", ondelete="CASCADE")
+    )
+    filename: Mapped[str] = mapped_column(sa.String(200))
+    content_type: Mapped[str] = mapped_column(sa.String(100))
+    size_bytes: Mapped[int] = mapped_column(sa.Integer)
+    sha256: Mapped[str] = mapped_column(sa.String(64))
+    data: Mapped[bytes] = mapped_column(sa.LargeBinary)
+    text: Mapped[str | None] = mapped_column(sa.Text, nullable=True)
+    text_status: Mapped[TextStatus] = mapped_column(str_enum(TextStatus, name="text_status"))
+    page_count: Mapped[int | None] = mapped_column(sa.Integer, nullable=True)
+
+    submission: Mapped["SubmissionRow"] = relationship(back_populates="files")

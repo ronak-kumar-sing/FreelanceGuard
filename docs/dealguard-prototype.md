@@ -160,7 +160,7 @@ Every feature gets a small golden test set in M8. The before and after scores go
 | Cloud LLM | [Gemini API free tier](https://apidog.com/blog/gemini-api-free-tier/) (Flash models) | Free, reads images and PDFs, good at structured output. Fake data only (see problem 13). |
 | Local LLM | Ollama on your Mac | Free, private and offline. Also runs the embedding model. |
 | LLM wrapper | Our own `LLMClient` interface | Switch between Gemini and Ollama with one setting. You learn the raw API before any framework. |
-| Document parsing | Docling | Turns PDFs and Word files into clean text for the Rulebook and the Submission Checker. |
+| Document parsing | Docling (offline) + pypdfium2 (in the app) | Docling turns the law PDFs into clean text on the developer's machine; the deployed app reads submitted PDFs with pypdfium2 (D11). |
 | Agent | LangGraph | Built-in pauses for human approval and saved state. Common in job posts. |
 | Tool protocol | MCP Python SDK (Streamable HTTP) | Exposes DealGuard tools to any MCP client. |
 | Evals | pytest + JSON golden sets + LLM-as-judge | Measures quality before and after every change. |

@@ -197,3 +197,20 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   1024 dimensions, unit-length vectors; an English and a Japanese sentence about the 60-day
   payment rule had cosine similarity 0.677. `/api/embed`
   returns L2-normalised vectors, so cosine distance is used.
+
+## D11 — Runtime PDF text with pypdfium2; Docling only offline (2026-11-25)
+
+- **Problem:** Docling needs torch (~1 GB on disk) and cannot run on Render's free server
+  (512 MB memory). The design doc said Docling would also read submitted files.
+- **Decision:** the deployed app reads text from submitted PDFs with `pypdfium2` (small; Docling
+  uses it inside). Docling stays in the `ingest` uv group and is used only on Jyoti's Mac for the
+  law texts, whose Markdown output is committed.
+- **Trade-off:** pypdfium2 reads only the PDF's text layer: no layout, tables or OCR. A scanned
+  PDF gives no text, and the Submission Checker must say "no readable text" instead of guessing.
+
+## D12 — M7 Submission Checker: text and PDF only, links never opened (2026-11-25)
+
+- **Images:** not checked in M7. `qwen3:4b` cannot see images, and Gemini's free tier is for
+  fake data only. A local vision model can be added later (size checked first).
+- **Links:** stored with the submission but never fetched by the server (server-side request
+  forgery risk). The checker reports link-only evidence as "cannot check".

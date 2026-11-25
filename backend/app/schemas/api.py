@@ -14,6 +14,8 @@ from app.db.models import (
     DealVersion,
     EventRow,
     MilestoneRow,
+    SubmissionFileRow,
+    SubmissionRow,
 )
 from app.db.models import Deal as DealRow
 from app.domain.ai_document import AiDocumentKind, AiDocumentStatus
@@ -23,6 +25,7 @@ from app.domain.deal import DealStatus, MilestoneStatus
 from app.domain.ledger import AccountKind, AccountRef
 from app.domain.money import Currency
 from app.domain.state_machine import Action
+from app.domain.submission import TextStatus
 from app.schemas.deal import DealIn, PriceInt
 from app.services.ledger_service import account_balance
 
@@ -367,4 +370,56 @@ class AiDocumentOut(BaseModel):
             created_by_id=row.created_by_id,
             created_at=row.created_at,
             sent_at=row.sent_at,
+        )
+
+
+class SubmissionFileOut(BaseModel):
+    """Schema representing a delivered submission file without bytes or full text."""
+
+    id: UUID
+    filename: str
+    content_type: str
+    size_bytes: int
+    sha256: str
+    text_status: TextStatus
+    page_count: int | None = None
+    text_chars: int = 0
+
+    @classmethod
+    def from_row(cls, row: SubmissionFileRow) -> "SubmissionFileOut":
+        """Create a SubmissionFileOut schema from a SubmissionFileRow database model."""
+        return cls(
+            id=row.id,
+            filename=row.filename,
+            content_type=row.content_type,
+            size_bytes=row.size_bytes,
+            sha256=row.sha256,
+            text_status=row.text_status,
+            page_count=row.page_count,
+            text_chars=len(row.text) if row.text is not None else 0,
+        )
+
+
+class SubmissionOut(BaseModel):
+    """Schema representing a milestone submission."""
+
+    id: UUID
+    milestone_id: UUID
+    round: int
+    note: str | None = None
+    links: list[str] = Field(default_factory=list)
+    created_at: datetime
+    files: list[SubmissionFileOut] = Field(default_factory=list)
+
+    @classmethod
+    def from_row(cls, row: SubmissionRow) -> "SubmissionOut":
+        """Create a SubmissionOut schema from a SubmissionRow database model."""
+        return cls(
+            id=row.id,
+            milestone_id=row.milestone_id,
+            round=row.round,
+            note=row.note,
+            links=list(row.links) if row.links else [],
+            created_at=row.created_at,
+            files=[SubmissionFileOut.from_row(f) for f in (row.files or [])],
         )

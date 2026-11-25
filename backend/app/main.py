@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 import app as app_package
 from app.ai.embeddings import EmbeddingClient
 from app.ai.llm_client import LLMClient
-from app.api import ai, change_requests, deals, documents
+from app.api import ai, change_requests, deals, documents, submissions
 from app.config import Settings, get_settings
 from app.db.session import make_engine, make_session_factory
 from app.domain.hashing import ChainError
@@ -53,6 +53,7 @@ def create_app(
     application.include_router(change_requests.router)
     application.include_router(documents.router)
     application.include_router(ai.router)
+    application.include_router(submissions.router)
 
     def lookup_error_handler(request: Request, exc: LookupError) -> JSONResponse:
         return JSONResponse(status_code=404, content={"detail": str(exc)})

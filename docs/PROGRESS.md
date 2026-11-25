@@ -9,7 +9,7 @@ Read this file at the start of every session. Update it at the end of every task
 
 ## Where we are now
 
-- **Current milestone:** M6 RAG — in progress (Part A done; hybrid search done; Freelance Act ingested (M6-06); India checklist + rule checks in code (M6-07b); Rulebook Check endpoint with AI explanations (M6-07c). All M6 slices built; next: M7)
+- **Current milestone:** M7 Agent + guardrails — in progress (M6 done and committed; M7-01 submissions built; next: M7-02 Submission Checker + threat model)
 - **Next gate:** Gate 2
 - **Last finished task:** briefs M5-01 to M5-04 (tool loop, change_requests, classifier, grounding; 275 tests + 2 live)
 
@@ -33,8 +33,8 @@ all by API, with tests passing. No AI yet.
 | --- | --- | --- |
 | M4 First LLM calls | `LLMClient` (Gemini + Ollama adapters), Chat-to-Deal, Clarity Gate, token and cost tracking | done (D7: raw httpx, Interactions API, ai_runs, clarity_checks) |
 | M5 Tools / function calling | Change Request Classifier | done (D8, D9: read-only bound tools, required scope, human decides) |
-| M6 RAG | Parsing, chunking, embeddings, pgvector + full-text, RRF, citations: Dispute Evidence Pack + Breach Notice, then Rulebook Check | in progress (D10) |
-| M7 Agent + guardrails | Submission Checker, Deal Assistant (LangGraph), MCP server, then AI Rescue Match | not started |
+| M6 RAG | Parsing, chunking, embeddings, pgvector + full-text, RRF, citations: Dispute Evidence Pack + Breach Notice, then Rulebook Check | done 2026-11-24 (D10) |
+| M7 Agent + guardrails | Submission Checker, Deal Assistant (LangGraph), MCP server, then AI Rescue Match | in progress (D11, D12) |
 | M8 Evals | Golden JSON sets in `backend/tests/evals/` for every AI feature; baseline scores | not started |
 
 **Gate 2 — not passed.** Every built AI feature has an eval score in `docs/EVALS.md`.
@@ -90,3 +90,4 @@ Open question for Jyoti.
 | 2026-11-24 | M6-06: Freelance Act PDF (sha256 7528…cb4) parsed with Docling (`ingest` group only) to Markdown; bilingual article parser; 27 sections → 36 EN + 31 JA chunks; keyword search now any-word. Real law, 10 questions: hybrid recall@5 1.0, MRR 0.85 (vector 1.0/0.845, keyword 0.6/0.525). 393 tests. | Not committed |
 | 2026-11-24 | M6-07a/b: Indian Contract Act PDF (India Code, sha256 d756…c59d), our India checklist IN-1..IN-5 (ss.29, 10, 55, 62, 73/74; MSMED s.15 left out: India Code 504, not verified); `run_rule_checks` (6 JP + 5 IN checks, code decides); per-check retrieval: right citation in top 3 for 11/11 checks. 405 tests. | Not committed |
 | 2026-11-24 | M6-07c: `POST /deals/{id}/rulebook-check`, stored `rulebook_check` report (migration af01368897b6, hand-written CHECK change), AI explanations with per-check `[L<n>]` refs validated in code, report saved even when the AI is down, binding Japanese text next to JP citations. Live (qwen3:4b): statuses always from code; every check cites ≥1 right ref; 20/50 cited refs off-target (model cites all 3); every call needed 2 attempts. 436 tests. | Not committed |
+| 2026-11-25 | M7 plan approved (10 slices). D11 (pypdfium2 in the app, Docling offline) and D12 (text + PDF only, links never fetched). Sophos HTTPS interception blocked PyPI on one network; switched networks. M7-01: `submissions` + `submission_files` (migration 31129b337bf2), PDF detected by `%PDF-` bytes, text read with pypdfium2, limits (5 files, 5 MB, 100 pages), submit and stored work in one transaction, multipart API. 457 tests. | Not committed |
