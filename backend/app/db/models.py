@@ -10,6 +10,7 @@ from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, str_enum
+from app.domain.agent_draft import DraftKind, DraftSource, DraftStatus
 from app.domain.ai_document import AiDocumentKind, AiDocumentStatus
 from app.domain.ai_run import AiRunStatus
 from app.domain.change_request import ChangeLabel, ChangeRequestStatus
@@ -428,3 +429,44 @@ class SubmissionFileRow(Base):
     page_count: Mapped[int | None] = mapped_column(sa.Integer, nullable=True)
 
     submission: Mapped["SubmissionRow"] = relationship(back_populates="files")
+
+
+class AgentDraftRow(Base):
+    """Draft created by AI or MCP requiring human approval before action."""
+
+    __tablename__ = "agent_drafts"
+    __table_args__ = (
+        sa.CheckConstraint(
+            "(status = 'pending' AND decided_at IS NULL) "
+            "OR (status <> 'pending' AND decided_at IS NOT NULL)",
+            name="status_pending_iff_decided_at_null",
+        ),
+        sa.Index(
+            "ix_agent_drafts_deal_id_for_user_id_status",
+            "deal_id",
+            "for_user_id",
+            "status",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    deal_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("deals.id"))
+    milestone_id: Mapped[uuid.UUID | None] = mapped_column(
+        sa.ForeignKey("milestones.id"), nullable=True
+    )
+    kind: Mapped[DraftKind] = mapped_column(str_enum(DraftKind, name="draft_kind"))
+    status: Mapped[DraftStatus] = mapped_column(
+        str_enum(DraftStatus, name="draft_status"),
+        default=DraftStatus.PENDING,
+        server_default=sa.text("'pending'"),
+    )
+    for_user_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("users.id"))
+    source: Mapped[DraftSource] = mapped_column(str_enum(DraftSource, name="draft_source"))
+    content: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    ai_run_id: Mapped[uuid.UUID | None] = mapped_column(sa.ForeignKey("ai_runs.id"), nullable=True)
+    decided_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True), nullable=True)
+    decision_note: Mapped[str | None] = mapped_column(sa.String(500), nullable=True)
+    result_ref: Mapped[str | None] = mapped_column(sa.String(100), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
+    )

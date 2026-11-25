@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import (
+    AgentDraftRow,
     AiDocumentRow,
     ChangeRequestRow,
     DealVersion,
@@ -18,6 +19,7 @@ from app.db.models import (
     SubmissionRow,
 )
 from app.db.models import Deal as DealRow
+from app.domain.agent_draft import DraftKind, DraftSource, DraftStatus
 from app.domain.ai_document import AiDocumentKind, AiDocumentStatus
 from app.domain.change_request import ChangeLabel, ChangeRequestStatus
 from app.domain.country import Country
@@ -429,3 +431,46 @@ class SubmissionOut(BaseModel):
             created_at=row.created_at,
             files=[SubmissionFileOut.from_row(f) for f in (row.files or [])],
         )
+
+
+class AgentDraftOut(BaseModel):
+    """Schema representing an agent draft."""
+
+    id: UUID
+    kind: DraftKind
+    status: DraftStatus
+    milestone_id: UUID | None
+    for_user_id: UUID
+    source: DraftSource
+    content: dict[str, Any]
+    result_ref: str | None
+    decided_at: datetime | None
+    created_at: datetime
+
+    @classmethod
+    def from_row(cls, row: AgentDraftRow) -> "AgentDraftOut":
+        """Create an AgentDraftOut schema from an AgentDraftRow model."""
+        return cls(
+            id=row.id,
+            kind=row.kind,
+            status=row.status,
+            milestone_id=row.milestone_id,
+            for_user_id=row.for_user_id,
+            source=row.source,
+            content=row.content,
+            result_ref=row.result_ref,
+            decided_at=row.decided_at,
+            created_at=row.created_at,
+        )
+
+
+class DraftApproveIn(BaseModel):
+    """Schema for approving an agent draft."""
+
+    edited_text: str | None = None
+
+
+class DraftRejectIn(BaseModel):
+    """Schema for rejecting an agent draft."""
+
+    note: str | None = Field(default=None, max_length=500)
