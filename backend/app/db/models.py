@@ -13,6 +13,7 @@ from app.db.base import Base, str_enum
 from app.domain.agent_draft import DraftKind, DraftSource, DraftStatus
 from app.domain.ai_document import AiDocumentKind, AiDocumentStatus
 from app.domain.ai_run import AiRunStatus
+from app.domain.assistant import AssistantRunStatus
 from app.domain.change_request import ChangeLabel, ChangeRequestStatus
 from app.domain.country import Country
 from app.domain.deal import DealStatus, MilestoneStatus
@@ -470,3 +471,43 @@ class AgentDraftRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         sa.DateTime(timezone=True), server_default=sa.func.now()
     )
+
+
+class AssistantRunRow(Base):
+    """Execution run of the AI deal assistant."""
+
+    __tablename__ = "assistant_runs"
+    __table_args__ = (
+        sa.CheckConstraint(
+            "(status IN ('running', 'waiting') AND finished_at IS NULL) "
+            "OR (status NOT IN ('running', 'waiting') AND finished_at IS NOT NULL)",
+            name="finished_at_iff_terminal",
+        ),
+        sa.Index(
+            "ix_assistant_runs_deal_id_user_id_created_at",
+            "deal_id",
+            "user_id",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    deal_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("deals.id"))
+    user_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("users.id"))
+    status: Mapped[AssistantRunStatus] = mapped_column(
+        str_enum(AssistantRunStatus, name="assistant_run_status"),
+        default=AssistantRunStatus.RUNNING,
+        server_default=sa.text("'running'"),
+    )
+    findings: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, default=list, server_default=sa.text("'[]'")
+    )
+    draft_ids: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, server_default=sa.text("'[]'")
+    )
+    outcome: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    ai_run_id: Mapped[uuid.UUID | None] = mapped_column(sa.ForeignKey("ai_runs.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True), nullable=True)

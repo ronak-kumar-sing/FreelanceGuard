@@ -5,7 +5,8 @@ from uuid import UUID
 
 from fastapi import APIRouter
 
-from app.api.deps import CurrentUserId, DbSession, Now
+from app.ai.agent.runner import on_draft_decided
+from app.api.deps import AgentApp, CurrentUserId, DbSession, Now
 from app.domain.agent_draft import DraftStatus
 from app.schemas.api import AgentDraftOut, DraftApproveIn, DraftRejectIn
 from app.services.agent_drafts import approve_draft, list_drafts, reject_draft
@@ -45,6 +46,7 @@ def approve_agent_draft(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    agent_app: AgentApp,
     body: DraftApproveIn | None = None,
 ) -> AgentDraftOut:
     """Approve a pending agent draft as the target user."""
@@ -58,6 +60,11 @@ def approve_agent_draft(
         now=now,
     )
     logger.info("Draft %s approved for deal %s", draft_id, deal_id)
+    try:
+        with session.begin_nested():
+            on_draft_decided(agent_app, session, draft, now=now)
+    except Exception:
+        logger.exception("Failed to resume assistant run for draft %s deal %s", draft_id, deal_id)
     return AgentDraftOut.from_row(draft)
 
 
@@ -71,6 +78,7 @@ def reject_agent_draft(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    agent_app: AgentApp,
     body: DraftRejectIn | None = None,
 ) -> AgentDraftOut:
     """Reject a pending agent draft as the target user."""
@@ -84,4 +92,9 @@ def reject_agent_draft(
         now=now,
     )
     logger.info("Draft %s rejected for deal %s", draft_id, deal_id)
+    try:
+        with session.begin_nested():
+            on_draft_decided(agent_app, session, draft, now=now)
+    except Exception:
+        logger.exception("Failed to resume assistant run for draft %s deal %s", draft_id, deal_id)
     return AgentDraftOut.from_row(draft)

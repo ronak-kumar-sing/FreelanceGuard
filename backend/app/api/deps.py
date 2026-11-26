@@ -2,7 +2,7 @@
 
 from collections.abc import Generator
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import Depends, Header, HTTPException, Request, status
@@ -92,3 +92,20 @@ def get_embedding_client(request: Request) -> EmbeddingClient:
 
 
 Embedder = Annotated[EmbeddingClient, Depends(get_embedding_client)]
+
+
+def get_agent_app(request: Request) -> Any:
+    """Provide the application LangGraph assistant agent, instantiating lazily if needed."""
+    agent_app = getattr(request.app.state, "agent_app", None)
+    if agent_app is None:
+        from app.ai.agent.checkpointer import make_postgres_checkpointer
+        from app.ai.agent.runner import build_graph
+
+        saver = make_postgres_checkpointer(request.app.state.settings.database_url)
+        agent_app = build_graph().compile(checkpointer=saver)
+        request.app.state.agent_app = agent_app
+        request.app.state.agent_pool = getattr(saver, "conn", None)
+    return agent_app
+
+
+AgentApp = Annotated[Any, Depends(get_agent_app)]

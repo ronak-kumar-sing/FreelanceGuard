@@ -214,3 +214,20 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   fake data only. A local vision model can be added later (size checked first).
 - **Links:** stored with the submission but never fetched by the server (server-side request
   forgery risk). The checker reports link-only evidence as "cannot check".
+
+## D13 — Deal Assistant: a fixed LangGraph workflow, code decides, AI writes wording (2026-11-25)
+
+- **Shape:** the Deal Assistant is a fixed LangGraph graph, not a free tool-calling loop:
+  `gather_findings` (normal code) → `decide` (normal code) → `write_drafts` (the only LLM step:
+  wording, structured output, no tools) → `save_drafts` (normal code, `agent_drafts`) →
+  `wait_for_human` (`interrupt()`) → `finish`.
+- **Why:** golden rule 7 (timers, deadlines and "who should be reminded" are exact things) and
+  OWASP LLM06 (excessive agency). The model never chooses an action; it only words a reminder
+  that code already decided to propose. Approving is the M7-03 human click, and resuming the
+  graph only records the outcome.
+- **State:** saved by `langgraph-checkpoint-postgres` in its own `checkpoint*` tables (made by
+  `PostgresSaver.setup()`, not Alembic; Alembic ignores them). The database session and the LLM
+  client are passed as LangGraph runtime context, which is not saved in checkpoints (checked
+  2026-11-25). Our own `assistant_runs` table is the source of truth.
+- **Versions checked 2026-11-25:** langgraph 1.2.24, langgraph-checkpoint-postgres 3.2.1,
+  psycopg-pool 3.3.3 (declared directly because we import it).

@@ -1,7 +1,9 @@
 """DealGuard API application entry point."""
 
 import logging
-from typing import Literal
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Any, Literal
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -11,7 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 import app as app_package
 from app.ai.embeddings import EmbeddingClient
 from app.ai.llm_client import LLMClient
-from app.api import ai, change_requests, deals, documents, drafts, submissions
+from app.api import ai, assistant, change_requests, deals, documents, drafts, submissions
 from app.config import Settings, get_settings
 from app.db.session import make_engine, make_session_factory
 from app.domain.hashing import ChainError
@@ -20,6 +22,15 @@ from app.domain.state_machine import TransitionError
 from app.services.contracts import AccessDenied, ContractError
 
 logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    """Manage application startup and shutdown lifecycle."""
+    yield
+    pool = getattr(application.state, "agent_pool", None)
+    if pool is not None:
+        pool.close()
 
 
 class HealthResponse(BaseModel):
@@ -35,6 +46,7 @@ def create_app(
     session_factory: sessionmaker[Session] | None = None,
     llm_client: LLMClient | None = None,
     embedding_client: EmbeddingClient | None = None,
+    agent_app: Any | None = None,
 ) -> FastAPI:
     """Create and configure the DealGuard FastAPI application."""
     settings = settings or get_settings()
@@ -44,17 +56,24 @@ def create_app(
         engine = make_engine(settings.database_url)
         session_factory = make_session_factory(engine)
 
-    application = FastAPI(title="DealGuard API", version=app_package.__version__)
+    application = FastAPI(
+        title="DealGuard API",
+        version=app_package.__version__,
+        lifespan=lifespan,
+    )
     application.state.settings = settings
     application.state.session_factory = session_factory
     application.state.llm_client = llm_client
     application.state.embedding_client = embedding_client
+    application.state.agent_app = agent_app
+    application.state.agent_pool = None
     application.include_router(deals.router)
     application.include_router(change_requests.router)
     application.include_router(documents.router)
     application.include_router(ai.router)
     application.include_router(submissions.router)
     application.include_router(drafts.router)
+    application.include_router(assistant.router)
 
     def lookup_error_handler(request: Request, exc: LookupError) -> JSONResponse:
         return JSONResponse(status_code=404, content={"detail": str(exc)})

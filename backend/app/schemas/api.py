@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.db.models import (
     AgentDraftRow,
     AiDocumentRow,
+    AssistantRunRow,
     ChangeRequestRow,
     DealVersion,
     EventRow,
@@ -21,6 +22,7 @@ from app.db.models import (
 from app.db.models import Deal as DealRow
 from app.domain.agent_draft import DraftKind, DraftSource, DraftStatus
 from app.domain.ai_document import AiDocumentKind, AiDocumentStatus
+from app.domain.assistant import AssistantRunStatus
 from app.domain.change_request import ChangeLabel, ChangeRequestStatus
 from app.domain.country import Country
 from app.domain.deal import DealStatus, MilestoneStatus
@@ -474,3 +476,28 @@ class DraftRejectIn(BaseModel):
     """Schema for rejecting an agent draft."""
 
     note: str | None = Field(default=None, max_length=500)
+
+
+class AssistantRunOut(BaseModel):
+    """Schema representing an AI assistant execution run."""
+
+    id: UUID
+    status: AssistantRunStatus
+    findings: list[dict[str, Any]]
+    draft_ids: list[str]
+    outcome: dict[str, Any] | None
+    created_at: datetime
+    finished_at: datetime | None
+
+    @classmethod
+    def from_row(cls, row: AssistantRunRow) -> "AssistantRunOut":
+        """Create an AssistantRunOut schema from an AssistantRunRow database model."""
+        return cls(
+            id=row.id,
+            status=row.status,
+            findings=row.findings or [],
+            draft_ids=row.draft_ids or [],
+            outcome=row.outcome,
+            created_at=row.created_at,
+            finished_at=row.finished_at,
+        )

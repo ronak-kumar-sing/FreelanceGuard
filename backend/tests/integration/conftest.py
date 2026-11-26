@@ -6,10 +6,18 @@ from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
+from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.ai.agent.runner import build_graph
 from app.ai.testing import FakeEmbeddingClient, FakeLLMClient
-from app.api.deps import get_db, get_embedding_client, get_llm_client, get_now
+from app.api.deps import (
+    get_agent_app,
+    get_db,
+    get_embedding_client,
+    get_llm_client,
+    get_now,
+)
 from app.config import Settings
 from app.db.seed import seed_users
 from app.main import create_app
@@ -52,6 +60,13 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_now] = override_get_now
     app.dependency_overrides[get_embedding_client] = override_get_embedding_client
+
+    agent_app = build_graph().compile(checkpointer=InMemorySaver())
+
+    def override_get_agent_app():
+        return agent_app
+
+    app.dependency_overrides[get_agent_app] = override_get_agent_app
 
     with TestClient(app) as test_client:
         yield test_client
