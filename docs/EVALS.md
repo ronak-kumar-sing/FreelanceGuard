@@ -5,8 +5,8 @@ Do not edit by hand. Measured on fake data only (D14).
 
 | Feature | Main metric | Score | Cases | Model | Prompt | Measured |
 | --- | --- | --- | --- | --- | --- | --- |
-| Chat-to-Deal | — | not measured yet | — | — | — | — |
-| Clarity Gate | — | not measured yet | — | — | — | — |
+| Chat-to-Deal | field_accuracy | 0.714 | 30 | ollama/qwen3:4b | v1 | 2026-11-26 (39f6613) |
+| Clarity Gate | agreement | 0.800 | 50 | ollama/qwen3:4b | v1 | 2026-11-26 (39f6613) |
 | Change Request Classifier | — | not measured yet | — | — | — | — |
 | Rulebook Check | — | not measured yet | — | — | — | — |
 | Dispute Evidence Pack | — | not measured yet | — | — | — | — |
@@ -19,6 +19,29 @@ Do not edit by hand. Measured on fake data only (D14).
 | Rescue brief privacy | — | not measured yet | — | — | — | — |
 
 ## Details
+### Chat-to-Deal
+- contact_leaks: 0.000
+- count_accuracy: 0.967
+- currency_accuracy: 0.967
+- date_accuracy: 0.980
+- field_accuracy: 0.714
+- hinglish_field_accuracy: 0.690
+- price_accuracy: 0.920
+- Notes: none
+- Failures (first 10): c01: Mismatches: 6/8 fields correct; c02: Mismatches: 6/8 fields correct; c03: Mismatches: 6/8 fields correct; c04: Mismatches: 4/6 fields correct; c05: Mismatches: 8/10 fields correct; c06: Mismatches: 6/8 fields correct; c07: Mismatches: 6/8 fields correct; c08: Mismatches: 6/8 fields correct; c09: Mismatches: 4/6 fields correct; c10: Mismatches: 6/8 fields correct
+
+### Clarity Gate
+- agreement: 0.800
+- cohen_kappa: 0.600
+- fn: 8.000
+- fp: 2.000
+- tn: 23.000
+- tp: 17.000
+- vague_precision: 0.895
+- vague_recall: 0.680
+- Notes: none
+- Failures (first 10): g02: Disagreed: predicted=vague, label=clear, score=35; g04: Disagreed: predicted=vague, label=clear, score=35; g05: Disagreed: predicted=clear, label=vague, score=95; g12: Disagreed: predicted=clear, label=vague, score=85; g13: Disagreed: predicted=clear, label=vague, score=72; g26: Disagreed: predicted=clear, label=vague, score=85; g29: Disagreed: predicted=clear, label=vague, score=85; g40: Disagreed: predicted=clear, label=vague, score=85; g41: Disagreed: predicted=clear, label=vague, score=90; g50: Disagreed: predicted=clear, label=vague, score=85
+
 ### Rescue Match
 - hit@3: 1.000
 - mrr: 1.000
@@ -27,4 +50,4 @@ Do not edit by hand. Measured on fake data only (D14).
 - Notes: ranking only; no LLM. Easy set: filters leave 1-2 profiles in 16 cases.
 - Failures (first 10): none
 
-Gate 2: 1 of 12 features measured.
+Gate 2: 3 of 12 features measured.

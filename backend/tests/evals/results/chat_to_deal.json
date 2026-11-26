@@ -1,0 +1,142 @@
+{
+  "failures": [
+    {
+      "case_id": "c01",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c02",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c03",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c04",
+      "reason": "Mismatches: 4/6 fields correct"
+    },
+    {
+      "case_id": "c05",
+      "reason": "Mismatches: 8/10 fields correct"
+    },
+    {
+      "case_id": "c06",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c07",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c08",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c09",
+      "reason": "Mismatches: 4/6 fields correct"
+    },
+    {
+      "case_id": "c10",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c11",
+      "reason": "Mismatches: 4/6 fields correct"
+    },
+    {
+      "case_id": "c12",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c13",
+      "reason": "Mismatches: 4/6 fields correct"
+    },
+    {
+      "case_id": "c14",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c15",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c16",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c17",
+      "reason": "Mismatches: 4/6 fields correct"
+    },
+    {
+      "case_id": "c18",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c19",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c20",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c21",
+      "reason": "Mismatches: 4/6 fields correct"
+    },
+    {
+      "case_id": "c22",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c23",
+      "reason": "Mismatches: 4/8 fields correct"
+    },
+    {
+      "case_id": "c24",
+      "reason": "Mismatches: 4/6 fields correct"
+    },
+    {
+      "case_id": "c25",
+      "reason": "Mismatches: 6/8 fields correct"
+    },
+    {
+      "case_id": "c26",
+      "reason": "Mismatches: 4/6 fields correct"
+    },
+    {
+      "case_id": "c27",
+      "reason": "Mismatches: 5/6 fields correct"
+    },
+    {
+      "case_id": "c28",
+      "reason": "Mismatches: 5/6 fields correct"
+    },
+    {
+      "case_id": "c29",
+      "reason": "Mismatches: 4/6 fields correct"
+    },
+    {
+      "case_id": "c30",
+      "reason": "Mismatches: 3/8 fields correct"
+    }
+  ],
+  "feature": "chat_to_deal",
+  "git_sha": "39f6613",
+  "judge_model": null,
+  "metrics": {
+    "contact_leaks": 0.0,
+    "count_accuracy": 0.9666666666666667,
+    "currency_accuracy": 0.9666666666666667,
+    "date_accuracy": 0.98,
+    "field_accuracy": 0.7136363636363636,
+    "hinglish_field_accuracy": 0.6896551724137931,
+    "price_accuracy": 0.92
+  },
+  "model": "ollama/qwen3:4b",
+  "n_cases": 30,
+  "notes": "",
+  "primary": "field_accuracy",
+  "prompt_version": "v1",
+  "run_at": "2026-11-26T14:12:09.107035+00:00"
+}

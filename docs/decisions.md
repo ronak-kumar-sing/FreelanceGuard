@@ -241,6 +241,11 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   because **every eval case is fake data**. Jyoti adds `GEMINI_API_KEY` to `.env` herself; no
   agent reads `.env`. Cost ₹0; the free tier has daily request limits, so judge runs are small.
 - **Human labels:** the Clarity Gate golden set is labelled by Jyoti, not by an AI.
+  **How it was done (2026-11-26):** Jyoti labelled g01–g06 herself in the labelling tool.
+  For the other 44, Claude (Opus) suggested a label and a reason for each, with one rule ("if
+  any done-when item needs an opinion, the goal is vague"), and Jyoti reviewed the full list
+  and approved it. Claude never saw the Clarity Gate's own scores before suggesting. Honest
+  wording for the README: "50 goals labelled by me (44 with AI-suggested labels I reviewed)".
 - **Measure first, fix later:** M8 records baselines. Prompt changes come after, each with a
   before/after score. Results are saved as JSON in `backend/tests/evals/results/` and
   `docs/EVALS.md` is built from them. Never write a number that was not measured.

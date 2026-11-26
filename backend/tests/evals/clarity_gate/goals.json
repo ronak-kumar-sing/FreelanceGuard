@@ -1,0 +1,475 @@
+[
+  {
+    "id": "g01",
+    "title": "Brand identity logo asset package",
+    "done_when": [
+      "Logo delivered as SVG and PNG files",
+      "3 colour variants: full colour, black monochrome, white monochrome",
+      "Exported PNG dimensions at 2000x2000 pixels under 200 KB each"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g02",
+    "title": "Startup emblem creation",
+    "done_when": [
+      "Make it look good for our target audience",
+      "High quality visual style"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g03",
+    "title": "Bakery shop badge revision",
+    "done_when": [
+      "Vector SVG file delivered via shared link",
+      "Font names used in the emblem listed in a text file"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g04",
+    "title": "Boutique store monogram",
+    "done_when": [
+      "Fresh and catchy aesthetic design",
+      "Looks modern and stands out"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g05",
+    "title": "Tech company vector icon",
+    "done_when": [
+      "App icon delivered in 1024x1024 PNG with transparent background",
+      "Favicon exported as 32x32 and 16x16 ICO format"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g06",
+    "title": "Coffee shop logo update",
+    "done_when": [
+      "Clean layout with coffee bean motif",
+      "Professional presentation ready for printing"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g07",
+    "title": "Corporate brand mark",
+    "done_when": [
+      "Incredible look and feel",
+      "Modern vibe that appeals to corporate clients"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g08",
+    "title": "Law firm responsive landing page",
+    "done_when": [
+      "Deployed to custom staging domain",
+      "Lighthouse performance score 90 or above on mobile test",
+      "Contact form submits data to specified webhook endpoint returning HTTP 200"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g09",
+    "title": "Online store redesign",
+    "done_when": [
+      "Improve the website layout",
+      "Make user experience smooth and seamless"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g10",
+    "title": "Dental clinic portfolio site",
+    "done_when": [
+      "5 HTML pages linked together: Home, Services, About, Pricing, Contact",
+      "All navigation links navigate without 404 HTTP errors",
+      "Responsive design verified on Chrome at 375px and 1440px viewport widths"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g11",
+    "title": "Restaurant menu webpage",
+    "done_when": [
+      "Page loads fast and looks delicious",
+      "User friendly layout on mobile phones"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g12",
+    "title": "SaaS product pricing page",
+    "done_when": [
+      "3 pricing tiers displayed with monthly and annual toggle switch",
+      "Delivered as responsive HTML and CSS files",
+      "Layout is easy to read and matches our brand style"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g13",
+    "title": "Real estate listing portal",
+    "done_when": [
+      "Functional property search with city and price filters",
+      "Attractive property cards with image carousel"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g14",
+    "title": "Fitness studio marketing website",
+    "done_when": [
+      "Modern aesthetic with energizing feel",
+      "Better presentation than competitors"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g15",
+    "title": "Consulting company contact page",
+    "done_when": [
+      "Embedded interactive Google Map pointing to office location",
+      "Form containing fields for name, email, phone, and inquiry text",
+      "Email confirmation sent automatically via SendGrid on form submission"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g16",
+    "title": "iOS user authentication screen",
+    "done_when": [
+      "SwiftUI views for login, registration, and password recovery",
+      "Email and password validation with visual inline error messages",
+      "Unit tests for authentication view model passing with 100% success"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g17",
+    "title": "Mobile delivery app UX",
+    "done_when": [
+      "Intuitive ordering experience for customers",
+      "Smooth animations across screens"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g18",
+    "title": "Habit tracker database migration",
+    "done_when": [
+      "SQLite migration script updating schema to version 4",
+      "All existing user streak records preserved without data loss",
+      "Migration test executes successfully in CI test suite"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g19",
+    "title": "Podcast player audio controls",
+    "done_when": [
+      "Play, pause, skip forward 30 seconds, and skip back 15 seconds buttons functional",
+      "Scrubbing slider updates current audio playback position in seconds",
+      "Lock screen media notifications display episode title and playback controls"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g20",
+    "title": "Recipe discovery app search",
+    "done_when": [
+      "Search functionality is fast and smart",
+      "Results should look relevant and nicely arranged"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g21",
+    "title": "Push notification integration",
+    "done_when": [
+      "Firebase Cloud Messaging SDK integrated in React Native codebase",
+      "Device token successfully registered in backend database on permission grant",
+      "Tapping received notification opens corresponding deep link route"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g22",
+    "title": "Social feed performance improvement",
+    "done_when": [
+      "Feed feels much faster and eliminates stutter",
+      "Optimized scrolling behavior"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g23",
+    "title": "Profile photo upload module",
+    "done_when": [
+      "Image picker allowing user to select photo from camera or library",
+      "Selected image compressed to under 500 KB before upload",
+      "Uploaded image saved to S3 bucket and returns public URL"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g24",
+    "title": "B2B SaaS product launch press release",
+    "done_when": [
+      "Press release draft between 500 and 700 words in Google Docs format",
+      "Includes headline, dateline, two executive quotes, and boilerplate paragraph",
+      "Includes list of 3 media contact names with email addresses"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g25",
+    "title": "Brand storytelling blog article",
+    "done_when": [
+      "Engaging narrative that touches readers emotionally",
+      "High quality writing with captivating voice"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g26",
+    "title": "Technical documentation for REST API",
+    "done_when": [
+      "Markdown documentation file covering 8 endpoint routes with code examples",
+      "Written in a professional tone that is easy to read"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g27",
+    "title": "Email newsletter sequence",
+    "done_when": [
+      "Engaging sequence of 3 welcome emails",
+      "Persuasive call to action in each email"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g28",
+    "title": "Employee handbook onboarding guide",
+    "done_when": [
+      "Complete handbook covering vacation policy, remote work guidelines, and benefits",
+      "Formatted in PDF with clickable table of contents",
+      "Total document word count between 3,000 and 4,000 words"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g29",
+    "title": "Social media marketing copy",
+    "done_when": [
+      "10 marketing posts delivered in a Google Docs file",
+      "Engaging copy written in a professional tone that matches our brand style"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g30",
+    "title": "Customer case study interview summary",
+    "done_when": [
+      "2-page case study document structured into Challenge, Solution, and Results sections",
+      "Includes 3 pull quotes approved by the interviewed customer",
+      "Delivered as editable Google Doc and exported PDF"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g31",
+    "title": "Japanese e-commerce privacy policy translation to English",
+    "done_when": [
+      "Complete English translation of 2,500 Japanese source characters",
+      "All legal statutory references cross-referenced with official English terminology",
+      "Delivered as bilingual side-by-side table in Word document"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g32",
+    "title": "Marketing website localization into French",
+    "done_when": [
+      "Translate landing page naturally with Parisian flair",
+      "Culturally adapted copy that resonates with French speakers"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g33",
+    "title": "Mobile app UI localization strings for Spanish",
+    "done_when": [
+      "150 key-value pairs translated in strings.xml file",
+      "No string exceeds 30 characters in length to prevent UI truncation",
+      "Placeholder tokens like %s and %d preserved without modification"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g34",
+    "title": "Children book translation to German",
+    "done_when": [
+      "Delightful translation that children will love",
+      "Poetic rhythm preserved throughout"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g35",
+    "title": "User manual translation from English to Japanese",
+    "done_when": [
+      "12-page PDF user manual translated into Japanese Keigo polite style",
+      "All button names and interface labels match English software screenshots",
+      "Delivered as InDesign package with Japanese fonts linked"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g36",
+    "title": "Company slogan localization for East Asian markets",
+    "done_when": [
+      "Inspiring slogans that connect with regional audiences",
+      "Strong emotional impact across languages"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g37",
+    "title": "Medical device warning label translation into Hindi",
+    "done_when": [
+      "10 caution statements translated into standard Devanagari script",
+      "Terminology aligned with CDSCO medical device safety standards",
+      "Back-translation into English included in appendix for verification"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g38",
+    "title": "Product demonstration promotional video",
+    "done_when": [
+      "Video length between 60 and 90 seconds in 1080p MP4 format",
+      "Royalty-free background music mixed with dialogue at -18 LUFS audio loudness",
+      "Burned-in English subtitles matching spoken dialogue word for word"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g39",
+    "title": "Corporate brand anniversary video",
+    "done_when": [
+      "Inspiring celebratory video with cinematic visuals",
+      "Music that evokes pride and emotion"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g40",
+    "title": "Software tutorial screencast editing",
+    "done_when": [
+      "Exported as 1920x1080 resolution MP4 video with cursor zoom on 6 feature clicks",
+      "Smooth pacing and presentation style that is easy to follow"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g41",
+    "title": "Social media video ad creation",
+    "done_when": [
+      "30-second vertical video delivered in 1080x1920 MP4 format",
+      "Energetic pacing and dynamic visuals that match our brand style"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g42",
+    "title": "Customer testimonial video cut",
+    "done_when": [
+      "2-minute testimonial video featuring interviewee and customer b-roll",
+      "Lower third graphic overlay displaying customer name and title",
+      "Colour graded to match brand hex palette #1A365D and #F6AD55"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g43",
+    "title": "Event highlight reel",
+    "done_when": [
+      "Dynamic highlight reel capturing best conference moments",
+      "Exciting montage with good transitions"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g44",
+    "title": "Animated logo reveal bumper",
+    "done_when": [
+      "5-second animation of company logo resolving from geometric shapes",
+      "Transparent alpha channel video in Apple ProRes 4444 format",
+      "Includes synchronized sound design swoosh and chime audio"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g45",
+    "title": "Customer sales data deduplication and standardization",
+    "done_when": [
+      "Python pandas script that deduplicates customer records by normalized email",
+      "Postal addresses formatted to standard ISO-3166 country codes",
+      "Output CSV file contains 0 duplicate emails and 0 null primary keys"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g46",
+    "title": "Executive business intelligence dashboard",
+    "done_when": [
+      "Insightful charts showing key company metrics",
+      "Clean visual presentation of monthly trends"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g47",
+    "title": "Web scraping pipeline for property listings",
+    "done_when": [
+      "Scraper extracts 5 fields: title, price, address, bedroom count, listing URL",
+      "Stores output in SQLite database table named listings",
+      "Automated pytest test asserts parser handles missing fields without throwing exceptions"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g48",
+    "title": "Machine learning customer churn analysis",
+    "done_when": [
+      "Accurate prediction model with meaningful findings",
+      "Helpful recommendations for business leadership"
+    ],
+    "label": "vague"
+  },
+  {
+    "id": "g49",
+    "title": "Monthly financial transactions reconciliation report",
+    "done_when": [
+      "Excel workbook reconciling bank statement transactions against Stripe ledger",
+      "Summary sheet displays total deposits, total fees, and net variance amount",
+      "Difference between bank balance and Stripe total is exactly 0.00"
+    ],
+    "label": "clear"
+  },
+  {
+    "id": "g50",
+    "title": "Survey data visualization slide deck",
+    "done_when": [
+      "10-slide summary deck delivered in PowerPoint PPTX format",
+      "Compelling charts with an elegant layout that is easy to read"
+    ],
+    "label": "vague"
+  }
+]

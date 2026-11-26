@@ -1,0 +1,63 @@
+{
+  "failures": [
+    {
+      "case_id": "g02",
+      "reason": "Disagreed: predicted=vague, label=clear, score=35"
+    },
+    {
+      "case_id": "g04",
+      "reason": "Disagreed: predicted=vague, label=clear, score=35"
+    },
+    {
+      "case_id": "g05",
+      "reason": "Disagreed: predicted=clear, label=vague, score=95"
+    },
+    {
+      "case_id": "g12",
+      "reason": "Disagreed: predicted=clear, label=vague, score=85"
+    },
+    {
+      "case_id": "g13",
+      "reason": "Disagreed: predicted=clear, label=vague, score=72"
+    },
+    {
+      "case_id": "g26",
+      "reason": "Disagreed: predicted=clear, label=vague, score=85"
+    },
+    {
+      "case_id": "g29",
+      "reason": "Disagreed: predicted=clear, label=vague, score=85"
+    },
+    {
+      "case_id": "g40",
+      "reason": "Disagreed: predicted=clear, label=vague, score=85"
+    },
+    {
+      "case_id": "g41",
+      "reason": "Disagreed: predicted=clear, label=vague, score=90"
+    },
+    {
+      "case_id": "g50",
+      "reason": "Disagreed: predicted=clear, label=vague, score=85"
+    }
+  ],
+  "feature": "clarity_gate",
+  "git_sha": "39f6613",
+  "judge_model": null,
+  "metrics": {
+    "agreement": 0.8,
+    "cohen_kappa": 0.6000000000000001,
+    "fn": 8.0,
+    "fp": 2.0,
+    "tn": 23.0,
+    "tp": 17.0,
+    "vague_precision": 0.8947368421052632,
+    "vague_recall": 0.68
+  },
+  "model": "ollama/qwen3:4b",
+  "n_cases": 50,
+  "notes": "",
+  "primary": "agreement",
+  "prompt_version": "v1",
+  "run_at": "2026-11-26T16:32:08.687237+00:00"
+}

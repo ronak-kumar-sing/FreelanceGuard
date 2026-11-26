@@ -1,0 +1,472 @@
+[
+  {
+    "id": "c01",
+    "category": "english_android",
+    "chat": "26/11/26, 10:14 - Messages and calls are end-to-end encrypted.\n26/11/26, 10:15 - Asha: Hi Ravi, I need a new brand design for my cafe in Delhi.\nMy phone is +91 98765 11001 if you need it.\n26/11/26, 10:16 - Ravi: Hi Asha, yes I can do both logo and menu.\n26/11/26, 10:18 - Asha: First milestone is logo design for ₹15,000 by 2026-12-10.\n26/11/26, 10:19 - Asha: Second milestone is menu card layout for ₹5,000 due 2026-12-20.\n26/11/26, 10:20 - Ravi: Deal! I will start today.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 1500000, "due_date": "2026-12-10"},
+        {"price": 500000, "due_date": "2026-12-20"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+91 98765 11001"]
+  },
+  {
+    "id": "c02",
+    "category": "english_android",
+    "chat": "26/11/26, 11:00 - Messages and calls are end-to-end encrypted.\n26/11/26, 11:01 - Kenji: Hello Yuka, can you build a landing page for our Tokyo bakery?\nReach me at kenji@example.com.\n26/11/26, 11:03 - Yuka: Sure, Kenji! I can design and code it.\n26/11/26, 11:05 - Kenji: Milestone 1 is Figma landing page design for ¥70,000 by 2026-12-15.\n26/11/26, 11:07 - Kenji: Milestone 2 is HTML CSS coding for ¥50,000 by 2026-12-28.\n26/11/26, 11:08 - Yuka: Sounds great, let's do it!",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "JP",
+      "currency": "JPY",
+      "milestones": [
+        {"price": 70000, "due_date": "2026-12-15"},
+        {"price": 50000, "due_date": "2026-12-28"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["kenji@example.com"]
+  },
+  {
+    "id": "c03",
+    "category": "english_android",
+    "chat": "26/11/26, 14:10 - Messages and calls are end-to-end encrypted.\n26/11/26, 14:12 - Pooja: Amit, we need backend APIs for our accounting software in Bengaluru.\nCall me at +91 98765 22002.\n26/11/26, 14:15 - Amit: I can implement the payment gateway and invoice generator.\n26/11/26, 14:17 - Pooja: Milestone 1: Payment gateway integration for 25k rupees by 2026-12-08.\n26/11/26, 14:19 - Pooja: Milestone 2: Invoicing module for 35k rupees by 2026-12-22.\n26/11/26, 14:20 - Amit: Agreed, starting work on the gateway.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 2500000, "due_date": "2026-12-08"},
+        {"price": 3500000, "due_date": "2026-12-22"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+91 98765 22002"]
+  },
+  {
+    "id": "c04",
+    "category": "english_android",
+    "chat": "26/11/26, 09:30 - Messages and calls are end-to-end encrypted.\n26/11/26, 09:31 - Taro: Hi Sakura, need 10 UI sound effects for our mobile game in Osaka.\nMy number is +81 90-1234-5678.\n26/11/26, 09:33 - Sakura: I can produce them in WAV format.\n26/11/26, 09:35 - Taro: One milestone: Deliver 10 UI sounds for 40,000円 due 2026-12-05.\n26/11/26, 09:36 - Sakura: Perfect, I accept.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "JP",
+      "currency": "JPY",
+      "milestones": [
+        {"price": 40000, "due_date": "2026-12-05"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+81 90-1234-5678"]
+  },
+  {
+    "id": "c05",
+    "category": "english_android",
+    "chat": "26/11/26, 16:00 - Messages and calls are end-to-end encrypted.\n26/11/26, 16:02 - Neha: Rohan, need product photoshoot for our Mumbai pottery store.\nWrite to me at neha@example.com.\n26/11/26, 16:05 - Rohan: Sure, I can shoot 20 items, edit, and upload them.\n26/11/26, 16:08 - Neha: Milestone 1: Photoshoot of 20 products for ₹30,000 due 2026-12-02.\n26/11/26, 16:09 - Neha: Milestone 2: Photo editing and retouching for ₹10,000 due 2026-12-09.\n26/11/26, 16:10 - Neha: Milestone 3: Amazon product uploads for ₹5,000 due 2026-12-16.\n26/11/26, 16:11 - Rohan: Confirmed! Looking forward to it.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 3000000, "due_date": "2026-12-02"},
+        {"price": 1000000, "due_date": "2026-12-09"},
+        {"price": 500000, "due_date": "2026-12-16"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["neha@example.com"]
+  },
+  {
+    "id": "c06",
+    "category": "english_android",
+    "chat": "26/11/26, 12:00 - Messages and calls are end-to-end encrypted.\n26/11/26, 12:02 - Meera: Hi Karan, we need SEO work for our Pune clinic.\nPhone is +91 98765 33003.\n26/11/26, 12:04 - Karan: I will conduct a site audit and write 4 blog posts.\n26/11/26, 12:06 - Meera: Milestone 1 is Technical SEO audit for Rs 12,000 by 2026-12-07.\n26/11/26, 12:08 - Meera: Milestone 2 is 4 SEO articles for Rs 8,000 by 2026-12-21.\n26/11/26, 12:10 - Karan: Sounds good, deal accepted.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 1200000, "due_date": "2026-12-07"},
+        {"price": 800000, "due_date": "2026-12-21"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+91 98765 33003"]
+  },
+  {
+    "id": "c07",
+    "category": "english_android",
+    "chat": "26/11/26, 13:20 - Messages and calls are end-to-end encrypted.\n26/11/26, 13:22 - Daiki: Hi Hana, our Kyoto tea shop needs packaging design.\nReach me at daiki@example.com.\n26/11/26, 13:24 - Hana: Konnichiwa Daiki, I can prepare logo vector and label design.\n26/11/26, 13:26 - Daiki: Milestone 1: Tea shop logo design for 60,000 yen due 2026-12-12.\n26/11/26, 13:28 - Daiki: Milestone 2: Tea canister label design for 30,000 yen due 2026-12-25.\n26/11/26, 13:30 - Hana: Agreed, let's proceed.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "JP",
+      "currency": "JPY",
+      "milestones": [
+        {"price": 60000, "due_date": "2026-12-12"},
+        {"price": 30000, "due_date": "2026-12-25"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["daiki@example.com"]
+  },
+  {
+    "id": "c08",
+    "category": "english_android",
+    "chat": "26/11/26, 15:00 - Messages and calls are end-to-end encrypted.\n26/11/26, 15:02 - Deepak: Sunita, we need mobile auth screens for our fintech startup in Hyderabad.\nContact: +91 98765 44004.\n26/11/26, 15:05 - Sunita: Hi Deepak, I can build login OTP and biometric auth in Flutter.\n26/11/26, 15:07 - Deepak: Milestone 1: Login and OTP verification UI for ₹20,000 due 2026-12-11.\n26/11/26, 15:09 - Deepak: Milestone 2: Biometric authentication integration for ₹15,000 due 2026-12-24.\n26/11/26, 15:10 - Sunita: Great, will start right away.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 2000000, "due_date": "2026-12-11"},
+        {"price": 1500000, "due_date": "2026-12-24"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+91 98765 44004"]
+  },
+  {
+    "id": "c09",
+    "category": "english_android",
+    "chat": "26/11/26, 17:15 - Messages and calls are end-to-end encrypted.\n26/11/26, 17:16 - Priya: Hi Vicky, need video editing for our dance studio in Jaipur.\nEmail is priya@example.com.\n26/11/26, 17:18 - Vicky: Yes, I can edit vertical reels with color grading and captions.\n26/11/26, 17:20 - Priya: Single milestone: 5 Instagram reels with captions for ₹10,000 by tomorrow.\n26/11/26, 17:21 - Vicky: Done deal, send over the raw clips.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 1000000, "due_date": "2026-11-27"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["priya@example.com"]
+  },
+  {
+    "id": "c10",
+    "category": "english_android",
+    "chat": "26/11/26, 18:00 - Messages and calls are end-to-end encrypted.\n26/11/26, 18:02 - Ren: Hello Aoi, we need performance optimization for our Nagoya company website.\nMy mobile is +81 90-8765-4321.\n26/11/26, 18:05 - Aoi: I can handle speed optimization and database cleanup.\n26/11/26, 18:07 - Ren: Milestone 1: Core Web Vitals optimization for ¥90,000 by 2026-12-14.\n26/11/26, 18:09 - Ren: Milestone 2: Database cleanup and image optimization for ¥30,000 by 2026-12-23.\n26/11/26, 18:10 - Aoi: Understood, I agree to the schedule and budget.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "JP",
+      "currency": "JPY",
+      "milestones": [
+        {"price": 90000, "due_date": "2026-12-14"},
+        {"price": 30000, "due_date": "2026-12-23"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+81 90-8765-4321"]
+  },
+  {
+    "id": "c11",
+    "category": "english_android",
+    "chat": "26/11/26, 11:30 - Messages and calls are end-to-end encrypted.\n26/11/26, 11:32 - Ananya: Vikram, I need copywriting for a luxury villa brochure in Goa.\nMy number: +91 98765 55005.\n26/11/26, 11:34 - Vikram: Hello Ananya, I write luxury real estate copy.\n26/11/26, 11:36 - Ananya: One milestone: 12-page property brochure copy for 18,000 rupees due 18 December.\n26/11/26, 11:37 - Vikram: Perfect, I accept the offer.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 1800000, "due_date": "2026-12-18"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+91 98765 55005"]
+  },
+  {
+    "id": "c12",
+    "category": "english_android",
+    "chat": "26/11/26, 19:00 - Messages and calls are end-to-end encrypted.\n26/11/26, 19:02 - Arjun: Hi Sneha, we need a React admin dashboard for our Chennai logistics firm.\nReach me at arjun@example.com.\n26/11/26, 19:05 - Sneha: I can build the dashboard components with TypeScript.\n26/11/26, 19:07 - Arjun: Milestone 1: Customer table and filter UI for ₹45,000 due 2026-12-17.\n26/11/26, 19:09 - Arjun: Milestone 2: Analytics chart widgets for ₹35,000 due 2026-12-30.\n26/11/26, 19:10 - Sneha: Everything looks clear, happy to proceed.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 4500000, "due_date": "2026-12-17"},
+        {"price": 3500000, "due_date": "2026-12-30"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["arjun@example.com"]
+  },
+  {
+    "id": "c13",
+    "category": "english_ios",
+    "chat": "[26/11/26, 10:14:00 AM] Messages and calls are end-to-end encrypted.\n[26/11/26, 10:15:10 AM] Kenji: Hi Yuto, I need a bilingual portfolio website in Tokyo.\nContact: +81 90-2345-6789.\n[26/11/26, 10:16:20 AM] Yuto: Konnichiwa Kenji! I can build that for you.\n[26/11/26, 10:17:45 AM] Kenji: Milestone 1: Homepage and about page in Japanese and English for ¥80,000 by December 15.\n[26/11/26, 10:18:30 AM] Yuto: Understood, ¥80,000 for the initial pages sounds good.\n[26/11/26, 10:19:00 AM] Kenji: Let's proceed with this agreement.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "JP",
+      "currency": "JPY",
+      "milestones": [
+        {"price": 80000, "due_date": "2026-12-15"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+81 90-2345-6789"]
+  },
+  {
+    "id": "c14",
+    "category": "english_ios",
+    "chat": "[26/11/26, 11:10:00 AM] Messages and calls are end-to-end encrypted.\n[26/11/26, 11:11:30 AM] Kabir: Hi Tanvi, we need 3D fitness icons for our app in Bengaluru.\nEmail: kabir@example.com.\n[26/11/26, 11:13:00 AM] Tanvi: Hello Kabir, I create 3D renders and animations.\n[26/11/26, 11:15:00 AM] Kabir: Milestone 1: 5 custom 3D workout icons in PNG and GLTF for ₹25,000 due 2026-12-10.\n[26/11/26, 11:16:30 AM] Kabir: Milestone 2: Animation loops in Lottie JSON for ₹15,000 due 2026-12-22.\n[26/11/26, 11:18:00 AM] Tanvi: Deal accepted, I will begin crafting the icons.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 2500000, "due_date": "2026-12-10"},
+        {"price": 1500000, "due_date": "2026-12-22"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["kabir@example.com"]
+  },
+  {
+    "id": "c15",
+    "category": "english_ios",
+    "chat": "[26/11/26, 02:00:00 PM] Messages and calls are end-to-end encrypted.\n[26/11/26, 02:02:15 PM] Kaito: Haruto, we need UI screens for an Osaka restaurant booking app.\nMy phone is +81 90-3456-7890.\n[26/11/26, 02:04:00 PM] Haruto: I can produce wireframes and interactive Figma prototypes.\n[26/11/26, 02:06:30 PM] Kaito: Milestone 1: Table booking user flow wireframes for ¥50,000 due 2026-12-08.\n[26/11/26, 02:08:00 PM] Kaito: Milestone 2: High fidelity interactive prototype in Figma for ¥100,000 due 2026-12-24.\n[26/11/26, 02:09:30 PM] Haruto: Confirmed, let's start with milestone 1.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "JP",
+      "currency": "JPY",
+      "milestones": [
+        {"price": 50000, "due_date": "2026-12-08"},
+        {"price": 100000, "due_date": "2026-12-24"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+81 90-3456-7890"]
+  },
+  {
+    "id": "c16",
+    "category": "english_ios",
+    "chat": "[26/11/26, 03:15:00 PM] Messages and calls are end-to-end encrypted.\n[26/11/26, 03:16:45 PM] Siddharth: Ritu, we need Terraform scripts for our Noida cloud setup.\nPhone: +91 98765 66006.\n[26/11/26, 03:18:20 PM] Ritu: I can set up AWS VPC ECS and GitHub Actions CI CD.\n[26/11/26, 03:20:00 PM] Siddharth: Milestone 1: AWS VPC and ECS cluster configuration for 50k rupees due 2026-12-12.\n[26/11/26, 03:21:40 PM] Siddharth: Milestone 2: CI CD pipeline automation in GitHub Actions for 30k rupees due 2026-12-26.\n[26/11/26, 03:22:50 PM] Ritu: Sounds great, ready to deploy.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 5000000, "due_date": "2026-12-12"},
+        {"price": 3000000, "due_date": "2026-12-26"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+91 98765 66006"]
+  },
+  {
+    "id": "c17",
+    "category": "english_ios",
+    "chat": "[26/11/26, 04:30:00 PM] Messages and calls are end-to-end encrypted.\n[26/11/26, 04:31:50 PM] Sora: Hi Maya, we have Japanese software documentation to translate into English in Tokyo.\nEmail: sora@example.com.\n[26/11/26, 04:33:10 PM] Maya: I have 5 years experience in technical translation.\n[26/11/26, 04:35:00 PM] Sora: Milestone 1: API specification translation 10,000 words for 120,000円 due 2026-12-19.\n[26/11/26, 04:36:20 PM] Maya: Perfect, I accept this project.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "JP",
+      "currency": "JPY",
+      "milestones": [
+        {"price": 120000, "due_date": "2026-12-19"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["sora@example.com"]
+  },
+  {
+    "id": "c18",
+    "category": "english_ios",
+    "chat": "[26/11/26, 05:45:00 PM] Messages and calls are end-to-end encrypted.\n[26/11/26, 05:46:30 PM] Aditi: Varun, need custom Shopify liquid templates for our Ahmedabad apparel store.\nEmail: aditi@example.com.\n[26/11/26, 05:48:10 PM] Varun: Hi Aditi, I can build product page templates and cart drawer.\n[26/11/26, 05:50:00 PM] Aditi: Milestone 1: Custom product page template with size guide for ₹22,000 due 2026-12-14.\n[26/11/26, 05:51:30 PM] Aditi: Milestone 2: Cart drawer and quick checkout integration for ₹18,000 due 2026-12-29.\n[26/11/26, 05:52:45 PM] Varun: All clear! Let's get started.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 2200000, "due_date": "2026-12-14"},
+        {"price": 1800000, "due_date": "2026-12-29"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["aditi@example.com"]
+  },
+  {
+    "id": "c19",
+    "category": "hinglish_android",
+    "chat": "26/11/26, 10:14 - Messages and calls are end-to-end encrypted.\n26/11/26, 10:15 - Asha: Ravi bhai, Lucknow mein cafe ke liye brand design chahiye.\nMera phone +91 98765 77007 hai.\n26/11/26, 10:16 - Ravi: Haan Asha ji, logo aur banner dono design kar dunga.\n26/11/26, 10:17 - Asha: First milestone logo ka 15000 rupees hoga due by 2026-12-07.\n26/11/26, 10:18 - Asha: Second milestone banner design ka 5000 rupees hoga due by 2026-12-18.\n26/11/26, 10:19 - Ravi: Bilkul theek hai, done deal!",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 1500000, "due_date": "2026-12-07"},
+        {"price": 500000, "due_date": "2026-12-18"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+91 98765 77007"]
+  },
+  {
+    "id": "c20",
+    "category": "hinglish_android",
+    "chat": "26/11/26, 11:20 - Messages and calls are end-to-end encrypted.\n26/11/26, 11:22 - Rahul: Simran, college fest ki website banani hai Delhi mein.\nEmail hai rahul@example.com.\n26/11/26, 11:24 - Simran: Haan Rahul, Next.js mein mast website bana dungi.\n26/11/26, 11:26 - Rahul: Milestone 1: Landing page aur schedule page ₹20,000 due 2026-12-05.\n26/11/26, 11:28 - Rahul: Milestone 2: Registration form aur payment gateway ₹15,000 due 2026-12-15.\n26/11/26, 11:30 - Simran: Perfect! Main aaj se code shuru karti hoon.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 2000000, "due_date": "2026-12-05"},
+        {"price": 1500000, "due_date": "2026-12-15"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["rahul@example.com"]
+  },
+  {
+    "id": "c21",
+    "category": "hinglish_android",
+    "chat": "26/11/26, 13:00 - Messages and calls are end-to-end encrypted.\n26/11/26, 13:02 - Manish: Bunty bhai gaming YouTube channel ke liye 10 thumbnails banwani hain.\nContact number: +91 98765 88008.\n26/11/26, 13:04 - Bunty: Haan bhai, Photoshop mein high CTR thumbnails ready kar dunga.\n26/11/26, 13:06 - Manish: Ek milestone: 10 thumbnails pack 8000 rupees 4 December tak.\n26/11/26, 13:07 - Bunty: Done hai bhai, kal se design start.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 800000, "due_date": "2026-12-04"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+91 98765 88008"]
+  },
+  {
+    "id": "c22",
+    "category": "hinglish_android",
+    "chat": "26/11/26, 14:40 - Messages and calls are end-to-end encrypted.\n26/11/26, 14:42 - Kavita: Aman, hamare Jaipur boutique ke liye packaging box aur thank you stickers design chahiye.\nEmail: kavita@example.com.\n26/11/26, 14:45 - Aman: Namaste Kavita ji, print-ready files ready kar dunga.\n26/11/26, 14:47 - Kavita: Milestone 1: Box design print ready file 12k rupees due 2026-12-09.\n26/11/26, 14:49 - Kavita: Milestone 2: 3 sticker designs 4k rupees due 2026-12-16.\n26/11/26, 14:50 - Aman: Theek hai ji, deal confirm hai.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 1200000, "due_date": "2026-12-09"},
+        {"price": 400000, "due_date": "2026-12-16"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["kavita@example.com"]
+  },
+  {
+    "id": "c23",
+    "category": "hinglish_android",
+    "chat": "26/11/26, 15:30 - Messages and calls are end-to-end encrypted.\n26/11/26, 15:32 - Sameer: Gaurav, fitness app mein step counter aur Google Fit sync add karna hai Bangalore team ke liye.\nNumber: +91 98765 99009.\n26/11/26, 15:34 - Gaurav: Haan Sameer, Android background service bana dunga.\n26/11/26, 15:36 - Sameer: Milestone 1: Step counter SDK integration 30 hazaar rupees due 2026-12-14.\n26/11/26, 15:38 - Sameer: Milestone 2: Google Fit sync service 25 hazaar rupees due 2026-12-28.\n26/11/26, 15:40 - Gaurav: Theek hai bhai, start karta hoon.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 3000000, "due_date": "2026-12-14"},
+        {"price": 2500000, "due_date": "2026-12-28"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+91 98765 99009"]
+  },
+  {
+    "id": "c24",
+    "category": "hinglish_android",
+    "chat": "26/11/26, 16:50 - Messages and calls are end-to-end encrypted.\n26/11/26, 16:52 - Rajat: Divya, podcast ke 4 episodes ka audio cleaning aur music mixing karwana hai.\nReach me at rajat@example.com.\n26/11/26, 16:54 - Divya: Haan Rajat, background noise remove karke balanced master audio dungi.\n26/11/26, 16:56 - Rajat: Ek milestone: 4 audio episodes master files ₹16,000 due 2026-12-11.\n26/11/26, 16:58 - Divya: Done! Raw recordings bhej do.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 1600000, "due_date": "2026-12-11"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["rajat@example.com"]
+  },
+  {
+    "id": "c25",
+    "category": "hinglish_android",
+    "chat": "26/11/26, 18:10 - Messages and calls are end-to-end encrypted.\n26/11/26, 18:12 - Mohit: Alok, sweets shop ke liye digital product catalogue aur price list PDF banani hai Kanpur mein.\nPhone: +91 98765 12345.\n26/11/26, 18:14 - Alok: Namaste Mohit bhai, InDesign mein sundar catalogue bana dunga.\n26/11/26, 18:16 - Mohit: Milestone 1: 8-page catalogue design 14k rupees due 2026-12-08.\n26/11/26, 18:18 - Mohit: Milestone 2: Printable one-pager menu 4k rupees due 2026-12-15.\n26/11/26, 18:20 - Alok: Confirm hai bhai, product photos bhej do.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 1400000, "due_date": "2026-12-08"},
+        {"price": 400000, "due_date": "2026-12-15"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["+91 98765 12345"]
+  },
+  {
+    "id": "c26",
+    "category": "hinglish_android",
+    "chat": "26/11/26, 19:30 - Messages and calls are end-to-end encrypted.\n26/11/26, 19:32 - Ajay: Pankaj bhai, MySQL se Postgres pe customer database migration script likhni hai Pune server ke liye.\nEmail: ajay@example.com.\n26/11/26, 19:35 - Pankaj: Haan Ajay, Python script with schema conversion aur validation likh dunga.\n26/11/26, 19:37 - Ajay: Single milestone: Migration script with data validation test ₹35,000 due 2026-12-20.\n26/11/26, 19:38 - Pankaj: Theek hai, main test database connect karta hoon.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": 3500000, "due_date": "2026-12-20"}
+      ],
+      "missing_info_expected": false
+    },
+    "contacts": ["ajay@example.com"]
+  },
+  {
+    "id": "c27",
+    "category": "incomplete",
+    "chat": "26/11/26, 10:00 - Messages and calls are end-to-end encrypted.\n26/11/26, 10:02 - Pooja: Hi Rohan, we need wireframes for the onboarding flow of our app in India.\nContact me at +91 98765 43210.\n26/11/26, 10:04 - Rohan: Hi Pooja, yes I can make the wireframes by 2026-12-12.\n26/11/26, 10:06 - Pooja: Great. We have not finalized the budget yet in rupees, we will discuss price next week.\n26/11/26, 10:08 - Rohan: Understood, date is fixed for 2026-12-12, price to be decided.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": null, "due_date": "2026-12-12"}
+      ],
+      "missing_info_expected": true
+    },
+    "contacts": ["+91 98765 43210"]
+  },
+  {
+    "id": "c28",
+    "category": "incomplete",
+    "chat": "[26/11/26, 11:00:00 AM] Messages and calls are end-to-end encrypted.\n[26/11/26, 11:02:00 AM] Kenji: Yuto, we need a corporate logo redesign in Tokyo.\nEmail: kenji.design@example.com.\n[26/11/26, 11:04:00 AM] Yuto: Konnichiwa Kenji, I can do it for ¥60,000.\n[26/11/26, 11:06:00 AM] Kenji: ¥60,000 is approved. We don't have a specific deadline yet, let's decide the date later.\n[26/11/26, 11:08:00 AM] Yuto: Okay, no due date set for now.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "JP",
+      "currency": "JPY",
+      "milestones": [
+        {"price": 60000, "due_date": null}
+      ],
+      "missing_info_expected": true
+    },
+    "contacts": ["kenji.design@example.com"]
+  },
+  {
+    "id": "c29",
+    "category": "incomplete",
+    "chat": "26/11/26, 12:00 - Messages and calls are end-to-end encrypted.\n26/11/26, 12:02 - Vikas: Rohit bhai, ek grocery delivery tracking screen banwani hai Gurgaon ke liye.\nPhone: +91 98765 33445.\n26/11/26, 12:05 - Rohit: Haan Vikas, bana dunga. Budget aur deadline kya hai?\n26/11/26, 12:07 - Vikas: Abhi price aur date decide nahi hui hai, baad mein meeting mein discuss karenge rupees mein.\n26/11/26, 12:09 - Rohit: Theek hai, jab finalize ho tab batana.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": null, "due_date": null}
+      ],
+      "missing_info_expected": true
+    },
+    "contacts": ["+91 98765 33445"]
+  },
+  {
+    "id": "c30",
+    "category": "incomplete",
+    "chat": "26/11/26, 14:00 - Messages and calls are end-to-end encrypted.\n26/11/26, 14:02 - Asha: Sunita, we need two deliverables: a cafe logo and visiting card layouts in Mumbai.\nReach me at sunita@example.com.\n26/11/26, 14:04 - Sunita: Hi Asha, what is the cost breakdown and schedule?\n26/11/26, 14:06 - Asha: We have a lump sum total budget of ₹20,000 for both together, without any split for each milestone, and no dates fixed yet.\n26/11/26, 14:08 - Sunita: Okay, we will need to split the milestones and set deadlines later.",
+    "today": "2026-11-26",
+    "expected": {
+      "country": "IN",
+      "currency": "INR",
+      "milestones": [
+        {"price": null, "due_date": null},
+        {"price": null, "due_date": null}
+      ],
+      "missing_info_expected": true
+    },
+    "contacts": ["sunita@example.com"]
+  }
+]

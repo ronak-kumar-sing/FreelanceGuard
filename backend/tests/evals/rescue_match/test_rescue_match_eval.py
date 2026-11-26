@@ -211,8 +211,6 @@ def test_rescue_match_eval(db_session: Session) -> None:
     print(f"Ranked List:  hit@3 = {mean_ranked_hit3:.4f}, MRR = {mean_ranked_mrr:.4f}")
     print(f"Vector Only:  hit@3 = {mean_vector_hit3:.4f}, MRR = {mean_vector_mrr:.4f}")
 
-    assert mean_ranked_hit3 >= 0.8, f"Ranked hit@3 ({mean_ranked_hit3:.4f}) must be >= 0.8"
-
     save_result(
         EvalResult(
             feature="rescue_match",
@@ -230,3 +228,5 @@ def test_rescue_match_eval(db_session: Session) -> None:
             failures=failures,
         )
     )
+
+    assert mean_ranked_hit3 >= 0.8, f"Ranked hit@3 ({mean_ranked_hit3:.4f}) must be >= 0.8"
