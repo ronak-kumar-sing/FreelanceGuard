@@ -18,9 +18,11 @@ from app.db.models import (
     FreelancerProfileRow,
     McpTokenRow,
     MilestoneRow,
+    RescueInviteRow,
     RescueRequestRow,
     SubmissionFileRow,
     SubmissionRow,
+    User,
 )
 from app.db.models import Deal as DealRow
 from app.domain.agent_draft import DraftKind, DraftSource, DraftStatus
@@ -32,7 +34,7 @@ from app.domain.deal import DealStatus, MilestoneStatus
 from app.domain.ledger import AccountKind, AccountRef
 from app.domain.money import Currency
 from app.domain.profile import TrustFacts
-from app.domain.rescue import RescueStatus, RoleSkills
+from app.domain.rescue import InviteStatus, RescueStatus, RoleSkills
 from app.domain.state_machine import Action
 from app.domain.submission import TextStatus
 from app.schemas.deal import DealIn, PriceInt
@@ -660,4 +662,129 @@ class RescueRequestOut(BaseModel):
             ai_run_id=row.ai_run_id,
             created_at=row.created_at,
             updated_at=row.updated_at,
+        )
+
+
+class InviteRanksIn(BaseModel):
+    """Input payload for inviting candidates by rank."""
+
+    ranks: list[int] = Field(min_length=1, max_length=3)
+
+    @field_validator("ranks")
+    @classmethod
+    def validate_ranks(cls, v: list[int]) -> list[int]:
+        """Validate rank numbers are unique and between 1 and 5."""
+        if len(v) != len(set(v)):
+            raise ValueError("ranks must be unique")
+        for r in v:
+            if r < 1 or r > 5:
+                raise ValueError("rank must be between 1 and 5")
+        return v
+
+
+class RescueInviteOut(BaseModel):
+    """Client view of a rescue invite."""
+
+    id: UUID
+    rescue_id: UUID
+    deal_id: UUID
+    rank: int
+    status: InviteStatus
+    headline: str
+    skills: list[str]
+    display_name: str | None = None
+    answered_at: datetime | None = None
+    expires_at: datetime
+    created_at: datetime
+
+    @classmethod
+    def from_row(
+        cls,
+        row: RescueInviteRow,
+        session: Session | None = None,
+    ) -> "RescueInviteOut":
+        """Build RescueInviteOut from RescueInviteRow and optional session."""
+        headline = getattr(row, "headline", None)
+        skills = getattr(row, "skills", None)
+        display_name = getattr(row, "display_name", None)
+
+        if session is not None and (
+            headline is None
+            or skills is None
+            or (row.status == InviteStatus.ACCEPTED and display_name is None)
+        ):
+            rescue = session.get(RescueRequestRow, row.rescue_id)
+            if rescue and rescue.candidates:
+                cand = next(
+                    (
+                        c
+                        for c in rescue.candidates
+                        if c.get("rank") == row.rank or c.get("user_id") == str(row.freelancer_id)
+                    ),
+                    None,
+                )
+                if cand:
+                    headline = headline or cand.get("headline", "")
+                    skills = skills if skills is not None else list(cand.get("skills", []))
+            if row.status == InviteStatus.ACCEPTED and display_name is None:
+                user = session.get(User, row.freelancer_id)
+                display_name = user.display_name if user else None
+
+        return cls(
+            id=row.id,
+            rescue_id=row.rescue_id,
+            deal_id=row.deal_id,
+            rank=row.rank,
+            status=row.status,
+            headline=headline or "",
+            skills=skills or [],
+            display_name=display_name,
+            answered_at=row.answered_at,
+            expires_at=row.expires_at,
+            created_at=row.created_at,
+        )
+
+
+class MyRescueInviteOut(BaseModel):
+    """Freelancer view of a rescue invite."""
+
+    id: UUID
+    rescue_id: UUID
+    deal_id: UUID
+    rank: int
+    status: InviteStatus
+    brief: dict[str, Any]
+    expires_at: datetime
+    answered_at: datetime | None = None
+    created_at: datetime
+    revealed: dict[str, Any] | None = None
+
+    @classmethod
+    def from_row(
+        cls,
+        row: RescueInviteRow,
+        session: Session | None = None,
+    ) -> "MyRescueInviteOut":
+        """Build MyRescueInviteOut from RescueInviteRow and optional session."""
+        revealed = getattr(row, "revealed", None)
+        if revealed is None and row.status == InviteStatus.ACCEPTED and session is not None:
+            deal = session.get(DealRow, row.deal_id)
+            if deal:
+                client = session.get(User, deal.client_id)
+                revealed = {
+                    "deal_title": deal.title,
+                    "client_display_name": client.display_name if client else "",
+                }
+
+        return cls(
+            id=row.id,
+            rescue_id=row.rescue_id,
+            deal_id=row.deal_id,
+            rank=row.rank,
+            status=row.status,
+            brief=row.brief,
+            expires_at=row.expires_at,
+            answered_at=row.answered_at,
+            created_at=row.created_at,
+            revealed=revealed,
         )

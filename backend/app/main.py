@@ -24,6 +24,7 @@ from app.api import (
     mcp_tokens,
     profiles,
     rescue,
+    rescue_invites,
     submissions,
 )
 from app.config import Settings, get_settings
@@ -118,6 +119,7 @@ def create_app(
     application.include_router(mcp_tokens.router)
     application.include_router(profiles.router)
     application.include_router(rescue.router)
+    application.include_router(rescue_invites.router)
 
     def lookup_error_handler(request: Request, exc: LookupError) -> JSONResponse:
         return JSONResponse(status_code=404, content={"detail": str(exc)})

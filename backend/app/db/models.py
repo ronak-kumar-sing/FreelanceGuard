@@ -19,7 +19,7 @@ from app.domain.country import Country
 from app.domain.deal import DealStatus, MilestoneStatus
 from app.domain.ledger import AccountKind, TransactionKind
 from app.domain.money import Currency
-from app.domain.rescue import RescueStatus
+from app.domain.rescue import InviteStatus, RescueStatus
 from app.domain.submission import TextStatus
 
 
@@ -606,4 +606,38 @@ class RescueRequestRow(Base):
     )
     updated_at: Mapped[datetime] = mapped_column(
         sa.DateTime(timezone=True), server_default=sa.func.now(), onupdate=sa.func.now()
+    )
+
+
+class RescueInviteRow(Base):
+    """Rescue invitation sent to a matched candidate freelancer."""
+
+    __tablename__ = "rescue_invites"
+    __table_args__ = (
+        sa.UniqueConstraint(
+            "rescue_id", "freelancer_id", name="uq_rescue_invites_rescue_freelancer"
+        ),
+        sa.CheckConstraint(
+            "(status IN ('accepted', 'declined') AND answered_at IS NOT NULL) "
+            "OR (status NOT IN ('accepted', 'declined') AND answered_at IS NULL)",
+            name="answered_at_iff_accepted_or_declined",
+        ),
+        sa.Index("ix_rescue_invites_freelancer_id_status", "freelancer_id", "status"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    rescue_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("rescue_requests.id"))
+    deal_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("deals.id"))
+    freelancer_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("users.id"))
+    rank: Mapped[int] = mapped_column(sa.Integer)
+    status: Mapped[InviteStatus] = mapped_column(
+        str_enum(InviteStatus, name="invite_status"),
+        default=InviteStatus.INVITED,
+        server_default=sa.text("'invited'"),
+    )
+    brief: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    expires_at: Mapped[datetime] = mapped_column(sa.DateTime(timezone=True))
+    answered_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
     )

@@ -18,6 +18,16 @@ class RescueStatus(StrEnum):
     CLOSED = "closed"
 
 
+class InviteStatus(StrEnum):
+    """Lifecycle status of a rescue invite sent to a candidate."""
+
+    INVITED = "invited"
+    ACCEPTED = "accepted"
+    DECLINED = "declined"
+    EXPIRED = "expired"
+    WITHDRAWN = "withdrawn"
+
+
 class RoleSkills(BaseModel):
     """Skills required for a rescue role."""
 
