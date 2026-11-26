@@ -511,3 +511,26 @@ class AssistantRunRow(Base):
         sa.DateTime(timezone=True), server_default=sa.func.now()
     )
     finished_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True), nullable=True)
+
+
+class McpTokenRow(Base):
+    """Personal access token for authenticating MCP clients."""
+
+    __tablename__ = "mcp_tokens"
+    __table_args__ = (sa.Index("ix_mcp_tokens_user_id", "user_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("users.id"))
+    name: Mapped[str] = mapped_column(sa.String(60))
+    token_hash: Mapped[str] = mapped_column(sa.String(64), unique=True)
+    prefix: Mapped[str] = mapped_column(sa.String(12))
+    scopes: Mapped[list[str]] = mapped_column(
+        JSONB,
+        default=lambda: ["deals:read", "drafts:write"],
+        server_default=sa.text('\'["deals:read", "drafts:write"]\''),
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
+    )
+    expires_at: Mapped[datetime] = mapped_column(sa.DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True), nullable=True)

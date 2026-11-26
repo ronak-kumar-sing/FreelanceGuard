@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     llm_timeout_seconds: int = 120
     llm_max_input_chars: int = 60_000
     clarity_gate_required: bool = True
+    mcp_enabled: bool = False
+    public_base_url: str = "http://127.0.0.1:8000"
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,

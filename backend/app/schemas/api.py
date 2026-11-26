@@ -4,7 +4,7 @@ from datetime import date, datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -15,6 +15,7 @@ from app.db.models import (
     ChangeRequestRow,
     DealVersion,
     EventRow,
+    McpTokenRow,
     MilestoneRow,
     SubmissionFileRow,
     SubmissionRow,
@@ -500,4 +501,66 @@ class AssistantRunOut(BaseModel):
             outcome=row.outcome,
             created_at=row.created_at,
             finished_at=row.finished_at,
+        )
+
+
+class McpTokenIn(BaseModel):
+    """Schema for creating a personal access token."""
+
+    name: str = Field(min_length=1, max_length=60)
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, v: str) -> str:
+        """Ensure token name has non-whitespace characters."""
+        stripped = v.strip()
+        if not (1 <= len(stripped) <= 60):
+            raise ValueError("Token name must be between 1 and 60 characters")
+        return stripped
+
+
+class McpTokenCreatedOut(BaseModel):
+    """Schema returned once upon token creation containing the plain token."""
+
+    id: UUID
+    name: str
+    prefix: str
+    expires_at: datetime
+    token: str
+
+    @classmethod
+    def from_row_and_token(cls, row: McpTokenRow, token: str) -> "McpTokenCreatedOut":
+        """Build McpTokenCreatedOut from an McpTokenRow and plain token."""
+        return cls(
+            id=row.id,
+            name=row.name,
+            prefix=row.prefix,
+            expires_at=row.expires_at,
+            token=token,
+        )
+
+
+class McpTokenOut(BaseModel):
+    """Schema representing an MCP personal access token metadata."""
+
+    id: UUID
+    name: str
+    prefix: str
+    created_at: datetime
+    expires_at: datetime
+    revoked_at: datetime | None
+    active: bool
+
+    @classmethod
+    def from_row(cls, row: McpTokenRow, now: datetime) -> "McpTokenOut":
+        """Build McpTokenOut from an McpTokenRow and current timestamp."""
+        is_active = row.revoked_at is None and row.expires_at > now
+        return cls(
+            id=row.id,
+            name=row.name,
+            prefix=row.prefix,
+            created_at=row.created_at,
+            expires_at=row.expires_at,
+            revoked_at=row.revoked_at,
+            active=is_active,
         )

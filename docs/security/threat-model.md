@@ -90,10 +90,26 @@ Names are replaced with role labels before the AI sees the evidence, every name 
 characters) is replaced and checked, and a summary that names someone is removed. Known gap: a
 name part that is also one of our label words (for example "Client") is skipped.
 
+## 5b. MCP server (M7-06, written 2026-11-27 before the build)
+
+**What it is:** an MCP endpoint at `/mcp` (Streamable HTTP, `mcp` SDK 2.3.0) that lets a
+user's own MCP client (for example an AI assistant on their laptop) read their deals and write
+**drafts**. It is off by default (`MCP_ENABLED=false`) until M10 adds real login and rate limits.
+
+| Threat | Control |
+| --- | --- |
+| Someone calls the tools as another user | **Bearer tokens, not headers.** The SDK warns that headers are client input, never identity. Each user creates a personal token in DealGuard; only its SHA-256 hash is stored; tokens expire (30 days), can be revoked, and are shown once. Tools read the user from the verified token (`get_access_token()`), never from a header. |
+| A valid user reads someone else's deal | Every tool calls `role_in_deal` (the same check as the API). Ids from the client are only lookups, never trust. |
+| **Excessive agency (LLM06)** through the client's own AI | There are **no** send, pay, lock, approve or delete tools. Draft tools create `agent_drafts` rows (`source=mcp`) that only a human click in DealGuard can approve (M7-03). |
+| The client's AI sends injected or harmful text into a draft | The draft text is validated by the same rules as agent drafts (length, no links, emails or phone numbers), and a person reads it before approving. |
+| **Indirect injection into the client's AI** (our data contains user-written titles) | Tool results put user-written text in fields marked as untrusted (`"untrusted_user_text"`), and the server instructions say so. We cannot control the client's AI; we do not hide this risk. |
+| Token theft | Tokens are long random strings (`secrets.token_urlsafe(32)`), never logged, never returned again after creation; revoke is immediate. Until M10 the token API itself uses the fake `X-User-Id` login, so the server must not be public. |
+| Error messages to the client | Only `ToolError` text reaches the client. Our messages are fixed texts; a pydantic error could still echo input (known gap, M10). |
+| Abuse and cost (LLM10) | No MCP tool calls an LLM. Request size is capped by the SDK; rate limits come in M10. |
+
 ## 6. What is not covered yet
 
 - Images and links are not checked (D12).
 - Real login and per-user access arrive in M10; until then `X-User-Id` is a fake login and
   the API must not be public.
 - Rate limits and the AI budget arrive in M10.
-- The MCP server (M7-06) gets its own section before it is built.

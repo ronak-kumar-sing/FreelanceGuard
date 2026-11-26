@@ -12,13 +12,24 @@ from sqlalchemy.orm import Session, sessionmaker
 
 import app as app_package
 from app.ai.embeddings import EmbeddingClient
+from app.ai.factory import make_embedding_client
 from app.ai.llm_client import LLMClient
-from app.api import ai, assistant, change_requests, deals, documents, drafts, submissions
+from app.api import (
+    ai,
+    assistant,
+    change_requests,
+    deals,
+    documents,
+    drafts,
+    mcp_tokens,
+    submissions,
+)
 from app.config import Settings, get_settings
 from app.db.session import make_engine, make_session_factory
 from app.domain.hashing import ChainError
 from app.domain.ledger import InsufficientFundsError, LedgerError
 from app.domain.state_machine import TransitionError
+from app.mcp_server.server import build_mcp_server
 from app.services.contracts import AccessDenied, ContractError
 
 logger = logging.getLogger(__name__)
@@ -27,7 +38,12 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     """Manage application startup and shutdown lifecycle."""
-    yield
+    mcp_server = getattr(application.state, "mcp_server", None)
+    if mcp_server is not None:
+        async with mcp_server.session_manager.run():
+            yield
+    else:
+        yield
     pool = getattr(application.state, "agent_pool", None)
     if pool is not None:
         pool.close()
@@ -47,6 +63,7 @@ def create_app(
     llm_client: LLMClient | None = None,
     embedding_client: EmbeddingClient | None = None,
     agent_app: Any | None = None,
+    mcp_server: Any | None = None,
 ) -> FastAPI:
     """Create and configure the DealGuard FastAPI application."""
     settings = settings or get_settings()
@@ -67,6 +84,28 @@ def create_app(
     application.state.embedding_client = embedding_client
     application.state.agent_app = agent_app
     application.state.agent_pool = None
+    application.state.mcp_server = None
+
+    if mcp_server is not None:
+        application.state.mcp_server = mcp_server
+        mcp_app = mcp_server.streamable_http_app(streamable_http_path="/")
+        application.mount("/mcp", mcp_app)
+    elif settings.mcp_enabled:
+
+        def embedder_factory() -> EmbeddingClient:
+            if application.state.embedding_client is not None:
+                return application.state.embedding_client
+            return make_embedding_client(settings)
+
+        server = build_mcp_server(
+            session_factory=session_factory,
+            embedder_factory=embedder_factory,
+            settings=settings,
+        )
+        application.state.mcp_server = server
+        mcp_app = server.streamable_http_app(streamable_http_path="/")
+        application.mount("/mcp", mcp_app)
+
     application.include_router(deals.router)
     application.include_router(change_requests.router)
     application.include_router(documents.router)
@@ -74,6 +113,7 @@ def create_app(
     application.include_router(submissions.router)
     application.include_router(drafts.router)
     application.include_router(assistant.router)
+    application.include_router(mcp_tokens.router)
 
     def lookup_error_handler(request: Request, exc: LookupError) -> JSONResponse:
         return JSONResponse(status_code=404, content={"detail": str(exc)})
