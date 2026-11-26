@@ -19,6 +19,7 @@ from app.domain.country import Country
 from app.domain.deal import DealStatus, MilestoneStatus
 from app.domain.ledger import AccountKind, TransactionKind
 from app.domain.money import Currency
+from app.domain.rescue import RescueStatus
 from app.domain.submission import TextStatus
 
 
@@ -580,4 +581,29 @@ class FreelancerProfileRow(Base):
     embedding_model: Mapped[str | None] = mapped_column(sa.String(100), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
         sa.DateTime(timezone=True), server_default=sa.func.now()
+    )
+
+
+class RescueRequestRow(Base):
+    """Rescue request record for finding replacement freelancer."""
+
+    __tablename__ = "rescue_requests"
+    __table_args__ = (sa.Index("ix_rescue_requests_deal_id_status", "deal_id", "status"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    deal_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("deals.id"))
+    created_by_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("users.id"))
+    status: Mapped[RescueStatus] = mapped_column(
+        str_enum(RescueStatus, name="rescue_status"),
+        default=RescueStatus.DRAFT,
+        server_default=sa.text("'draft'"),
+    )
+    role: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    candidates: Mapped[Any | None] = mapped_column(JSONB, nullable=True)
+    ai_run_id: Mapped[uuid.UUID | None] = mapped_column(sa.ForeignKey("ai_runs.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now(), onupdate=sa.func.now()
     )

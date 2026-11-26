@@ -18,6 +18,7 @@ from app.db.models import (
     FreelancerProfileRow,
     McpTokenRow,
     MilestoneRow,
+    RescueRequestRow,
     SubmissionFileRow,
     SubmissionRow,
 )
@@ -31,6 +32,7 @@ from app.domain.deal import DealStatus, MilestoneStatus
 from app.domain.ledger import AccountKind, AccountRef
 from app.domain.money import Currency
 from app.domain.profile import TrustFacts
+from app.domain.rescue import RescueStatus, RoleSkills
 from app.domain.state_machine import Action
 from app.domain.submission import TextStatus
 from app.schemas.deal import DealIn, PriceInt
@@ -625,4 +627,37 @@ class ProfileOut(BaseModel):
             updated_at=row.updated_at,
             searchable=row.embedding is not None,
             trust=TrustFactsOut.from_domain(trust),
+        )
+
+
+class RoleSkillsIn(RoleSkills):
+    """Input payload for setting rescue role skills."""
+
+
+class RescueRequestOut(BaseModel):
+    """Schema representing a rescue request."""
+
+    id: UUID
+    deal_id: UUID
+    created_by_id: UUID
+    status: RescueStatus
+    role: dict[str, Any]
+    candidates: Any | None = None
+    ai_run_id: UUID | None = None
+    created_at: datetime
+    updated_at: datetime
+
+    @classmethod
+    def from_row(cls, row: RescueRequestRow) -> "RescueRequestOut":
+        """Build RescueRequestOut from a RescueRequestRow."""
+        return cls(
+            id=row.id,
+            deal_id=row.deal_id,
+            created_by_id=row.created_by_id,
+            status=row.status,
+            role=row.role,
+            candidates=row.candidates,
+            ai_run_id=row.ai_run_id,
+            created_at=row.created_at,
+            updated_at=row.updated_at,
         )

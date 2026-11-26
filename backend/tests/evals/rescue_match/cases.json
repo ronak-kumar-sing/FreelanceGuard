@@ -1,0 +1,272 @@
+[
+  {
+    "id": "case01",
+    "currency": "JPY",
+    "budget_left": 100000,
+    "deadline_in_days": 14,
+    "skills": ["python", "fastapi"],
+    "work": ["Implement FastAPI endpoints", "Add PostgreSQL database migrations"],
+    "expected_keys": ["fp01", "fp05"]
+  },
+  {
+    "id": "case02",
+    "currency": "INR",
+    "budget_left": 300000,
+    "deadline_in_days": 10,
+    "skills": ["python", "fastapi", "postgres"],
+    "work": ["Build REST API backend", "Set up PostgreSQL database schema"],
+    "expected_keys": ["fp03", "fp04"]
+  },
+  {
+    "id": "case03",
+    "currency": "JPY",
+    "budget_left": 80000,
+    "deadline_in_days": 15,
+    "skills": ["logo-design", "brand-identity"],
+    "work": ["Corporate logo design", "Brand style guide"],
+    "expected_keys": ["fp06", "fp26"]
+  },
+  {
+    "id": "case04",
+    "currency": "JPY",
+    "budget_left": 90000,
+    "deadline_in_days": 10,
+    "skills": ["ui-design", "figma"],
+    "work": ["Design responsive dashboard mockups", "Build Figma design system"],
+    "expected_keys": ["fp07", "fp26"]
+  },
+  {
+    "id": "case05",
+    "currency": "INR",
+    "budget_left": 350000,
+    "deadline_in_days": 8,
+    "skills": ["react", "web-frontend", "typescript"],
+    "work": ["Develop user management dashboard in React", "Integrate TypeScript API client"],
+    "expected_keys": ["fp08", "fp30"]
+  },
+  {
+    "id": "case06",
+    "currency": "INR",
+    "budget_left": 400000,
+    "deadline_in_days": 20,
+    "skills": ["react-native", "mobile-ios", "mobile-android"],
+    "work": ["Fix iOS crash on launch", "Implement Android push notifications"],
+    "expected_keys": ["fp09", "fp32"]
+  },
+  {
+    "id": "case07",
+    "currency": "JPY",
+    "budget_left": 70000,
+    "deadline_in_days": 10,
+    "skills": ["vue", "html-css"],
+    "work": ["Migrate landing page to Vue 3", "Responsive CSS styles"],
+    "expected_keys": ["fp10", "fp29"]
+  },
+  {
+    "id": "case08",
+    "currency": "INR",
+    "budget_left": 250000,
+    "deadline_in_days": 12,
+    "skills": ["django", "python"],
+    "work": ["Create Django models and admin views", "Implement background Celery tasks"],
+    "expected_keys": ["fp11", "fp34"]
+  },
+  {
+    "id": "case09",
+    "currency": "JPY",
+    "budget_left": 80000,
+    "deadline_in_days": 8,
+    "skills": ["node", "typescript", "api-design"],
+    "work": ["Refactor Node microservice in TypeScript", "Define OpenAPI specifications"],
+    "expected_keys": ["fp12"]
+  },
+  {
+    "id": "case10",
+    "currency": "INR",
+    "budget_left": 350000,
+    "deadline_in_days": 14,
+    "skills": ["devops", "aws"],
+    "work": ["Deploy ECS Fargate cluster", "Configure Terraform AWS infrastructure"],
+    "expected_keys": ["fp13"]
+  },
+  {
+    "id": "case11",
+    "currency": "JPY",
+    "budget_left": 60000,
+    "deadline_in_days": 7,
+    "skills": ["wordpress", "seo"],
+    "work": ["Custom WordPress theme development", "On-page SEO optimization"],
+    "expected_keys": ["fp14"]
+  },
+  {
+    "id": "case12",
+    "currency": "INR",
+    "budget_left": 200000,
+    "deadline_in_days": 10,
+    "skills": ["shopify", "web-frontend"],
+    "work": ["Customize Shopify Liquid template", "Optimize mobile cart experience"],
+    "expected_keys": ["fp15", "fp37"]
+  },
+  {
+    "id": "case13",
+    "currency": "INR",
+    "budget_left": 120000,
+    "deadline_in_days": 6,
+    "skills": ["copywriting", "blog-writing"],
+    "work": ["Write weekly blog articles", "Draft product launch copy"],
+    "expected_keys": ["fp16"]
+  },
+  {
+    "id": "case14",
+    "currency": "JPY",
+    "budget_left": 70000,
+    "deadline_in_days": 12,
+    "skills": ["technical-writing", "blog-writing"],
+    "work": ["Write API developer documentation", "Author engineering technical blog"],
+    "expected_keys": ["fp17", "fp18"]
+  },
+  {
+    "id": "case15",
+    "currency": "JPY",
+    "budget_left": 75000,
+    "deadline_in_days": 8,
+    "skills": ["translation-en-ja"],
+    "work": ["Translate user agreement to Japanese", "Localize mobile app interface strings"],
+    "expected_keys": ["fp18", "fp40"]
+  },
+  {
+    "id": "case16",
+    "currency": "INR",
+    "budget_left": 120000,
+    "deadline_in_days": 8,
+    "skills": ["translation-en-hi"],
+    "work": ["Translate marketing brochure into Hindi", "Localize help center articles"],
+    "expected_keys": ["fp19"]
+  },
+  {
+    "id": "case17",
+    "currency": "JPY",
+    "budget_left": 80000,
+    "deadline_in_days": 10,
+    "skills": ["video-editing", "motion-graphics"],
+    "work": ["Edit promotional product video", "Add motion graphic titles"],
+    "expected_keys": ["fp20"]
+  },
+  {
+    "id": "case18",
+    "currency": "INR",
+    "budget_left": 150000,
+    "deadline_in_days": 11,
+    "skills": ["photography", "social-media"],
+    "work": ["Photograph new food menu items", "Create Instagram carousel assets"],
+    "expected_keys": ["fp21"]
+  },
+  {
+    "id": "case19",
+    "currency": "JPY",
+    "budget_left": 110000,
+    "deadline_in_days": 15,
+    "skills": ["data-analysis", "machine-learning"],
+    "work": ["Build churn prediction model", "Produce exploratory data analysis report"],
+    "expected_keys": ["fp22", "fp33"]
+  },
+  {
+    "id": "case20",
+    "currency": "INR",
+    "budget_left": 200000,
+    "deadline_in_days": 7,
+    "skills": ["qa-testing", "web-frontend"],
+    "work": ["Write Playwright end-to-end tests", "Automate regression test suite"],
+    "expected_keys": ["fp23"]
+  },
+  {
+    "id": "case21",
+    "currency": "JPY",
+    "budget_left": 90000,
+    "deadline_in_days": 16,
+    "skills": ["3d-modeling", "motion-graphics"],
+    "work": ["Model 3D product package", "Render 360-degree animation video"],
+    "expected_keys": ["fp24"]
+  },
+  {
+    "id": "case22",
+    "currency": "INR",
+    "budget_left": 180000,
+    "deadline_in_days": 10,
+    "skills": ["music-production", "video-editing"],
+    "work": ["Produce podcast intro theme music", "Master audio tracks and edit video"],
+    "expected_keys": ["fp25"]
+  },
+  {
+    "id": "case23",
+    "currency": "INR",
+    "budget_left": 200000,
+    "deadline_in_days": 12,
+    "skills": ["brand-identity", "illustration"],
+    "work": ["Custom illustration pack for landing page", "Brand asset kit"],
+    "expected_keys": ["fp27"]
+  },
+  {
+    "id": "case24",
+    "currency": "JPY",
+    "budget_left": 80000,
+    "deadline_in_days": 10,
+    "skills": ["ux-research", "ui-design"],
+    "work": ["Conduct usability testing interviews", "Synthesize UX customer journey map"],
+    "expected_keys": ["fp07", "fp28"]
+  },
+  {
+    "id": "case25",
+    "currency": "JPY",
+    "budget_left": 90000,
+    "deadline_in_days": 13,
+    "skills": ["expo", "react-native", "mobile-ios"],
+    "work": ["Configure Expo plugins for iOS build", "Publish iOS beta to TestFlight"],
+    "expected_keys": ["fp31"]
+  },
+  {
+    "id": "case26",
+    "currency": "JPY",
+    "budget_left": 100000,
+    "deadline_in_days": 14,
+    "skills": ["aws", "devops"],
+    "work": ["Migrate infrastructure to AWS Lambda", "Set up CI/CD pipeline in GitHub Actions"],
+    "expected_keys": ["fp02", "fp35"]
+  },
+  {
+    "id": "case27",
+    "currency": "INR",
+    "budget_left": 220000,
+    "deadline_in_days": 7,
+    "skills": ["postgres", "data-analysis"],
+    "work": ["Optimize slow PostgreSQL queries", "Build automated SQL reporting scripts"],
+    "expected_keys": ["fp36"]
+  },
+  {
+    "id": "case28",
+    "currency": "JPY",
+    "budget_left": 60000,
+    "deadline_in_days": 8,
+    "skills": ["seo", "blog-writing"],
+    "work": ["SEO content audit and keyword research", "Draft optimized blog posts"],
+    "expected_keys": ["fp38"]
+  },
+  {
+    "id": "case29",
+    "currency": "INR",
+    "budget_left": 180000,
+    "deadline_in_days": 12,
+    "skills": ["technical-writing", "qa-testing"],
+    "work": ["Validate software test cases", "Write comprehensive user guides"],
+    "expected_keys": ["fp39"]
+  },
+  {
+    "id": "case30",
+    "currency": "JPY",
+    "budget_left": 90000,
+    "deadline_in_days": 6,
+    "skills": ["translation-en-ja", "translation-en-hi"],
+    "work": ["Translate trilingual product documentation", "Verify terminology consistency"],
+    "expected_keys": ["fp40"]
+  }
+]
