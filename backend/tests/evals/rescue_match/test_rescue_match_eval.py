@@ -15,6 +15,7 @@ from app.db.models import FreelancerProfileRow, User
 from app.domain.money import Currency
 from app.domain.profile import profile_text
 from app.services.rescue_match import find_candidates, rank
+from tests.evals.framework import EvalResult, save_result
 
 FIXTURE_PATH = (
     Path(__file__).resolve().parent.parent.parent / "fixtures" / "rescue" / "profiles.json"
@@ -120,6 +121,7 @@ def test_supervisor_checks_all_cases_pass_hard_filters() -> None:
 
 
 @pytest.mark.live
+@pytest.mark.eval
 def test_rescue_match_eval(db_session: Session) -> None:
     """Benchmark rescue candidate matching against 30 cases with Ollama embeddings."""
     profiles_data = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
@@ -139,6 +141,7 @@ def test_rescue_match_eval(db_session: Session) -> None:
     vector_hits_at_3: list[float] = []
     ranked_rr: list[float] = []
     vector_rr: list[float] = []
+    failures: list[dict] = []
 
     for case in cases:
         deadline_date = BASE_DATE + timedelta(days=case["deadline_in_days"])
@@ -167,6 +170,15 @@ def test_rescue_match_eval(db_session: Session) -> None:
         ranked_top3 = ranked_keys[:3]
         hit_ranked = 1.0 if any(k in expected_keys for k in ranked_top3) else 0.0
         ranked_hits_at_3.append(hit_ranked)
+        if hit_ranked == 0.0:
+            failures.append(
+                {
+                    "case_id": case["id"],
+                    "reason": (
+                        f"none of expected {sorted(expected_keys)} in ranked top 3 {ranked_top3}"
+                    ),
+                }
+            )
 
         # Ranked MRR
         rr_ranked = 0.0
@@ -200,3 +212,21 @@ def test_rescue_match_eval(db_session: Session) -> None:
     print(f"Vector Only:  hit@3 = {mean_vector_hit3:.4f}, MRR = {mean_vector_mrr:.4f}")
 
     assert mean_ranked_hit3 >= 0.8, f"Ranked hit@3 ({mean_ranked_hit3:.4f}) must be >= 0.8"
+
+    save_result(
+        EvalResult(
+            feature="rescue_match",
+            metrics={
+                "hit@3": mean_ranked_hit3,
+                "mrr": mean_ranked_mrr,
+                "vector_hit@3": mean_vector_hit3,
+                "vector_mrr": mean_vector_mrr,
+            },
+            primary="hit@3",
+            n_cases=30,
+            model="ollama/qwen3-embedding:0.6b",
+            prompt_version=None,
+            notes="ranking only; no LLM. Easy set: filters leave 1-2 profiles in 16 cases.",
+            failures=failures,
+        )
+    )

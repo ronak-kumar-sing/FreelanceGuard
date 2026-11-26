@@ -5,7 +5,7 @@
 - **Written by:** Claude (Opus, including the prompt). **Code by:** Antigravity worker
   `gemini-3.8-flash-high`, effort high.
 - **Runs after:** M7-08a (`rescue_requests`, the role profile).
-- **Status:** done 2026-11-27 (no follow-ups; worker deleted 4 tests, supervisor restored them)
+- **Status:** done 2026-11-26 (no follow-ups; worker deleted 4 tests, supervisor restored them)
 
 ## Fix from the M7-08a live run (Opus)
 

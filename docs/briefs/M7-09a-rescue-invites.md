@@ -7,7 +7,7 @@
 - **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-3.8-flash-high`, effort high.
 - **Runs after:** M7-08 (matched rescue requests), M7-05 (Handover Pack privacy code).
 - **Runs before:** M7-09b (confirm and move the money), which gets its own design and approval.
-- **Status:** done 2026-11-27 (no follow-ups; migration 4b630fe8d5d4)
+- **Status:** done 2026-11-26 (no follow-ups; migration 4b630fe8d5d4)
 
 ## Why
 

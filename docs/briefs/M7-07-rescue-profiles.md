@@ -5,7 +5,7 @@
   CLAUDE.md: "Matching never uses personal traits (gender, religion, age)."
 - **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-3.8-flash-high`, effort high.
 - **Runs before:** M7-08 (Rescue Match) and M7-09 (private brief and invites).
-- **Status:** done 2026-11-27 (no follow-ups; migration a189a3864889)
+- **Status:** done 2026-11-26 (no follow-ups; migration a189a3864889)
 
 ## Why
 

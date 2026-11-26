@@ -42,5 +42,8 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra -m 'not live'"
-markers = ["live: calls a real local model (Ollama)"]
+addopts = "-ra -m 'not live and not eval'"
+markers = [
+    "live: calls a real local model (Ollama)",
+    "eval: runs a golden-set eval and saves a result (needs Ollama; some need Gemini)",
+]

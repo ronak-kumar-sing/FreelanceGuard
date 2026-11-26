@@ -231,3 +231,16 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   2026-11-25). Our own `assistant_runs` table is the source of truth.
 - **Versions checked 2026-11-25:** langgraph 1.2.24, langgraph-checkpoint-postgres 3.2.1,
   psycopg-pool 3.3.3 (declared directly because we import it).
+
+## D14 — M8 evals: features run on Ollama, the judge runs on Gemini (fake data only) (2026-11-26)
+
+- **Features under test** run on local Ollama `qwen3:4b` (and `qwen3-embedding:0.6b`), the same
+  models the app uses, so the scores describe the real system.
+- **LLM-as-judge** (citation faithfulness, "is this line supported by these refs?") runs on the
+  Gemini free tier. A judge should be stronger than the model it grades. Golden rule 5 allows it
+  because **every eval case is fake data**. Jyoti adds `GEMINI_API_KEY` to `.env` herself; no
+  agent reads `.env`. Cost ₹0; the free tier has daily request limits, so judge runs are small.
+- **Human labels:** the Clarity Gate golden set is labelled by Jyoti, not by an AI.
+- **Measure first, fix later:** M8 records baselines. Prompt changes come after, each with a
+  before/after score. Results are saved as JSON in `backend/tests/evals/results/` and
+  `docs/EVALS.md` is built from them. Never write a number that was not measured.

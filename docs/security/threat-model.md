@@ -84,13 +84,13 @@ Law texts are ours, but they also go inside delimiters, as data.
   is not flagged, so only the model and the human decision protect us. M8 measures this with
   more varied attacks.
 
-### Handover Pack names (M7-05, 2026-11-27)
+### Handover Pack names (M7-05, 2026-11-26)
 
 Names are replaced with role labels before the AI sees the evidence, every name part (3+
 characters) is replaced and checked, and a summary that names someone is removed. Known gap: a
 name part that is also one of our label words (for example "Client") is skipped.
 
-## 5b. MCP server (M7-06, written 2026-11-27 before the build)
+## 5b. MCP server (M7-06, written 2026-11-26 before the build)
 
 **What it is:** an MCP endpoint at `/mcp` (Streamable HTTP, `mcp` SDK 2.3.0) that lets a
 user's own MCP client (for example an AI assistant on their laptop) read their deals and write

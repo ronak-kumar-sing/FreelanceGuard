@@ -1,0 +1,18 @@
+{
+  "failures": [],
+  "feature": "rescue_match",
+  "git_sha": "ea48da0",
+  "judge_model": null,
+  "metrics": {
+    "hit@3": 1.0,
+    "mrr": 1.0,
+    "vector_hit@3": 1.0,
+    "vector_mrr": 0.9833333333333333
+  },
+  "model": "ollama/qwen3-embedding:0.6b",
+  "n_cases": 30,
+  "notes": "ranking only; no LLM. Easy set: filters leave 1-2 profiles in 16 cases.",
+  "primary": "hit@3",
+  "prompt_version": null,
+  "run_at": "2026-11-26T13:23:55.485803+00:00"
+}

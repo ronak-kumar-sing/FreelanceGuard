@@ -1,11 +1,11 @@
 # Brief M7-09b1 — Rescue confirm part 1: new states, the TRANSFER ledger kind, fair records
 
 - **Milestone:** M7 Part D. Design: `docs/briefs/M7-09b-rescue-confirm-design.md`, **approved
-  by Jyoti on 2026-11-27**, including rule 1 (only ghosted milestones with no submission can
+  by Jyoti on 2026-11-26**, including rule 1 (only ghosted milestones with no submission can
   move) and "a cancelled new deal sends the rescue back to `matched`".
 - **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-3.8-flash-high`, effort high.
 - **Runs before:** M7-09b2 (the confirm flow, the lock hook, the Handover Pack share).
-- **Status:** done 2026-11-27 (no follow-ups; migration 60eb8a169c9d; supervisor added a ghosted_at backfill)
+- **Status:** done 2026-11-26 (no follow-ups; migration 60eb8a169c9d; supervisor added a ghosted_at backfill)
 
 ## Why
 

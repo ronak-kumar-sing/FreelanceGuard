@@ -2,7 +2,7 @@
 
 - **Milestone:** M7 Part B. Follows the M7-05b live run (2026-11-26). Threat model LLM02.
 - **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-3.8-flash-high`, effort high.
-- **Status:** done 2026-11-27 (1 follow-up: label words skipped, see below)
+- **Status:** done 2026-11-26 (1 follow-up: label words skipped, see below)
 
 ## What went wrong in M7-05b (Opus)
 
@@ -80,7 +80,7 @@ Report:
 - the summary lines;
 - `summary_removed_for_privacy`.
 
-## Follow-up added by the supervisor (2026-11-27)
+## Follow-up added by the supervisor (2026-11-26)
 
 Name parts that equal a word in our own labels (`the`, `client`, `previous`, `freelancer`, `an`,
 `admin`, `a`, `person`, `in`, `this`, `deal`) are skipped. Otherwise a test user named

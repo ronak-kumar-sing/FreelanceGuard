@@ -5,7 +5,7 @@
 - **Written by:** Claude (Opus, including the prompt). **Code by:** Antigravity worker
   `gemini-3.8-flash-high`, effort high.
 - **Runs after:** M7-07 (profiles, `SKILLS`). **Runs before:** M7-08b (matching).
-- **Status:** done 2026-11-27 (no follow-ups; migration 762f3ebffe58)
+- **Status:** done 2026-11-26 (no follow-ups; migration 762f3ebffe58)
 
 ## Why
 

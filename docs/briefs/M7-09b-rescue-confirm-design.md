@@ -4,7 +4,7 @@
   version. The money held for the unfinished milestone moves into the new deal", "The new
   freelancer gets the full Handover Pack"), clause 7, "Fair to the freelancer", "Refund only
   what was not earned". Golden rules 1, 2, 7.
-- **Written by:** Claude (Opus), 2026-11-27.
+- **Written by:** Claude (Opus), 2026-11-26.
 - **Status:** **proposal: needs Jyoti's OK before any brief or code.** This touches the
   double-entry ledger and the milestone state machine.
 

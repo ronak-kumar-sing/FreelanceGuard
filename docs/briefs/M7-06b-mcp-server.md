@@ -4,9 +4,9 @@
   DealGuard's tools"), tech stack row "MCP Python SDK (Streamable HTTP)". Threat model 5b.
 - **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-3.8-flash-high`, effort high.
 - **Runs after:** M7-06a (`mcp_tokens`, `DealGuardTokenVerifier`).
-- **Status:** done 2026-11-27 (1 follow-up: ToolError)
+- **Status:** done 2026-11-26 (1 follow-up: ToolError)
 
-## Facts checked by Opus in the installed SDK (mcp 2.3.0, 2026-11-27)
+## Facts checked by Opus in the installed SDK (mcp 2.3.0, 2026-11-26)
 
 Opus ran a smoke test: a server mounted inside FastAPI, a real HTTP client, a good token and a
 bad token. Use **only** these APIs:

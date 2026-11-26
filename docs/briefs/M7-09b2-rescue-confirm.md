@@ -1,11 +1,11 @@
 # Brief M7-09b2 — Rescue confirm part 2: new deal, money moves at the lock, handover share
 
 - **Milestone:** M7 Part D (last slice of M7). Design: `docs/briefs/M7-09b-rescue-confirm-design.md`
-  (approved 2026-11-27). Golden rules 1, 2 and 7. CLAUDE.md: "Every ledger transaction must
+  (approved 2026-11-26). Golden rules 1, 2 and 7. CLAUDE.md: "Every ledger transaction must
   balance to zero."
 - **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-3.8-flash-high`, effort high.
 - **Runs after:** M7-09b1 (`TRANSFER`, `transferred`, `ghosted_at`, movable rule).
-- **Status:** done 2026-11-27 (1 follow-up: lock order, fresh rows, checks before posting)
+- **Status:** done 2026-11-26 (1 follow-up: lock order, fresh rows, checks before posting)
 
 ## Why
 

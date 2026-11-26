@@ -3,7 +3,7 @@
 - **Milestone:** M7 Part C. Design doc: AI feature 7 (MCP server). Threat model section 5b.
 - **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-3.8-flash-high`, effort high.
 - **Runs before:** M7-06b (the MCP server uses the verifier from this slice).
-- **Status:** done 2026-11-27 (resume for file tools; migration 4797f12a55e4)
+- **Status:** done 2026-11-26 (resume for file tools; migration 4797f12a55e4)
 
 ## Why
 
@@ -12,7 +12,7 @@ the MCP server cannot use our fake `X-User-Id` login. Each user creates a **pers
 token** in DealGuard; their MCP client sends it as `Authorization: Bearer <token>`. This slice
 builds the tokens and the verifier. It is normal code, with no AI.
 
-## Facts checked by Opus in the installed SDK (mcp 2.3.0, 2026-11-27)
+## Facts checked by Opus in the installed SDK (mcp 2.3.0, 2026-11-26)
 
 ```python
 from mcp.server.auth.provider import TokenVerifier, AccessToken
