@@ -33,6 +33,7 @@ from app.domain.rescue import InviteStatus, RescueStatus
 from app.domain.submission import TextStatus
 from app.services.contracts import AccessDenied, ContractError, accept_version, create_deal
 from app.services.events import load_chain
+from app.services.rescue import build_role
 from app.services.rescue_invites import (
     INVITE_DAYS,
     answer_invite,
@@ -902,3 +903,54 @@ def test_accept_moves_no_money(db_session: Session) -> None:
     db_session.refresh(deal_row)
     assert deal_row.freelancer_id == deal_freelancer_before
     assert deal_row.freelancer_id == FREELANCER_ID
+
+
+def test_brief_lists_only_movable_milestones(db_session: Session) -> None:
+    """Private brief lists only movable milestones, excluding unmovable ones."""
+    deal = Deal(
+        title="Rescue movable milestones test",
+        country=Country.JP,
+        currency=Currency.JPY,
+        milestones=(
+            Milestone(
+                title="Movable ghosted work",
+                done_when=("Checklist item 1",),
+                price=Money(50_000, Currency.JPY),
+                due_date=date(2026, 12, 10),
+            ),
+            Milestone(
+                title="Blocked submitted work",
+                done_when=("Checklist item 2",),
+                price=Money(60_000, Currency.JPY),
+                due_date=date(2026, 12, 15),
+            ),
+        ),
+    )
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
+    accept_version(db_session, deal_row.id, FREELANCER_ID, 1, contract_hash(deal), NOW)
+
+    stmt = (
+        select(MilestoneRow)
+        .where(MilestoneRow.deal_id == deal_row.id)
+        .order_by(MilestoneRow.position.asc())
+    )
+    milestones = list(db_session.execute(stmt).scalars().all())
+    m1, m2 = milestones[0], milestones[1]
+    m1.status = MilestoneStatus.GHOSTED
+    m1.has_submission = False
+    m2.status = MilestoneStatus.SUBMITTED
+    m2.has_submission = True
+    db_session.flush()
+
+    role = build_role(db_session, deal_row.id, today=TODAY)
+    assert len(role["milestones"]) == 2
+    assert role["movable_count"] == 1
+
+    p = make_profile(db_session)
+    rescue = make_matched_rescue(db_session, deal_row, [p], role_overrides=role)
+
+    brief = build_private_brief(db_session, rescue)
+    assert len(brief["milestones"]) == 1
+    assert brief["milestones"][0]["position"] == 1
+    assert brief["milestones"][0]["title"] == "Movable ghosted work"
+    assert brief["budget_left"] == 50_000

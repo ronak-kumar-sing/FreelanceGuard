@@ -29,6 +29,7 @@ class TransactionKind(StrEnum):
     FUND = "fund"
     RELEASE = "release"
     REFUND = "refund"
+    TRANSFER = "transfer"
 
 
 class LedgerError(ValueError):
@@ -175,6 +176,29 @@ def refund(milestone_id: UUID, client_id: UUID, money: Money) -> LedgerTransacti
             ),
             Posting(
                 account=AccountRef(kind=AccountKind.CLIENT_WALLET, owner_id=client_id),
+                amount=money.amount,
+                currency=money.currency,
+            ),
+        ),
+    )
+
+
+def transfer(from_milestone_id: UUID, to_milestone_id: UUID, money: Money) -> LedgerTransaction:
+    """Create a transaction moving funds from one milestone escrow to another."""
+    if money.amount == 0:
+        raise LedgerError("Amount must be more than zero")
+    if from_milestone_id == to_milestone_id:
+        raise LedgerError("Cannot transfer between the same milestone")
+    return LedgerTransaction(
+        kind=TransactionKind.TRANSFER,
+        postings=(
+            Posting(
+                account=AccountRef(kind=AccountKind.ESCROW, milestone_id=from_milestone_id),
+                amount=-money.amount,
+                currency=money.currency,
+            ),
+            Posting(
+                account=AccountRef(kind=AccountKind.ESCROW, milestone_id=to_milestone_id),
                 amount=money.amount,
                 currency=money.currency,
             ),

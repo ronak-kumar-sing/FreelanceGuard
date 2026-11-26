@@ -61,6 +61,9 @@ class Deal(Base):
         sa.ForeignKey("deal_versions.id", use_alter=True),
         nullable=True,
     )
+    rescued_from_deal_id: Mapped[uuid.UUID | None] = mapped_column(
+        sa.ForeignKey("deals.id"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         sa.DateTime(timezone=True), server_default=sa.func.now()
     )
@@ -122,6 +125,7 @@ class MilestoneRow(Base):
     )
     revisions_used: Mapped[int] = mapped_column(sa.Integer, default=0, server_default=sa.text("0"))
     has_submission: Mapped[bool] = mapped_column(default=False, server_default=sa.text("false"))
+    ghosted_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True), nullable=True)
 
 
 class LedgerTransactionRow(Base):
@@ -598,6 +602,7 @@ class RescueRequestRow(Base):
         default=RescueStatus.DRAFT,
         server_default=sa.text("'draft'"),
     )
+    new_deal_id: Mapped[uuid.UUID | None] = mapped_column(sa.ForeignKey("deals.id"), nullable=True)
     role: Mapped[dict[str, Any]] = mapped_column(JSONB)
     candidates: Mapped[Any | None] = mapped_column(JSONB, nullable=True)
     ai_run_id: Mapped[uuid.UUID | None] = mapped_column(sa.ForeignKey("ai_runs.id"), nullable=True)

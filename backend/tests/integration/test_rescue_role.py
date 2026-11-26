@@ -20,7 +20,7 @@ from app.domain.money import Currency, Money
 from app.domain.rescue import RescueStatus
 from app.services.contracts import AccessDenied, ContractError, accept_version, create_deal
 from app.services.events import load_chain
-from app.services.rescue import set_role_skills, start_rescue
+from app.services.rescue import build_role, set_role_skills, start_rescue
 
 NOW = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
 TODAY = date(2026, 12, 1)
@@ -98,8 +98,8 @@ def test_start_rescue_after_ghosting(db_session: Session) -> None:
     role = rescue.role
     assert len(role["milestones"]) == 2
     assert [m["position"] for m in role["milestones"]] == [2, 3]
-    assert role["budget_left"] == m2.price_amount + m3.price_amount
-    assert role["budget_left"] == 130_000
+    assert role["budget_left"] == m2.price_amount
+    assert role["budget_left"] == 60_000  # rule 1 (M7-09b1)
     assert role["currency"] == "JPY"
     assert role["skills_source"] == "ai"
     assert role["skills"] == ["python", "fastapi"]
@@ -108,7 +108,7 @@ def test_start_rescue_after_ghosting(db_session: Session) -> None:
     assert chain[-1].event_type == "rescue_started"
     assert chain[-1].payload["rescue_id"] == str(rescue.id)
     assert chain[-1].payload["skills_source"] == "ai"
-    assert chain[-1].payload["budget_left"] == 130_000
+    assert chain[-1].payload["budget_left"] == 60_000  # rule 1 (M7-09b1)
 
 
 def test_not_allowed_without_trigger(db_session: Session) -> None:
@@ -284,3 +284,76 @@ def test_deadline_at_least_7_days(db_session: Session) -> None:
     )
     rescue2 = start_rescue(fake_llm, db_session, deal_row2.id, user_id=CLIENT_ID, today=TODAY)
     assert rescue2.role["deadline"] == "2026-12-25"
+
+
+def test_submitted_unpaid_milestone_not_movable(db_session: Session) -> None:
+    """Submitted unpaid milestone is in role with movable=False and blocked_reason."""
+    deal_row, m1, m2, m3 = make_locked_deal_with_3_milestones(db_session)
+    # m2 is ghosted (no submission, 60_000)
+    # m3 is submitted unpaid (70_000)
+    m3.status = MilestoneStatus.SUBMITTED
+    m3.has_submission = True
+    db_session.flush()
+
+    role = build_role(db_session, deal_row.id, today=TODAY)
+    assert len(role["milestones"]) == 2
+
+    # m2 is movable
+    m2_role = next(m for m in role["milestones"] if m["position"] == 2)
+    assert m2_role["movable"] is True
+    assert "blocked_reason" not in m2_role
+
+    # m3 is not movable because of submission
+    m3_role = next(m for m in role["milestones"] if m["position"] == 3)
+    assert m3_role["movable"] is False
+    assert m3_role["blocked_reason"] == (
+        "Work was submitted but not paid: it needs a dispute decision first"
+    )
+
+    # budget_left includes only m2 (60_000), not m3
+    assert role["budget_left"] == m2.price_amount
+    assert role["budget_left"] == 60_000
+    assert role["movable_count"] == 1
+
+
+def test_abandoned_funded_milestone_is_movable(db_session: Session) -> None:
+    """Funded milestone without submission is movable if detect_abandonment gives facts."""
+    deal_row, m1, m2, m3 = make_locked_deal_with_3_milestones(db_session)
+    # Set m2 to paid so m3 is the only candidate
+    m2.status = MilestoneStatus.PAID
+    m3.status = MilestoneStatus.FUNDED
+    m3.has_submission = False
+    db_session.flush()
+
+    # On 2026-12-30, m3 (due Dec 20 + 3 grace days) is abandoned: no freelancer event since Dec 20
+    role = build_role(db_session, deal_row.id, today=date(2026, 12, 30))
+    assert len(role["milestones"]) == 1
+    m3_role = role["milestones"][0]
+    assert m3_role["position"] == 3
+    assert m3_role["movable"] is True
+    assert "blocked_reason" not in m3_role
+    assert role["budget_left"] == m3.price_amount
+    assert role["budget_left"] == 70_000
+    assert role["movable_count"] == 1
+
+
+def test_zero_movable_still_starts(db_session: Session) -> None:
+    """Rescue starts even when movable_count is 0 so client can see blocked reason."""
+    deal_row, m1, m2, m3 = make_locked_deal_with_3_milestones(db_session)
+    # m2 is ghosted but has a submission -> not movable
+    m2.has_submission = True
+    # m3 is paid so it is finished
+    m3.status = MilestoneStatus.PAID
+    db_session.flush()
+
+    fake_llm = FakeLLMClient([json.dumps({"skills": ["python"]})])
+    rescue = start_rescue(fake_llm, db_session, deal_row.id, user_id=CLIENT_ID, today=TODAY)
+
+    assert rescue.status == RescueStatus.DRAFT
+    assert rescue.role["movable_count"] == 0
+    assert rescue.role["budget_left"] == 0
+    assert len(rescue.role["milestones"]) == 1
+    assert rescue.role["milestones"][0]["movable"] is False
+    assert rescue.role["milestones"][0]["blocked_reason"] == (
+        "Work was submitted but not paid: it needs a dispute decision first"
+    )

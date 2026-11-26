@@ -636,6 +636,12 @@ class RoleSkillsIn(RoleSkills):
     """Input payload for setting rescue role skills."""
 
 
+class RescueConfirmIn(BaseModel):
+    """Input payload for confirming a rescue with an accepted invite."""
+
+    invite_id: UUID
+
+
 class RescueRequestOut(BaseModel):
     """Schema representing a rescue request."""
 
@@ -646,6 +652,7 @@ class RescueRequestOut(BaseModel):
     role: dict[str, Any]
     candidates: Any | None = None
     ai_run_id: UUID | None = None
+    new_deal_id: UUID | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -660,9 +667,19 @@ class RescueRequestOut(BaseModel):
             role=row.role,
             candidates=row.candidates,
             ai_run_id=row.ai_run_id,
+            new_deal_id=row.new_deal_id,
             created_at=row.created_at,
             updated_at=row.updated_at,
         )
+
+
+class SharedHandoverOut(BaseModel):
+    """Shared handover pack response for a rescued deal."""
+
+    agreed: list[dict[str, Any]] = Field(default_factory=list)
+    files_shared: list[dict[str, Any]] = Field(default_factory=list)
+    links_shared: list[str] = Field(default_factory=list)
+    summary: list[Any] = Field(default_factory=list)
 
 
 class InviteRanksIn(BaseModel):

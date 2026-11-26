@@ -97,7 +97,7 @@ def test_post_rescue_endpoint_201(client: TestClient, db_session: Session) -> No
     assert data["deal_id"] == str(deal_row.id)
     assert data["created_by_id"] == str(CLIENT_ID)
     assert data["status"] == RescueStatus.DRAFT
-    assert data["role"]["budget_left"] == 130_000
+    assert data["role"]["budget_left"] == 60_000  # rule 1 (M7-09b1)
     assert data["role"]["skills"] == ["python", "fastapi"]
     assert data["role"]["skills_source"] == "ai"
 

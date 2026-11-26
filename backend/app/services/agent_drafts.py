@@ -193,7 +193,22 @@ def approve_draft(
     elif draft.kind == DraftKind.HANDOVER_PACK:
         doc_id = str(final_content["document_id"])
         to_user_val = final_content.get("to_user_id")
-        to_user_id_str = str(to_user_val) if to_user_val is not None else None
+        if not to_user_val:
+            raise ContractError("This Handover Pack has no valid recipient")
+        try:
+            recipient_id = UUID(str(to_user_val))
+        except (ValueError, TypeError):
+            raise ContractError("This Handover Pack has no valid recipient") from None
+
+        rescue_deal_stmt = select(DealRow).where(
+            DealRow.rescued_from_deal_id == deal_id,
+            DealRow.freelancer_id == recipient_id,
+        )
+        rescue_deal = session.execute(rescue_deal_stmt).scalars().first()
+        if rescue_deal is None:
+            raise ContractError("This Handover Pack has no valid recipient")
+
+        to_user_id_str = str(recipient_id)
         ev = append_event(
             session,
             deal_id,

@@ -144,23 +144,45 @@ def build_role(
     milestones = list(session.execute(stmt).scalars().all())
 
     unfinished = [
-        m for m in milestones if m.status not in (MilestoneStatus.PAID, MilestoneStatus.REFUNDED)
+        m
+        for m in milestones
+        if m.status
+        not in (MilestoneStatus.PAID, MilestoneStatus.REFUNDED, MilestoneStatus.TRANSFERRED)
     ]
 
-    milestones_data = [
-        {
+    ref_now, today_date = _to_datetime_and_date(today)
+
+    milestones_data: list[dict[str, Any]] = []
+    budget_left = 0
+    movable_count = 0
+
+    for m in unfinished:
+        is_movable = False
+        if not m.has_submission:
+            if m.status == MilestoneStatus.GHOSTED:
+                is_movable = True
+            elif m.status == MilestoneStatus.FUNDED:
+                is_movable = detect_abandonment(session, deal_id, m.id, now=ref_now) is not None
+
+        m_data: dict[str, Any] = {
             "position": m.position,
             "title": redact_contacts(pseudonymise(m.title, labels)),
             "done_when": [redact_contacts(pseudonymise(dw, labels)) for dw in m.done_when],
+            "movable": is_movable,
         }
-        for m in unfinished
-    ]
-
-    budget_left = sum(m.price_amount for m in unfinished if m.status in HELD_STATUSES)
+        if is_movable:
+            budget_left += m.price_amount
+            movable_count += 1
+        else:
+            m_data["blocked_reason"] = (
+                "Work was submitted but not paid: it needs a dispute decision first"
+                if m.has_submission
+                else "Not abandoned"
+            )
+        milestones_data.append(m_data)
 
     currency = deal.currency.value if hasattr(deal.currency, "value") else str(deal.currency)
 
-    _, today_date = _to_datetime_and_date(today)
     latest_due = max((m.due_date for m in unfinished), default=today_date)
     days_remaining = (latest_due - today_date).days
     deadline_date = today_date + timedelta(days=max(7, days_remaining))
@@ -168,6 +190,7 @@ def build_role(
     return {
         "milestones": milestones_data,
         "budget_left": budget_left,
+        "movable_count": movable_count,
         "currency": currency,
         "deadline": deadline_date.isoformat(),
         "skills": list(skills) if skills is not None else [],

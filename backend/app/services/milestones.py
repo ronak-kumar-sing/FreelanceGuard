@@ -128,6 +128,8 @@ def perform_action(
         milestone_row.has_submission = True
     elif action is Action.REQUEST_REVISION:
         milestone_row.revisions_used += 1
+    elif action is Action.MARK_GHOSTED:
+        milestone_row.ghosted_at = now
     session.flush()
 
     event_payload: dict[str, object] = {

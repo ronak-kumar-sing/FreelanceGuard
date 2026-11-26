@@ -35,6 +35,8 @@ class Action(StrEnum):
     MARK_GHOSTED = "mark_ghosted"
     EXTEND = "extend"
     CANCEL_REFUND = "cancel_refund"
+    TRANSFER_OUT = "transfer_out"
+    FUND_BY_TRANSFER = "fund_by_transfer"
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,10 +112,22 @@ TRANSITIONS: Final[Mapping[Action, Transition]] = MappingProxyType(
             to_state=MilestoneStatus.REFUNDED,
             actors=frozenset({Actor.CLIENT}),
         ),
+        Action.TRANSFER_OUT: Transition(
+            from_states=frozenset({MilestoneStatus.GHOSTED}),
+            to_state=MilestoneStatus.TRANSFERRED,
+            actors=frozenset({Actor.SYSTEM}),
+        ),
+        Action.FUND_BY_TRANSFER: Transition(
+            from_states=frozenset({MilestoneStatus.DRAFT}),
+            to_state=MilestoneStatus.FUNDED,
+            actors=frozenset({Actor.SYSTEM}),
+        ),
     }
 )
 
-FINAL_STATES: Final = frozenset({MilestoneStatus.PAID, MilestoneStatus.REFUNDED})
+FINAL_STATES: Final = frozenset(
+    {MilestoneStatus.PAID, MilestoneStatus.REFUNDED, MilestoneStatus.TRANSFERRED}
+)
 
 
 class TransitionError(ValueError):
@@ -143,8 +157,16 @@ def next_status(context: MilestoneContext, action: Action, actor: Actor) -> Mile
     if actor not in transition.actors:
         raise TransitionError(f"A {actor} cannot {action}")
 
-    if action is Action.FUND and not context.contract_locked:
+    if action in (Action.FUND, Action.FUND_BY_TRANSFER) and not context.contract_locked:
         raise TransitionError("Cannot fund before both sides lock the contract")
+
+    if action is Action.TRANSFER_OUT and not context.contract_locked:
+        raise TransitionError("Cannot transfer out before both sides lock the contract")
+
+    if action is Action.TRANSFER_OUT and context.has_submission:
+        raise TransitionError(
+            "Work was submitted for this milestone: it needs a dispute decision before it can move"
+        )
 
     if action is Action.REQUEST_REVISION and context.revisions_used >= context.revisions_allowed:
         raise TransitionError(

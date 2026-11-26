@@ -20,6 +20,7 @@ class MilestoneStatus(StrEnum):
     DISPUTED = "disputed"
     GHOSTED = "ghosted"
     REFUNDED = "refunded"
+    TRANSFERRED = "transferred"
 
 
 class DealStatus(StrEnum):

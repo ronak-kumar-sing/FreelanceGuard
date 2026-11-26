@@ -96,7 +96,8 @@ def trust_facts(session: Session, *, user_id: UUID) -> TrustFacts:
         .join(Deal, MilestoneRow.deal_id == Deal.id)
         .where(
             Deal.freelancer_id == user_id,
-            MilestoneRow.status == MilestoneStatus.GHOSTED,
+            MilestoneRow.ghosted_at.is_not(None),
+            MilestoneRow.status != MilestoneStatus.PAID,
         )
     )
     deals_abandoned = session.execute(abandoned_stmt).scalar() or 0

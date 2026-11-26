@@ -49,6 +49,8 @@ def build_private_brief(session: Session, rescue: RescueRequestRow) -> dict[str,
 
     milestones: list[dict[str, Any]] = []
     for m in rescue.role.get("milestones", []):
+        if not m.get("movable", True):
+            continue
         clean_title_lines = [
             line for line in str(m.get("title", "")).splitlines() if not scan_injection(line)
         ]

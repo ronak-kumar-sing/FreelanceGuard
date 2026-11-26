@@ -16,6 +16,7 @@ class RescueStatus(StrEnum):
     DRAFT = "draft"
     MATCHED = "matched"
     CLOSED = "closed"
+    CONFIRMED = "confirmed"
 
 
 class InviteStatus(StrEnum):

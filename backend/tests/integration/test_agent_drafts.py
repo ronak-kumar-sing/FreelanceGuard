@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.base import Base
-from app.db.models import AgentDraftRow, ChangeRequestRow, MilestoneRow
+from app.db.models import AgentDraftRow, ChangeRequestRow, MilestoneRow, User
 from app.db.models import Deal as DealRow
 from app.db.seed import ADMIN_ID, CLIENT_ID, FREELANCER_ID, seed_users
 from app.domain.agent_draft import DraftKind, DraftSource, DraftStatus
@@ -518,12 +518,38 @@ def test_approve_handover_pack_appends_event(db_session: Session) -> None:
     deal_row, _ = make_locked_jpy_deal(db_session)
     doc_id = uuid.uuid4()
 
+    # M7-09b2 recipient rule
+    new_freelancer_id = uuid.uuid4()
+    new_user = User(
+        id=new_freelancer_id,
+        email="rescue-freelancer@example.com",
+        display_name="Rescue Freelancer",
+        email_verified=True,
+    )
+    db_session.add(new_user)
+    db_session.flush()
+
+    rescue_deal = DealRow(
+        id=uuid.uuid4(),
+        client_id=CLIENT_ID,
+        freelancer_id=new_freelancer_id,
+        title="Rescue: Website for a ramen shop",
+        country=deal_row.country,
+        currency=deal_row.currency,
+        status=DealStatus.DRAFT,
+        rescued_from_deal_id=deal_row.id,
+        created_at=NOW,
+    )
+    db_session.add(rescue_deal)
+    db_session.flush()
+
+    # M7-09b2 recipient rule
     draft = create_draft(
         db_session,
         deal_row.id,
         kind=DraftKind.HANDOVER_PACK,
         for_user_id=CLIENT_ID,
-        content={"document_id": str(doc_id), "to_user_id": str(FREELANCER_ID)},
+        content={"document_id": str(doc_id), "to_user_id": str(new_freelancer_id)},
         source=DraftSource.AGENT,
     )
 
@@ -545,7 +571,8 @@ def test_approve_handover_pack_appends_event(db_session: Session) -> None:
     hp_ev = hp_events[0]
     assert hp_ev.payload["draft_id"] == str(draft.id)
     assert hp_ev.payload["document_id"] == str(doc_id)
-    assert hp_ev.payload["to_user_id"] == str(FREELANCER_ID)
+    # M7-09b2 recipient rule
+    assert hp_ev.payload["to_user_id"] == str(new_freelancer_id)
     assert approved.result_ref == f"event:{hp_ev.seq}"
 
     verify_deal_chain(db_session, deal_row.id)

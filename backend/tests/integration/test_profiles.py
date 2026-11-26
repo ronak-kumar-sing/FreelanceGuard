@@ -204,6 +204,7 @@ def test_trust_facts_ghosted_milestone_counts_as_abandoned(db_session: Session) 
         price_amount=100000,
         due_date=date(2026, 12, 1),
         status=MilestoneStatus.GHOSTED,
+        ghosted_at=NOW,
     )
     db_session.add(milestone)
     db_session.flush()
@@ -245,4 +246,70 @@ def test_trust_facts_dispute_resolved_by_payment_is_completed_not_abandoned(
     tf = trust_facts(db_session, user_id=FREELANCER_ID)
     assert tf.completed_milestones == 1
     assert tf.deals_abandoned == 0
+    assert tf.status == "has_history"
+
+
+def test_transferred_milestone_still_counts_as_abandoned(db_session: Session) -> None:
+    """A milestone that was ghosted and later transferred still counts as abandoned."""
+    deal = DealRow(
+        id=uuid.uuid4(),
+        client_id=CLIENT_ID,
+        freelancer_id=FREELANCER_ID,
+        title="Transferred Contract",
+        country=Country.JP,
+        currency=Currency.JPY,
+        status=DealStatus.LOCKED,
+    )
+    db_session.add(deal)
+
+    milestone = MilestoneRow(
+        id=uuid.uuid4(),
+        deal_id=deal.id,
+        position=1,
+        title="Transferred Deliverable",
+        done_when=["Pending deliverable"],
+        price_amount=80000,
+        due_date=date(2026, 12, 1),
+        status=MilestoneStatus.TRANSFERRED,
+        ghosted_at=NOW,
+    )
+    db_session.add(milestone)
+    db_session.flush()
+
+    tf = trust_facts(db_session, user_id=FREELANCER_ID)
+    assert tf.deals_abandoned == 1
+    assert tf.completed_milestones == 0
+    assert tf.status == "has_history"
+
+
+def test_ghosted_then_paid_after_dispute_not_counted(db_session: Session) -> None:
+    """A ghosted milestone whose dispute was decided for freelancer ends paid and is not counted."""
+    deal = DealRow(
+        id=uuid.uuid4(),
+        client_id=CLIENT_ID,
+        freelancer_id=FREELANCER_ID,
+        title="Ghosted Then Resolved In Favor",
+        country=Country.JP,
+        currency=Currency.JPY,
+        status=DealStatus.LOCKED,
+    )
+    db_session.add(deal)
+
+    milestone = MilestoneRow(
+        id=uuid.uuid4(),
+        deal_id=deal.id,
+        position=1,
+        title="Disputed Deliverable",
+        done_when=["Work accepted after dispute"],
+        price_amount=70000,
+        due_date=date(2026, 12, 10),
+        status=MilestoneStatus.PAID,
+        ghosted_at=NOW,
+    )
+    db_session.add(milestone)
+    db_session.flush()
+
+    tf = trust_facts(db_session, user_id=FREELANCER_ID)
+    assert tf.deals_abandoned == 0
+    assert tf.completed_milestones == 1
     assert tf.status == "has_history"

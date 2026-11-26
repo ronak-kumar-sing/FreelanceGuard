@@ -32,7 +32,7 @@ def test_milestone_defaults_to_draft() -> None:
 
 def test_milestone_status_has_eight_states() -> None:
     """Test that MilestoneStatus enum defines exactly eight states."""
-    assert len(MilestoneStatus) == 8
+    assert len(MilestoneStatus) == 9  # + transferred (M7-09b1)
 
 
 def test_milestone_rejects_empty_title() -> None:

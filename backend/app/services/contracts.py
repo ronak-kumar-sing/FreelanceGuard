@@ -291,4 +291,9 @@ def accept_version(
             actor_id=user_id,
         )
 
+        if deal_row.rescued_from_deal_id is not None:
+            from app.services.rescue_confirm import transfer_on_lock
+
+            transfer_on_lock(session, deal_row, now)
+
     return latest_version
