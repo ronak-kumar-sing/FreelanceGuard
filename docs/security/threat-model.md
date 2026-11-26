@@ -84,6 +84,12 @@ Law texts are ours, but they also go inside delimiters, as data.
   is not flagged, so only the model and the human decision protect us. M8 measures this with
   more varied attacks.
 
+### Handover Pack names (M7-05, 2026-11-27)
+
+Names are replaced with role labels before the AI sees the evidence, every name part (3+
+characters) is replaced and checked, and a summary that names someone is removed. Known gap: a
+name part that is also one of our label words (for example "Client") is skipped.
+
 ## 6. What is not covered yet
 
 - Images and links are not checked (D12).

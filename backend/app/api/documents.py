@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from app.ai.features.breach_notice import create_breach_notice
 from app.ai.features.evidence_pack import create_evidence_pack
+from app.ai.features.handover_pack import create_handover_pack
 from app.ai.features.rulebook_check import create_rulebook_check
 from app.ai.features.submission_checker import check_submission
 from app.ai.llm_client import (
@@ -259,4 +260,33 @@ def send_breach_notice_document(
         now=now,
     )
     logger.info("Breach notice %s sent for deal %s", doc.id, deal_id)
+    return AiDocumentOut.from_row(doc)
+
+
+@router.post(
+    "/{deal_id}/handover-pack",
+    status_code=status.HTTP_201_CREATED,
+    response_model=AiDocumentOut,
+    responses={
+        403: {"description": "Only the client can create a Handover Pack"},
+        404: {"description": "Deal not found"},
+        409: {"description": "There is no unfinished work to hand over"},
+    },
+)
+def generate_handover_pack(
+    deal_id: UUID,
+    session: DbSession,
+    now: Now,
+    current_user: CurrentUserId,
+    llm: LLM,
+) -> AiDocumentOut:
+    """Generate a handover pack for unfinished work in a deal."""
+    doc = create_handover_pack(
+        client=llm,
+        session=session,
+        deal_id=deal_id,
+        user_id=current_user,
+        today=now.date(),
+    )
+    logger.info("Handover pack %s created for deal %s", doc.id, deal_id)
     return AiDocumentOut.from_row(doc)

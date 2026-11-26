@@ -740,3 +740,57 @@ def test_submission_check_stranger_403(
         headers=as_user(stranger.id),
     )
     assert response.status_code == 403
+
+
+def test_handover_pack_endpoint_201(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    """POST /deals/{deal_id}/handover-pack returns 201 AiDocumentOut."""
+    from tests.integration.test_handover_pack import (
+        setup_3_milestone_deal,
+        valid_handover_summary,
+    )
+
+    deal_row, _ = setup_3_milestone_deal(db_session)
+    fake_resp = valid_handover_summary()
+    fake_llm = FakeLLMClient(responses=[json.dumps(fake_resp)])
+    client.app.dependency_overrides[get_llm_client] = lambda: fake_llm
+
+    try:
+        response = client.post(
+            f"/deals/{deal_row.id}/handover-pack",
+            headers=as_user(CLIENT_ID),
+        )
+    finally:
+        client.app.dependency_overrides.pop(get_llm_client, None)
+
+    assert response.status_code == 201
+    data = response.json()
+    assert data["kind"] == AiDocumentKind.HANDOVER_PACK
+    assert data["status"] == AiDocumentStatus.DRAFT
+    assert data["milestone_id"] is None
+    assert data["created_by_id"] == str(CLIENT_ID)
+    assert data["content"]["summary_available"] is True
+    assert len(data["content"]["agreed"]) == 3
+    assert len(data["content"]["files_shared"]) == 2
+    assert len(data["content"]["files_withheld"]) == 1
+
+
+def test_handover_pack_endpoint_freelancer_403(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    """Freelancer calling POST /deals/{deal_id}/handover-pack gets 403 forbidden."""
+    from tests.integration.test_handover_pack import (
+        setup_3_milestone_deal,
+    )
+
+    deal_row, _ = setup_3_milestone_deal(db_session)
+
+    response = client.post(
+        f"/deals/{deal_row.id}/handover-pack",
+        headers=as_user(FREELANCER_ID),
+    )
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Only the client can create a Handover Pack"

@@ -10,6 +10,7 @@ class AiDocumentKind(StrEnum):
     BREACH_NOTICE = "breach_notice"
     RULEBOOK_CHECK = "rulebook_check"
     SUBMISSION_CHECK = "submission_check"
+    HANDOVER_PACK = "handover_pack"
 
 
 class AiDocumentStatus(StrEnum):
