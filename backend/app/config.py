@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     embedding_model: str = "qwen3-embedding:0.6b"
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_judge_model: str = "gemini-3.8-flash"
     llm_timeout_seconds: int = 120
     llm_max_input_chars: int = 60_000
     clarity_gate_required: bool = True

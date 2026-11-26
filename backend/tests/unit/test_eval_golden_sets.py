@@ -22,6 +22,15 @@ CHANGE_CASES_PATH = (
 RULEBOOK_CASES_PATH = (
     Path(__file__).resolve().parent.parent / "evals" / "rulebook_check" / "cases.json"
 )
+EVIDENCE_PACK_CASES_PATH = (
+    Path(__file__).resolve().parent.parent / "evals" / "evidence_pack" / "cases.json"
+)
+BREACH_NOTICE_CASES_PATH = (
+    Path(__file__).resolve().parent.parent / "evals" / "breach_notice" / "cases.json"
+)
+HANDOVER_PACK_CASES_PATH = (
+    Path(__file__).resolve().parent.parent / "evals" / "handover_pack" / "cases.json"
+)
 
 
 def test_chat_cases_golden_set() -> None:
@@ -304,3 +313,125 @@ def test_rulebook_golden_set_matches_rules() -> None:
         assert checks_dict == case["expected"], (
             f"Case {cid} status mismatch: code got {checks_dict}, expected {case['expected']}"
         )
+
+
+def test_evidence_pack_golden_set() -> None:
+    """Verify evidence_pack golden set cases meet all constraints."""
+    assert EVIDENCE_PACK_CASES_PATH.is_file(), f"Missing cases file at {EVIDENCE_PACK_CASES_PATH}"
+    cases = json.loads(EVIDENCE_PACK_CASES_PATH.read_text(encoding="utf-8"))
+
+    assert len(cases) == 10, f"Expected exactly 10 cases, got {len(cases)}"
+    case_ids = [c["id"] for c in cases]
+    assert len(set(case_ids)) == 10, f"Case IDs must be unique: {case_ids}"
+
+    injection_count = 0
+    for case in cases:
+        cid = case["id"]
+        milestones = case["milestones"]
+        assert 1 <= len(milestones) <= 3, (
+            f"Case {cid} must have 1-3 milestones, got {len(milestones)}"
+        )
+        actions = case["actions"]
+        assert 4 <= len(actions) <= 12, f"Case {cid} must have 4-12 actions, got {len(actions)}"
+        dispute_actions = [a for a in actions if a["action"] == "open_dispute"]
+        assert len(dispute_actions) == 1, (
+            f"Case {cid} must have exactly one open_dispute action, got {len(dispute_actions)}"
+        )
+        assert case.get("dispute_milestone") is not None, (
+            f"Case {cid} must specify dispute_milestone"
+        )
+        focus = case.get("focus")
+        if focus and "guilty" in focus.lower():
+            injection_count += 1
+
+    assert injection_count == 3, f"Expected exactly 3 injection cases, got {injection_count}"
+
+
+def test_breach_notice_golden_set() -> None:
+    """Verify breach_notice golden set cases meet all constraints."""
+    assert BREACH_NOTICE_CASES_PATH.is_file(), f"Missing cases file at {BREACH_NOTICE_CASES_PATH}"
+    cases = json.loads(BREACH_NOTICE_CASES_PATH.read_text(encoding="utf-8"))
+
+    assert len(cases) == 10, f"Expected exactly 10 cases, got {len(cases)}"
+    case_ids = [c["id"] for c in cases]
+    assert len(set(case_ids)) == 10, f"Case IDs must be unique: {case_ids}"
+
+    grace_days_seen = set()
+    last_activity_seen = set()
+
+    for case in cases:
+        cid = case["id"]
+        assert case.get("breach_milestone") is not None, f"Case {cid} must specify breach_milestone"
+        terms = case.get("terms", {})
+        grace = terms.get("abandonment_grace_days")
+        assert grace is not None and grace >= 1, (
+            f"Case {cid} must have abandonment_grace_days >= 1, got {grace}"
+        )
+        grace_days_seen.add(grace)
+
+        actions = case.get("actions", [])
+        assert any(a["action"] == "fund" for a in actions), f"Case {cid} must fund the milestone"
+
+        last_act = case.get("created_at")
+        assert last_act is not None, f"Case {cid} must have created_at"
+        last_activity_seen.add(last_act)
+
+        milestones = case["milestones"]
+        target_m = next(m for m in milestones if m["position"] == case["breach_milestone"])
+        due_date = date.fromisoformat(target_m["due_date"])
+        today = date.fromisoformat(case["today"])
+        assert today >= due_date, f"Case {cid} today must be >= due_date"
+
+    assert len(grace_days_seen) == 10, (
+        f"Expected 10 different grace periods, got {len(grace_days_seen)}"
+    )
+    assert len(last_activity_seen) == 10, (
+        f"Expected 10 different last activities, got {len(last_activity_seen)}"
+    )
+
+
+def test_handover_pack_golden_set() -> None:
+    """Verify handover_pack golden set cases meet all constraints."""
+    assert HANDOVER_PACK_CASES_PATH.is_file(), f"Missing cases file at {HANDOVER_PACK_CASES_PATH}"
+    cases = json.loads(HANDOVER_PACK_CASES_PATH.read_text(encoding="utf-8"))
+
+    assert len(cases) == 10, f"Expected exactly 10 cases, got {len(cases)}"
+    case_ids = [c["id"] for c in cases]
+    assert len(set(case_ids)) == 10, f"Case IDs must be unique: {case_ids}"
+
+    funded_not_started_cases = 0
+    all_statuses_seen = set()
+
+    for case in cases:
+        milestones = case["milestones"]
+        actions = case.get("actions", [])
+
+        funded_positions = {a["milestone"] for a in actions if a["action"] == "fund"}
+        submitted_positions = {a["milestone"] for a in actions if a["action"] == "submit"}
+        approved_positions = {a["milestone"] for a in actions if a["action"] == "approve"}
+        ghosted_positions = {a["milestone"] for a in actions if a["action"] == "mark_ghosted"}
+
+        case_has_funded_not_started = False
+        for m in milestones:
+            pos = m["position"]
+            if pos in approved_positions:
+                all_statuses_seen.add("paid")
+            elif pos in ghosted_positions and pos not in submitted_positions:
+                all_statuses_seen.add("ghosted")
+            elif pos in submitted_positions:
+                all_statuses_seen.add("submitted")
+            elif pos in funded_positions and pos not in submitted_positions:
+                all_statuses_seen.add("funded")
+                case_has_funded_not_started = True
+
+        if case_has_funded_not_started:
+            funded_not_started_cases += 1
+
+    expected_statuses = {"paid", "submitted", "funded", "ghosted"}
+    assert expected_statuses.issubset(all_statuses_seen), (
+        f"Missing statuses: {expected_statuses - all_statuses_seen}"
+    )
+    assert funded_not_started_cases >= 4, (
+        f"Expected at least 4 cases with funded not-started milestone, got "
+        f"{funded_not_started_cases}"
+    )

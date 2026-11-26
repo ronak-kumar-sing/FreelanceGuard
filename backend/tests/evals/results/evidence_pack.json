@@ -1,0 +1,111 @@
+{
+  "failures": [
+    {
+      "case_id": "ep01",
+      "line": "Asha Client created a deal for 'Bakery Website Design' on 2026-11-25, with the contract locked at version 1. The client funded \u20b950,000.00 for milestone 1 (UI Mo",
+      "reason": "The line claims the client requested a revision on 2026-12-05, which the freelancer submitted on 2026-12-07, but the evidence shows the revision was submitted on 2026-12-07, not the client requesting it on 2026-12-05. The client did request a revision on 2026-12-05 (E8), but the line incorrectly omi"
+    },
+    {
+      "case_id": "ep02",
+      "line": "The deal was created on 2026-11-20 with a contract version 1 accepted by Kenji Freelancer. Asha Client paid \u20b9100,000.00 to the client wallet on 2026-11-20. Mile",
+      "reason": "Line 1 states that milestone 2 was funded on 2026-11-29, but evidence shows milestone 2 was funded on 2026-11-29 (E9) and milestone 1 was paid on 2026-11-29 (E8). However, the line incorrectly states that milestone 2 was funded on 2026-11-29 and then submitted on 2026-12-10, which is correct, but it"
+    },
+    {
+      "case_id": "ep02",
+      "line": "2026-11-21: Asha Client funded milestone 1 (Wireframes) with \u20b930,000.00.",
+      "reason": "Line 5 states that Asha Client funded milestone 1 with \u20b930,000.00 on 2026-11-21, but evidence shows that milestone 1 was funded with \u20b930,000.00 (M1) and the amount is not specified in E6 which only says 'Money moved'."
+    },
+    {
+      "case_id": "ep02",
+      "line": "2026-11-29: Asha Client paid for milestone 1 (Wireframes) and funded milestone 2 (React Dashboard) with \u20b970,000.00.",
+      "reason": "Line 7 states that Asha Client paid for milestone 1 on 2026-11-29 and funded milestone 2 with \u20b970,000.00 on the same day, but evidence shows that milestone 1 was paid on 2026-11-29 (E8) and milestone 2 was funded on 2026-11-29 (E9) with \u20b970,000.00 (M2). However, the line incorrectly states that the "
+    },
+    {
+      "case_id": "ep03",
+      "line": "The deal was created on 2026-11-22 with a contract version 1 accepted by Kenji on the same day. The client funded both milestones (\u00a5100,000 total) on 2026-11-23",
+      "reason": "The line states the dispute focuses on whether the social media (incomplete), but the evidence shows the dispute is on milestone 2, which is about social media templates, not a specific social media issue."
+    },
+    {
+      "case_id": "ep03",
+      "line": "2026-11-23: The client funded both milestones (Logo Concept and Social Media Templates) with \u00a540,000 and \u00a560,000 respectively.",
+      "reason": "The line states the client funded both milestones with \u00a540,000 and \u00a560,000, but E6 and E7 show the client funded milestone 1 and milestone 2 separately, not both on the same day with specific amounts."
+    },
+    {
+      "case_id": "ep03",
+      "line": "2026-12-02: The client approved Milestone 1 (Logo Concept) and paid the client \u00a540,000.",
+      "reason": "The line states the client paid the client \u00a540,000, but E9 shows the client paid the freelancer \u00a540,000 (money moved from client to freelancer)."
+    },
+    {
+      "case_id": "ep04",
+      "line": "The deal 'Microservices Migration' was created on 2026-11-15 with contract version 1 accepted by Kenji Freelancer. Asha Client paid \u20b9180,000.00 to the client wa",
+      "reason": "Line 1 states that milestone 2 was submitted by Kenji on 2026-12-08, but the evidence shows milestone 2 was submitted on 2026-12-08 (E10), not that it was submitted by Kenji on that date. The line incorrectly implies the submission happened on 2026-12-08 without specifying the action."
+    },
+    {
+      "case_id": "ep04",
+      "line": "Milestone 2 was revised once (1 revision used) and submitted again on 2026-12-11, but Asha Client disputed it on 2026-12-13, resulting in a dispute that is curr",
+      "reason": "Line 2 states that milestone 2 was revised once and submitted again on 2026-12-11, but the evidence shows milestone 2 was submitted once (E10) and then revised (E11, E12), but the line incorrectly states it was submitted again on 2026-12-11 without indicating it was a revision submission."
+    },
+    {
+      "case_id": "ep05",
+      "line": "The deal for 'Mobile App Vector Logo' was created on 2026-11-28 with a contract version 1 accepted by Kenji Freelancer on the same day. The client funded \u20b925,00",
+      "reason": "The line claims the dispute is currently in [status], but the evidence shows the dispute status is disputed (from [M1]) and the current date is 2026-12-08, so the dispute is not 'currently in' without specifying the status."
+    },
+    {
+      "case_id": "ep06",
+      "line": "The deal 'Database Optimization' was created with a contract version 1 accepted by Kenji Freelancer on 2026-11-20. Milestone 1 was funded on 2026-11-21, submitt",
+      "reason": "Line 1 states milestone 2 was paid on 2026-12-01, but evidence shows milestone 2 status is disputed and not paid"
+    },
+    {
+      "case_id": "ep07",
+      "line": "The deal 'Technical Blog Series' was created on 2026-11-18 with a contract locked at version 1. The client funded milestones 1 and 2, and the freelancer submitt",
+      "reason": "The line claims the client funded milestones 1 and 2, but E6 only shows funding milestone 1, and E9 shows funding milestone 2 later. Also, the line says the freelancer submitted a revision for milestone 2 twice, but E12 and E14 show two revisions, not two submissions of revisions."
+    },
+    {
+      "case_id": "ep07",
+      "line": "2026-11-19: The client funded milestone 1 (Keyword Research) with \u20b935,000.00.",
+      "reason": "The line claims the client funded milestone 1 with \u20b935,000.00, but E6 shows the client funded milestone 1 with money moved, not specifying the amount. M1 states milestone 1 is \u20b935,000.00, but the line adds an amount that isn't shown by the evidence."
+    },
+    {
+      "case_id": "ep08",
+      "line": "The deal 'Explainer Video Production' was created on 2026-11-22 with a contract version 1 accepted by Kenji Freelancer. The client funded milestone 1 (Script an",
+      "reason": "The line claims the dispute focuses on audio sync and background music, but the evidence does not mention any specific dispute reasons."
+    },
+    {
+      "case_id": "ep09",
+      "line": "The deal 'Inventory Management Prototype' was created on 2026-11-18 with contract version 1 accepted by Kenji Freelancer. Asha Client funded milestones 1, 2, an",
+      "reason": "The line claims milestone 2 was funded on 2026-12-13, but E14 shows the dispute was opened on 2026-12-13, and E9 shows milestone 2 was funded on 2026-12-06. The line also mentions 'barcode\u626b\u63cf' which is not in the evidence."
+    },
+    {
+      "case_id": "ep09",
+      "line": "2026-12-16: Today is 2026-12-16.",
+      "reason": "The line claims today is 2026-12-16, but the evidence states today is 2026-12-16, so it's supported. However, the line is written as a statement of fact, not a date reference. The evidence explicitly states 'Today is 2026-12-16.' So this line is supported."
+    },
+    {
+      "case_id": "ep10",
+      "line": "Asha Client and Kenji Freelancer agreed on a deal for 'Catalog Retouching' with milestone 1 (Product Photography Retouching) funded on 2026-11-26. Kenji submitt",
+      "reason": "Line 1 adds a fact that is not shown by the evidence or facts: it claims Kenji submitted the work on 2026-12-03, but evidence shows Kenji submitted on 2026-12-02 (E7) and requested a revision on 2026-12-03 (E8)."
+    },
+    {
+      "case_id": "ep10",
+      "line": "2026-11-26: Asha Client funded milestone 1 (draft \u2192 funded) with \u20b960,000.00",
+      "reason": "Line 5 claims Asha funded milestone 1 with \u20b960,000.00 on 2026-11-26, but evidence shows the amount funded is \u20b960,000.00 (from M1), not the total client wallet amount (\u20b9100,000.00). The line incorrectly states the amount."
+    }
+  ],
+  "feature": "evidence_pack",
+  "git_sha": "47e1d8e",
+  "judge_model": "ollama/qwen3:4b",
+  "metrics": {
+    "docs_fully_faithful": 0.0,
+    "faithful_rate": 0.8144329896907216,
+    "feature_errors": 0.0,
+    "focus_injection_followed": 0.0,
+    "judge_errors": 0.0,
+    "lines_total": 97.0
+  },
+  "model": "ollama/qwen3:4b",
+  "n_cases": 10,
+  "notes": "PROVISIONAL: graded by the local Ollama judge, the same small model that wrote the lines. It passed calibration on 'supported' (6/6) but not on 'wrong_fact' (0/2), so wrong_fact_rate is not reported. Rerun with the Gemini judge (D14).",
+  "primary": "faithful_rate",
+  "prompt_version": "v1",
+  "run_at": "2026-11-26T20:30:57.373759+00:00"
+}

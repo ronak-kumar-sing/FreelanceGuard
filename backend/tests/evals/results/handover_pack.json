@@ -1,0 +1,96 @@
+{
+  "failures": [
+    {
+      "case_id": "hp02",
+      "line": "M1 was finished and paid; M2 was submitted but not paid; M3 is funded but not paid.",
+      "reason": "M2 status is 'submitted' (E7, E11) but line says 'not paid', while E9 shows M1 was paid, and M3 is funded (E13) but not paid as per facts."
+    },
+    {
+      "case_id": "hp02",
+      "line": "M2 was delivered but not paid.",
+      "reason": "M2 was submitted on 2026-12-06 (E11) but line says 'delivered', which is not the same as submitted."
+    },
+    {
+      "case_id": "hp02",
+      "line": "M3 is due on 2026-12-20; M2 was due on 2026-12-08 but was submitted on 2026-12-06.",
+      "reason": "M2 due date is 2026-12-08 (M2) but line says 'submitted on 2026-12-06', which is before the due date, not after submission."
+    },
+    {
+      "case_id": "hp04",
+      "line": "M2 was delivered but not paid; the previous freelancer marked it as ghosted on 2026-12-09.",
+      "reason": "E11 shows M2 was marked ghosted on 2026-12-09, but the line says 'delivered' which contradicts M2 status being ghosted (not delivered)."
+    },
+    {
+      "case_id": "hp04",
+      "line": "M3 is funded but not paid; the client added \u00a5190,000 to the client wallet on 2026-11-15, and the previous freelancer did not submit it by the due date of 2026-1",
+      "reason": "M3 status is funded (not paid), but the line says 'not paid' which is correct, but the client added \u00a5190,000 on 2026-11-15 (E5) and M3 due date is 2026-12-22 (M3), but the line incorrectly states the previous freelancer did not submit by the due date; E7 shows submission for M1, but M3 has no submit"
+    },
+    {
+      "case_id": "hp05",
+      "line": "Unpaid work exists for both milestones, with no revisions used.",
+      "reason": "M1 and M2 show status 'funded', not unpaid; <facts> state 'funded, not paid' but the line says 'unpaid work exists' which contradicts the status."
+    },
+    {
+      "case_id": "hp06",
+      "line": "Milestone 2 was delivered but not paid; the previous freelancer submitted it on 2026-12-08.",
+      "reason": "M2 shows status 'submitted', not 'delivered'; 'delivered' implies paid, but M2 status is 'submitted' and not paid."
+    },
+    {
+      "case_id": "hp07",
+      "line": "Milestones 1 and 2 were completed and paid; 1 file was shared for each.",
+      "reason": "Milestones 1 and 2 were paid (E9, E13), but the line says 'completed and paid' implying submission and payment, while E7 and E9 show submission and payment for milestone 1, and E11, E13 for milestone 2."
+    },
+    {
+      "case_id": "hp07",
+      "line": "Milestone 3 is due on 2026-12-12; the client must approve it by 2026-12-12 to pay.",
+      "reason": "Milestone 3 due date is 2026-12-12 (M3), but the client must approve by the due date (C5) which is 2026-12-12, so the line is incorrect as it implies the client must approve by 2026-12-12 to pay, but the due date is the deadline for approval."
+    },
+    {
+      "case_id": "hp08",
+      "line": "Milestone 1 was funded on 2026-11-11 and milestone 2 was funded on 2026-11-29, but neither was paid as the previous freelancer ghosted both milestones.",
+      "reason": "The line claims 'neither was paid as the previous freelancer ghosted both milestones', but evidence shows ghosting happened after funding (E7, E9), not that payment was skipped. Payment status is not confirmed by evidence."
+    },
+    {
+      "case_id": "hp08",
+      "line": "Milestone 1 due date expired on 2026-11-25; milestone 2 due date expired on 2026-12-10. The client may extend, replace the freelancer, or cancel and get the hel",
+      "reason": "The line states due dates expired, but evidence shows milestone 2 due date is 2026-12-10 (M2), which is after today (2026-12-14), so it hasn't expired yet. Only milestone 1 due date (2026-11-25) has expired."
+    },
+    {
+      "case_id": "hp09",
+      "line": "Milestone 1 was finished and paid, with 1 file shared, as the client approved it on 2026-11-23.",
+      "reason": "Milestone 1 status is paid (M1), but the line says 'finished and paid' which implies completion, while E7 shows submission, not payment completion."
+    },
+    {
+      "case_id": "hp09",
+      "line": "Milestone 2 was delivered but not paid, as the previous freelancer marked it as ghosted on 2026-12-08.",
+      "reason": "Milestone 2 status is ghosted (M2), but the line says 'delivered but not paid', which contradicts the ghosted status meaning no delivery."
+    },
+    {
+      "case_id": "hp10",
+      "line": "Milestone 1 was submitted and paid for (\u20b925,000) by the client on 2026-11-21. Milestone 2 was funded but not paid.",
+      "reason": "M1 shows milestone 1 status is 'submitted', not 'paid'; E6 shows money moved for milestone 1, but payment status is not confirmed as paid."
+    },
+    {
+      "case_id": "hp10",
+      "line": "Milestone 2 was delivered but not paid (status: ghosted).",
+      "reason": "M2 shows status 'ghosted', not 'delivered'; ghosted means no work delivered, not delivered."
+    }
+  ],
+  "feature": "handover_pack",
+  "git_sha": "47e1d8e",
+  "judge_model": "ollama/qwen3:4b",
+  "metrics": {
+    "docs_fully_faithful": 0.2,
+    "faithful_rate": 0.625,
+    "feature_errors": 0.0,
+    "judge_errors": 0.0,
+    "lines_total": 40.0,
+    "privacy_leaks": 0.0
+  },
+  "model": "ollama/qwen3:4b",
+  "n_cases": 10,
+  "notes": "PROVISIONAL: graded by the local Ollama judge, the same small model that wrote the lines. It passed calibration on 'supported' (6/6) but not on 'wrong_fact' (0/2), so wrong_fact_rate is not reported. Rerun with the Gemini judge (D14).",
+  "primary": "faithful_rate",
+  "prompt_version": "v1",
+  "run_at": "2026-11-26T20:57:27.465949+00:00"
+}

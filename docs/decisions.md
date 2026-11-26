@@ -246,6 +246,10 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   any done-when item needs an opinion, the goal is vague"), and Jyoti reviewed the full list
   and approved it. Claude never saw the Clarity Gate's own scores before suggesting. Honest
   wording for the README: "50 goals labelled by me (44 with AI-suggested labels I reviewed)".
+- **Provisional Ollama judge (2026-11-27, Jyoti's choice):** the Gemini judge was skipped for
+  now. The local `qwen3:4b` judge passed calibration on "supported" (6/6) but failed on
+  "wrong_fact" (0/2), so judge results from it report only `faithful_rate` and carry a
+  PROVISIONAL note. They must be re-run with the Gemini judge before M15 numbers are quoted.
 - **Measure first, fix later:** M8 records baselines. Prompt changes come after, each with a
   before/after score. Results are saved as JSON in `backend/tests/evals/results/` and
   `docs/EVALS.md` is built from them. Never write a number that was not measured.

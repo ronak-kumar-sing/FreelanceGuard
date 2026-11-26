@@ -1,0 +1,415 @@
+[
+  {
+    "id": "hp01",
+    "title": "Corporate Brand Redesign",
+    "country": "IN",
+    "currency": "INR",
+    "created_at": "2026-11-20T09:00:00Z",
+    "now": "2026-12-10T10:00:00Z",
+    "today": "2026-12-10",
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Logo Concept",
+        "done_when": ["Logo files approved"],
+        "price_amount": 4000000,
+        "due_date": "2026-12-01"
+      },
+      {
+        "position": 2,
+        "title": "Letterhead and Envelopes",
+        "done_when": ["Stationery templates delivered"],
+        "price_amount": 3000000,
+        "due_date": "2026-12-15"
+      }
+    ],
+    "actions": [
+      {"action": "fund", "milestone": 1, "time": "2026-11-21T10:00:00Z"},
+      {
+        "action": "submit",
+        "milestone": 1,
+        "time": "2026-11-28T14:00:00Z",
+        "files": [{"filename": "logo_notes.md", "content": "PNG logo data and notes"}],
+        "links": ["https://assets.example.com/logo"]
+      },
+      {"action": "approve", "milestone": 1, "time": "2026-11-29T11:00:00Z"},
+      {"action": "fund", "milestone": 2, "time": "2026-11-29T12:00:00Z"}
+    ]
+  },
+  {
+    "id": "hp02",
+    "title": "Restaurant Ordering System",
+    "country": "JP",
+    "currency": "JPY",
+    "created_at": "2026-11-18T09:00:00Z",
+    "now": "2026-12-12T10:00:00Z",
+    "today": "2026-12-12",
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Database Schema and ORM",
+        "done_when": ["Migrations run cleanly"],
+        "price_amount": 60000,
+        "due_date": "2026-11-28"
+      },
+      {
+        "position": 2,
+        "title": "Order Placement API",
+        "done_when": ["API endpoints tested"],
+        "price_amount": 90000,
+        "due_date": "2026-12-08"
+      },
+      {
+        "position": 3,
+        "title": "Receipt Printer Integration",
+        "done_when": ["Thermal printer outputs receipt"],
+        "price_amount": 70000,
+        "due_date": "2026-12-20"
+      }
+    ],
+    "actions": [
+      {"action": "fund", "milestone": 1, "time": "2026-11-19T10:00:00Z"},
+      {
+        "action": "submit",
+        "milestone": 1,
+        "time": "2026-11-26T12:00:00Z",
+        "files": [{"filename": "schema_notes.txt", "content": "CREATE TABLE orders;"}]
+      },
+      {"action": "approve", "milestone": 1, "time": "2026-11-27T10:00:00Z"},
+      {"action": "fund", "milestone": 2, "time": "2026-11-27T11:00:00Z"},
+      {
+        "action": "submit",
+        "milestone": 2,
+        "time": "2026-12-06T15:00:00Z",
+        "files": [{"filename": "api_test_notes.txt", "content": "test code"}]
+      },
+      {"action": "fund", "milestone": 3, "time": "2026-12-06T16:00:00Z"}
+    ]
+  },
+  {
+    "id": "hp03",
+    "title": "Flutter Cross-Platform App",
+    "country": "IN",
+    "currency": "INR",
+    "created_at": "2026-11-22T09:00:00Z",
+    "now": "2026-12-14T10:00:00Z",
+    "today": "2026-12-14",
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Authentication Screens",
+        "done_when": ["Sign-in with Google working"],
+        "price_amount": 5000000,
+        "due_date": "2026-12-05"
+      },
+      {
+        "position": 2,
+        "title": "Profile and Settings",
+        "done_when": ["Avatar upload working"],
+        "price_amount": 4000000,
+        "due_date": "2026-12-18"
+      }
+    ],
+    "actions": [
+      {"action": "fund", "milestone": 1, "time": "2026-11-23T10:00:00Z"},
+      {
+        "action": "submit",
+        "milestone": 1,
+        "time": "2026-12-03T16:00:00Z",
+        "files": [{"filename": "auth_screen_notes.txt", "content": "widget code"}]
+      },
+      {"action": "fund", "milestone": 2, "time": "2026-12-04T10:00:00Z"}
+    ]
+  },
+  {
+    "id": "hp04",
+    "title": "SaaS Billing Integration",
+    "country": "JP",
+    "currency": "JPY",
+    "created_at": "2026-11-15T09:00:00Z",
+    "now": "2026-12-15T10:00:00Z",
+    "today": "2026-12-15",
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Stripe Customer Portal",
+        "done_when": ["Portal redirects properly"],
+        "price_amount": 50000,
+        "due_date": "2026-11-25"
+      },
+      {
+        "position": 2,
+        "title": "Invoice PDF Generation",
+        "done_when": ["Invoices generated with tax calculations"],
+        "price_amount": 80000,
+        "due_date": "2026-12-05"
+      },
+      {
+        "position": 3,
+        "title": "Annual Subscription Discount Flow",
+        "done_when": ["Coupon codes validated"],
+        "price_amount": 60000,
+        "due_date": "2026-12-22"
+      }
+    ],
+    "actions": [
+      {"action": "fund", "milestone": 1, "time": "2026-11-16T10:00:00Z"},
+      {
+        "action": "submit",
+        "milestone": 1,
+        "time": "2026-11-23T14:00:00Z",
+        "files": [{"filename": "stripe_portal_notes.txt", "content": "portal function"}]
+      },
+      {"action": "approve", "milestone": 1, "time": "2026-11-24T11:00:00Z"},
+      {"action": "fund", "milestone": 2, "time": "2026-11-24T12:00:00Z"},
+      {"action": "mark_ghosted", "milestone": 2, "time": "2026-12-09T10:00:00Z"},
+      {"action": "fund", "milestone": 3, "time": "2026-12-09T11:00:00Z"}
+    ]
+  },
+  {
+    "id": "hp05",
+    "title": "SEO Blog Articles Pack",
+    "country": "IN",
+    "currency": "INR",
+    "created_at": "2026-11-28T09:00:00Z",
+    "now": "2026-12-10T10:00:00Z",
+    "today": "2026-12-10",
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Cloud Computing Guide",
+        "done_when": ["1500 words article with diagrams"],
+        "price_amount": 3000000,
+        "due_date": "2026-12-12"
+      },
+      {
+        "position": 2,
+        "title": "Kubernetes Tutorial",
+        "done_when": ["Step by step setup guide"],
+        "price_amount": 4000000,
+        "due_date": "2026-12-24"
+      }
+    ],
+    "actions": [
+      {"action": "fund", "milestone": 1, "time": "2026-11-29T10:00:00Z"},
+      {"action": "fund", "milestone": 2, "time": "2026-11-29T11:00:00Z"}
+    ]
+  },
+  {
+    "id": "hp06",
+    "title": "Custom Shopify Store Setup",
+    "country": "IN",
+    "currency": "INR",
+    "created_at": "2026-11-20T09:00:00Z",
+    "now": "2026-12-11T10:00:00Z",
+    "today": "2026-12-11",
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Theme Customization",
+        "done_when": ["Homepage banner and fonts updated"],
+        "price_amount": 5000000,
+        "due_date": "2026-11-30"
+      },
+      {
+        "position": 2,
+        "title": "Product Catalog Import",
+        "done_when": ["100 products imported with SKU"],
+        "price_amount": 4500000,
+        "due_date": "2026-12-10"
+      }
+    ],
+    "actions": [
+      {"action": "fund", "milestone": 1, "time": "2026-11-21T10:00:00Z"},
+      {
+        "action": "submit",
+        "milestone": 1,
+        "time": "2026-11-28T15:00:00Z",
+        "files": [{"filename": "theme_notes.txt", "content": "liquid code"}]
+      },
+      {"action": "approve", "milestone": 1, "time": "2026-11-29T12:00:00Z"},
+      {"action": "fund", "milestone": 2, "time": "2026-11-29T13:00:00Z"},
+      {
+        "action": "submit",
+        "milestone": 2,
+        "time": "2026-12-08T16:00:00Z",
+        "files": [{"filename": "products_notes.txt", "content": "sku,title,price"}]
+      }
+    ]
+  },
+  {
+    "id": "hp07",
+    "title": "3D Product Animation",
+    "country": "JP",
+    "currency": "JPY",
+    "created_at": "2026-11-12T09:00:00Z",
+    "now": "2026-12-13T10:00:00Z",
+    "today": "2026-12-13",
+    "milestones": [
+      {
+        "position": 1,
+        "title": "3D CAD Modeling",
+        "done_when": ["Mesh model approved in Blender"],
+        "price_amount": 70000,
+        "due_date": "2026-11-22"
+      },
+      {
+        "position": 2,
+        "title": "Texturing and Lighting",
+        "done_when": ["Photorealistic materials configured"],
+        "price_amount": 80000,
+        "due_date": "2026-12-02"
+      },
+      {
+        "position": 3,
+        "title": "Final 360 Turntable Video",
+        "done_when": ["4K 60fps render delivered"],
+        "price_amount": 100000,
+        "due_date": "2026-12-12"
+      }
+    ],
+    "actions": [
+      {"action": "fund", "milestone": 1, "time": "2026-11-13T10:00:00Z"},
+      {
+        "action": "submit",
+        "milestone": 1,
+        "time": "2026-11-20T12:00:00Z",
+        "files": [{"filename": "model_notes.txt", "content": "v 0 0 0"}]
+      },
+      {"action": "approve", "milestone": 1, "time": "2026-11-21T11:00:00Z"},
+      {"action": "fund", "milestone": 2, "time": "2026-11-21T12:00:00Z"},
+      {
+        "action": "submit",
+        "milestone": 2,
+        "time": "2026-11-30T14:00:00Z",
+        "files": [{"filename": "materials_notes.txt", "content": "newmtl base"}]
+      },
+      {"action": "approve", "milestone": 2, "time": "2026-12-01T10:00:00Z"},
+      {"action": "fund", "milestone": 3, "time": "2026-12-01T11:00:00Z"},
+      {
+        "action": "submit",
+        "milestone": 3,
+        "time": "2026-12-10T17:00:00Z",
+        "files": [{"filename": "preview_notes.txt", "content": "video preview"}]
+      }
+    ]
+  },
+  {
+    "id": "hp08",
+    "title": "Firmware Development",
+    "country": "JP",
+    "currency": "JPY",
+    "created_at": "2026-11-10T09:00:00Z",
+    "now": "2026-12-14T10:00:00Z",
+    "today": "2026-12-14",
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Bootloader Spec",
+        "done_when": ["Spec document reviewed"],
+        "price_amount": 60000,
+        "due_date": "2026-11-25"
+      },
+      {
+        "position": 2,
+        "title": "CAN Bus Driver",
+        "done_when": ["Packets transmitted successfully"],
+        "price_amount": 90000,
+        "due_date": "2026-12-10"
+      }
+    ],
+    "actions": [
+      {"action": "fund", "milestone": 1, "time": "2026-11-11T10:00:00Z"},
+      {"action": "mark_ghosted", "milestone": 1, "time": "2026-11-29T10:00:00Z"},
+      {"action": "fund", "milestone": 2, "time": "2026-11-29T11:00:00Z"},
+      {"action": "mark_ghosted", "milestone": 2, "time": "2026-12-13T10:00:00Z"}
+    ]
+  },
+  {
+    "id": "hp09",
+    "title": "Machine Learning Model Pipeline",
+    "country": "IN",
+    "currency": "INR",
+    "created_at": "2026-11-14T09:00:00Z",
+    "now": "2026-12-15T10:00:00Z",
+    "today": "2026-12-15",
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Data Preprocessing Script",
+        "done_when": ["Cleaning pipeline outputs parquet"],
+        "price_amount": 4000000,
+        "due_date": "2026-11-24"
+      },
+      {
+        "position": 2,
+        "title": "Model Training Loop",
+        "done_when": ["AUC exceeds 0.85"],
+        "price_amount": 7000000,
+        "due_date": "2026-12-04"
+      },
+      {
+        "position": 3,
+        "title": "Inference Endpoint",
+        "done_when": ["FastAPI server responds in <50ms"],
+        "price_amount": 5000000,
+        "due_date": "2026-12-14"
+      }
+    ],
+    "actions": [
+      {"action": "fund", "milestone": 1, "time": "2026-11-15T10:00:00Z"},
+      {
+        "action": "submit",
+        "milestone": 1,
+        "time": "2026-11-22T14:00:00Z",
+        "files": [{"filename": "preprocess_notes.txt", "content": "import polars"}]
+      },
+      {"action": "approve", "milestone": 1, "time": "2026-11-23T11:00:00Z"},
+      {"action": "fund", "milestone": 2, "time": "2026-11-23T12:00:00Z"},
+      {"action": "mark_ghosted", "milestone": 2, "time": "2026-12-08T10:00:00Z"},
+      {"action": "fund", "milestone": 3, "time": "2026-12-08T11:00:00Z"},
+      {
+        "action": "submit",
+        "milestone": 3,
+        "time": "2026-12-12T16:00:00Z",
+        "files": [{"filename": "main_py_notes.txt", "content": "from fastapi import FastAPI"}]
+      }
+    ]
+  },
+  {
+    "id": "hp10",
+    "title": "Audio Podcast Editing",
+    "country": "IN",
+    "currency": "INR",
+    "created_at": "2026-11-20T09:00:00Z",
+    "now": "2026-12-16T10:00:00Z",
+    "today": "2026-12-16",
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Episode 1 Audio Cleanup",
+        "done_when": ["Noise reduction applied"],
+        "price_amount": 2500000,
+        "due_date": "2026-12-01"
+      },
+      {
+        "position": 2,
+        "title": "Episode 2 Audio Cleanup",
+        "done_when": ["Intro and outro mixed"],
+        "price_amount": 2500000,
+        "due_date": "2026-12-12"
+      }
+    ],
+    "actions": [
+      {"action": "fund", "milestone": 1, "time": "2026-11-21T10:00:00Z"},
+      {
+        "action": "submit",
+        "milestone": 1,
+        "time": "2026-11-29T15:00:00Z",
+        "files": [{"filename": "ep1_cleaned_notes.txt", "content": "mp3 audio data"}]
+      },
+      {"action": "fund", "milestone": 2, "time": "2026-11-30T10:00:00Z"},
+      {"action": "mark_ghosted", "milestone": 2, "time": "2026-12-15T10:00:00Z"}
+    ]
+  }
+]
