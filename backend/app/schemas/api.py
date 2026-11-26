@@ -15,6 +15,7 @@ from app.db.models import (
     ChangeRequestRow,
     DealVersion,
     EventRow,
+    FreelancerProfileRow,
     McpTokenRow,
     MilestoneRow,
     SubmissionFileRow,
@@ -29,6 +30,7 @@ from app.domain.country import Country
 from app.domain.deal import DealStatus, MilestoneStatus
 from app.domain.ledger import AccountKind, AccountRef
 from app.domain.money import Currency
+from app.domain.profile import TrustFacts
 from app.domain.state_machine import Action
 from app.domain.submission import TextStatus
 from app.schemas.deal import DealIn, PriceInt
@@ -563,4 +565,64 @@ class McpTokenOut(BaseModel):
             expires_at=row.expires_at,
             revoked_at=row.revoked_at,
             active=is_active,
+        )
+
+
+class TrustFactsOut(BaseModel):
+    """Trust facts summarizing a freelancer's completed and on-time work."""
+
+    completed_milestones: int
+    on_time_percent: int | None
+    deals_abandoned: int
+    status: Literal["new", "has_history"]
+
+    @classmethod
+    def from_domain(cls, tf: TrustFacts) -> "TrustFactsOut":
+        """Build TrustFactsOut from domain TrustFacts dataclass."""
+        return cls(
+            completed_milestones=tf.completed_milestones,
+            on_time_percent=tf.on_time_percent,
+            deals_abandoned=tf.deals_abandoned,
+            status=tf.status,
+        )
+
+
+class ProfileOut(BaseModel):
+    """Freelancer profile response schema."""
+
+    user_id: UUID
+    headline: str
+    skills: list[str]
+    languages: list[str]
+    currency: Currency
+    rate_min: int
+    rate_max: int
+    available_from: date
+    hours_per_week: int
+    bio: str | None
+    open_to_rescue: bool
+    embedding_model: str | None
+    updated_at: datetime
+    searchable: bool
+    trust: TrustFactsOut
+
+    @classmethod
+    def from_row(cls, row: FreelancerProfileRow, trust: TrustFacts) -> "ProfileOut":
+        """Build ProfileOut from database row and domain TrustFacts."""
+        return cls(
+            user_id=row.user_id,
+            headline=row.headline,
+            skills=row.skills,
+            languages=row.languages,
+            currency=row.currency,
+            rate_min=row.rate_min,
+            rate_max=row.rate_max,
+            available_from=row.available_from,
+            hours_per_week=row.hours_per_week,
+            bio=row.bio,
+            open_to_rescue=row.open_to_rescue,
+            embedding_model=row.embedding_model,
+            updated_at=row.updated_at,
+            searchable=row.embedding is not None,
+            trust=TrustFactsOut.from_domain(trust),
         )

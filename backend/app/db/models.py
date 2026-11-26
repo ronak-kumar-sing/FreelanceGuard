@@ -534,3 +534,50 @@ class McpTokenRow(Base):
     )
     expires_at: Mapped[datetime] = mapped_column(sa.DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(sa.DateTime(timezone=True), nullable=True)
+
+
+class FreelancerProfileRow(Base):
+    """Freelancer profile for AI rescue matching and discovery."""
+
+    __tablename__ = "freelancer_profiles"
+    __table_args__ = (
+        sa.CheckConstraint("rate_min > 0", name="rate_min_positive"),
+        sa.CheckConstraint("rate_max >= rate_min", name="rate_max_gte_min"),
+        sa.CheckConstraint(
+            "hours_per_week >= 1 AND hours_per_week <= 60",
+            name="hours_per_week_range",
+        ),
+        sa.CheckConstraint(
+            "bio IS NULL OR length(bio) <= 1000",
+            name="bio_max_1000",
+        ),
+        sa.Index(
+            "ix_freelancer_profiles_embedding",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_with={"m": 16, "ef_construction": 64},
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+        sa.Index(
+            "ix_freelancer_profiles_open_to_rescue_currency",
+            "open_to_rescue",
+            "currency",
+        ),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("users.id"), primary_key=True)
+    headline: Mapped[str] = mapped_column(sa.String(120))
+    skills: Mapped[list[str]] = mapped_column(JSONB)
+    languages: Mapped[list[str]] = mapped_column(JSONB)
+    currency: Mapped[Currency] = mapped_column(str_enum(Currency, name="currency"))
+    rate_min: Mapped[int] = mapped_column(sa.BigInteger)
+    rate_max: Mapped[int] = mapped_column(sa.BigInteger)
+    available_from: Mapped[date] = mapped_column(sa.Date)
+    hours_per_week: Mapped[int] = mapped_column(sa.Integer)
+    bio: Mapped[str | None] = mapped_column(sa.Text, nullable=True)
+    open_to_rescue: Mapped[bool] = mapped_column(default=False, server_default=sa.text("false"))
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(1024), nullable=True)
+    embedding_model: Mapped[str | None] = mapped_column(sa.String(100), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        sa.DateTime(timezone=True), server_default=sa.func.now()
+    )
