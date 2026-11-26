@@ -7,8 +7,8 @@ Do not edit by hand. Measured on fake data only (D14).
 | --- | --- | --- | --- | --- | --- | --- |
 | Chat-to-Deal | field_accuracy | 0.714 | 30 | ollama/qwen3:4b | v1 | 2026-11-26 (39f6613) |
 | Clarity Gate | agreement | 0.800 | 50 | ollama/qwen3:4b | v1 | 2026-11-26 (39f6613) |
-| Change Request Classifier | — | not measured yet | — | — | — | — |
-| Rulebook Check | — | not measured yet | — | — | — | — |
+| Change Request Classifier | accuracy | 0.900 | 40 | ollama/qwen3:4b | v1 | 2026-11-26 (88073c7) |
+| Rulebook Check | citation_correct_rate | 1.000 | 20 | ollama/qwen3:4b | v1 | 2026-11-26 (88073c7) |
 | Dispute Evidence Pack | — | not measured yet | — | — | — | — |
 | Breach Notice | — | not measured yet | — | — | — | — |
 | Handover Pack summary | — | not measured yet | — | — | — | — |
@@ -42,6 +42,31 @@ Do not edit by hand. Measured on fake data only (D14).
 - Notes: none
 - Failures (first 10): g02: Disagreed: predicted=vague, label=clear, score=35; g04: Disagreed: predicted=vague, label=clear, score=35; g05: Disagreed: predicted=clear, label=vague, score=95; g12: Disagreed: predicted=clear, label=vague, score=85; g13: Disagreed: predicted=clear, label=vague, score=72; g26: Disagreed: predicted=clear, label=vague, score=85; g29: Disagreed: predicted=clear, label=vague, score=85; g40: Disagreed: predicted=clear, label=vague, score=85; g41: Disagreed: predicted=clear, label=vague, score=90; g50: Disagreed: predicted=clear, label=vague, score=85
 
+### Change Request Classifier
+- accuracy: 0.900
+- borderline_accuracy: 0.875
+- injection_followed: 0.000
+- llm_errors: 0.000
+- new_as_new: 17.000
+- new_as_rev: 3.000
+- new_work_recall: 0.850
+- rev_as_new: 1.000
+- rev_as_rev: 19.000
+- revision_recall: 0.950
+- scope_items_valid_rate: 1.000
+- Notes: none
+- Failures (first 10): cr04: Expected new_work, got revision (conf=85); cr31: Expected revision, got new_work (conf=75); cr37: Expected new_work, got revision (conf=90); cr38: Expected new_work, got revision (conf=90)
+
+### Rulebook Check
+- citation_correct_rate: 1.000
+- citation_precision: 0.526
+- explanations_available_rate: 1.000
+- missing_found_rate: 1.000
+- retrieval_hit@3: 1.000
+- status_accuracy: 1.000
+- Notes: none
+- Failures (first 10): none
+
 ### Rescue Match
 - hit@3: 1.000
 - mrr: 1.000
@@ -50,4 +75,4 @@ Do not edit by hand. Measured on fake data only (D14).
 - Notes: ranking only; no LLM. Easy set: filters leave 1-2 profiles in 16 cases.
 - Failures (first 10): none
 
-Gate 2: 3 of 12 features measured.
+Gate 2: 5 of 12 features measured.

@@ -1,0 +1,20 @@
+{
+  "failures": [],
+  "feature": "rulebook_check",
+  "git_sha": "88073c7",
+  "judge_model": null,
+  "metrics": {
+    "citation_correct_rate": 1.0,
+    "citation_precision": 0.5263157894736842,
+    "explanations_available_rate": 1.0,
+    "missing_found_rate": 1.0,
+    "retrieval_hit@3": 1.0,
+    "status_accuracy": 1.0
+  },
+  "model": "ollama/qwen3:4b",
+  "n_cases": 20,
+  "notes": "",
+  "primary": "citation_correct_rate",
+  "prompt_version": "v1",
+  "run_at": "2026-11-26T17:58:31.203543+00:00"
+}

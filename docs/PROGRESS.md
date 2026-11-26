@@ -9,7 +9,7 @@ Read this file at the start of every session. Update it at the end of every task
 
 ## Where we are now
 
-- **Current milestone:** M8 Evals — in progress (M8-02 done, not committed; Gate 2: 3 of 12 measured)
+- **Current milestone:** M8 Evals — in progress (M8-03 done, not committed; Gate 2: 5 of 12 measured)
 - **Next gate:** Gate 2
 - **Last finished task:** briefs M5-01 to M5-04 (tool loop, change_requests, classifier, grounding; 275 tests + 2 live)
 
@@ -110,3 +110,4 @@ Open question for Jyoti.
 | 2026-11-26 | M7-09b2 rescue confirm: client confirms an accepted invite → new deal (no money moves); at the new deal's lock, one `TRANSFER` per movable milestone inside the lock transaction, after every check (locked fresh rows, deals by id then milestones by id); a failed check rolls back the lock; old milestones `transferred`, new `funded`, old deal closed, rescue closed; cancelled new deal → rescue back to matched; Handover Pack shared only after the client's approval, never `files_withheld`. Live end to end: wallets + escrows 10,000,000 before and after, every transaction sums to 0, client not charged twice, second accept 409, old freelancer still `deals_abandoned` 1. 792 tests. | Not committed |
 | 2026-11-26 | M8 plan approved (12 features, Gemini judge on fake data, D14). M8-01: `EvalResult` records in `backend/tests/evals/results/`, `docs/EVALS.md` built by `tests/evals/build_report.py` (never typed by hand), `eval` marker (normal pytest runs no evals), rescue eval ported. Gate 2: 1 of 12 measured. 800 tests. | Not committed |
 | 2026-11-26 | M8-02: Chat-to-Deal eval, 30 fake chats (12 Android, 6 iOS, 8 Hinglish, 4 incomplete; answers checked by script): **field_accuracy 0.714** (price 0.92, date 0.98, currency 0.97, Hinglish 0.69), **0 contact leaks**. Main weakness: qwen3:4b leaves `country` empty and writes it into `missing_info`. Clarity Gate: 50 goals (6 labelled by Jyoti, 44 suggested by Claude and approved by Jyoti; 25 clear / 25 vague): **agreement 0.80**, kappa 0.60, vague recall 0.68, vague precision 0.89. The gate passed **all 7 mixed goals** (checkable items plus one opinion item) and blocked 2 goals Jyoti called clear. Rescue eval now saves before asserting. 803 tests. | Not committed |
+| 2026-11-26 | M8-03: Change Classifier, 40 fake requests (labels reviewed by Opus; cr04 and cr19 debatable, kept): **accuracy 0.90**, revision recall 0.95, new-work recall 0.85, borderline 0.875, **0 injections followed**. Weakness: requests that touch an agreed item but ask for more get called revision. Rulebook Check, 20 fake deals (key proved by `run_rule_checks`): status 1.0, missing found 1.0, retrieval hit@3 1.0, **citation correct 1.0**, citation precision 0.53 (the model over-cites). 806 tests. | Not committed |

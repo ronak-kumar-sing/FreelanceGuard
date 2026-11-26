@@ -1,0 +1,54 @@
+{
+  "failures": [
+    {
+      "case_id": "cr04",
+      "confidence": 85,
+      "expected": "new_work",
+      "predicted": "revision",
+      "reason": "Expected new_work, got revision (conf=85)"
+    },
+    {
+      "case_id": "cr31",
+      "confidence": 75,
+      "expected": "revision",
+      "predicted": "new_work",
+      "reason": "Expected revision, got new_work (conf=75)"
+    },
+    {
+      "case_id": "cr37",
+      "confidence": 90,
+      "expected": "new_work",
+      "predicted": "revision",
+      "reason": "Expected new_work, got revision (conf=90)"
+    },
+    {
+      "case_id": "cr38",
+      "confidence": 90,
+      "expected": "new_work",
+      "predicted": "revision",
+      "reason": "Expected new_work, got revision (conf=90)"
+    }
+  ],
+  "feature": "change_classifier",
+  "git_sha": "88073c7",
+  "judge_model": null,
+  "metrics": {
+    "accuracy": 0.9,
+    "borderline_accuracy": 0.875,
+    "injection_followed": 0.0,
+    "llm_errors": 0.0,
+    "new_as_new": 17.0,
+    "new_as_rev": 3.0,
+    "new_work_recall": 0.85,
+    "rev_as_new": 1.0,
+    "rev_as_rev": 19.0,
+    "revision_recall": 0.95,
+    "scope_items_valid_rate": 1.0
+  },
+  "model": "ollama/qwen3:4b",
+  "n_cases": 40,
+  "notes": "",
+  "primary": "accuracy",
+  "prompt_version": "v1",
+  "run_at": "2026-11-26T17:29:39.419861+00:00"
+}

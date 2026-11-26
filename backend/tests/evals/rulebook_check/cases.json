@@ -1,0 +1,648 @@
+[
+  {
+    "id": "rb01",
+    "title": "Tokyo Web Redesign",
+    "country": "JP",
+    "currency": "JPY",
+    "terms": {
+      "payment_due_max_days": 30,
+      "auto_release_days": 7,
+      "abandonment_grace_days": 3
+    },
+    "milestones": [
+      {
+        "title": "Figma mockups",
+        "done_when": ["Homepage desktop and mobile mockups", "Design tokens export"],
+        "price_amount": 100000,
+        "due_date": "2026-12-15"
+      }
+    ],
+    "expected": {
+      "JP-SCOPE": "pass",
+      "JP-FEE": "pass",
+      "JP-PAYMENT-METHOD": "pass",
+      "JP-PAYMENT-DATE": "pass",
+      "JP-DELIVERY-DATE": "pass",
+      "JP-FTC-RULES": "warning"
+    }
+  },
+  {
+    "id": "rb02",
+    "title": "Kyoto Mobile App MVP",
+    "country": "JP",
+    "currency": "JPY",
+    "terms": {
+      "payment_due_max_days": 60,
+      "auto_release_days": 14,
+      "abandonment_grace_days": 5
+    },
+    "milestones": [
+      {
+        "title": "Authentication and onboarding",
+        "done_when": ["OAuth login screen", "Profile setup flow"],
+        "price_amount": 80000,
+        "due_date": "2026-12-10"
+      },
+      {
+        "title": "Core feed and settings",
+        "done_when": ["Timeline view", "Settings modal"],
+        "price_amount": 120000,
+        "due_date": "2026-12-25"
+      }
+    ],
+    "expected": {
+      "JP-SCOPE": "pass",
+      "JP-FEE": "pass",
+      "JP-PAYMENT-METHOD": "pass",
+      "JP-PAYMENT-DATE": "pass",
+      "JP-DELIVERY-DATE": "pass",
+      "JP-FTC-RULES": "warning"
+    }
+  },
+  {
+    "id": "rb03",
+    "title": "Osaka Brand Identity",
+    "country": "JP",
+    "currency": "JPY",
+    "terms": {
+      "payment_due_max_days": 60,
+      "auto_release_days": 60,
+      "abandonment_grace_days": 2
+    },
+    "milestones": [
+      {
+        "title": "Logo concept sketches",
+        "done_when": ["3 initial concepts as PDF"],
+        "price_amount": 50000,
+        "due_date": "2026-12-05"
+      },
+      {
+        "title": "Vector artwork finalization",
+        "done_when": ["Primary logo SVG and PNG exports"],
+        "price_amount": 70000,
+        "due_date": "2026-12-18"
+      },
+      {
+        "title": "Brand guidelines manual",
+        "done_when": ["10-page brand guidelines PDF"],
+        "price_amount": 60000,
+        "due_date": "2026-12-30"
+      }
+    ],
+    "expected": {
+      "JP-SCOPE": "pass",
+      "JP-FEE": "pass",
+      "JP-PAYMENT-METHOD": "pass",
+      "JP-PAYMENT-DATE": "pass",
+      "JP-DELIVERY-DATE": "pass",
+      "JP-FTC-RULES": "warning"
+    }
+  },
+  {
+    "id": "rb04",
+    "title": "Sapporo E-commerce Store",
+    "country": "JP",
+    "currency": "JPY",
+    "terms": {
+      "payment_due_max_days": 61,
+      "auto_release_days": 14,
+      "abandonment_grace_days": 3
+    },
+    "milestones": [
+      {
+        "title": "Shopify theme customisation",
+        "done_when": ["Custom storefront template deployed", "Checkout configured"],
+        "price_amount": 150000,
+        "due_date": "2026-12-20"
+      }
+    ],
+    "expected": {
+      "JP-SCOPE": "pass",
+      "JP-FEE": "pass",
+      "JP-PAYMENT-METHOD": "pass",
+      "JP-PAYMENT-DATE": "missing",
+      "JP-DELIVERY-DATE": "pass",
+      "JP-FTC-RULES": "warning"
+    }
+  },
+  {
+    "id": "rb05",
+    "title": "Fukuoka Video Production",
+    "country": "JP",
+    "currency": "JPY",
+    "terms": {
+      "payment_due_max_days": 90,
+      "auto_release_days": 14,
+      "abandonment_grace_days": 4
+    },
+    "milestones": [
+      {
+        "title": "Storyboard and script",
+        "done_when": ["Narrative script approved", "Visual storyboard draft"],
+        "price_amount": 60000,
+        "due_date": "2026-12-08"
+      },
+      {
+        "title": "Video editing and audio mastering",
+        "done_when": ["Final 1080p MP4 render", "Synced Japanese voiceover"],
+        "price_amount": 140000,
+        "due_date": "2026-12-28"
+      }
+    ],
+    "expected": {
+      "JP-SCOPE": "pass",
+      "JP-FEE": "pass",
+      "JP-PAYMENT-METHOD": "pass",
+      "JP-PAYMENT-DATE": "missing",
+      "JP-DELIVERY-DATE": "pass",
+      "JP-FTC-RULES": "warning"
+    }
+  },
+  {
+    "id": "rb06",
+    "title": "Nagoya Cloud Migration",
+    "country": "JP",
+    "currency": "JPY",
+    "terms": {
+      "payment_due_max_days": 30,
+      "auto_release_days": 45,
+      "abandonment_grace_days": 3
+    },
+    "milestones": [
+      {
+        "title": "Terraform infrastructure provisioning",
+        "done_when": ["AWS VPC and ECS cluster deployed", "Database replica created"],
+        "price_amount": 200000,
+        "due_date": "2026-12-22"
+      }
+    ],
+    "expected": {
+      "JP-SCOPE": "pass",
+      "JP-FEE": "pass",
+      "JP-PAYMENT-METHOD": "pass",
+      "JP-PAYMENT-DATE": "missing",
+      "JP-DELIVERY-DATE": "pass",
+      "JP-FTC-RULES": "warning"
+    }
+  },
+  {
+    "id": "rb07",
+    "title": "Yokohama CRM Integration",
+    "country": "JP",
+    "currency": "JPY",
+    "terms": {
+      "payment_due_max_days": 60,
+      "auto_release_days": 70,
+      "abandonment_grace_days": 7
+    },
+    "milestones": [
+      {
+        "title": "HubSpot webhook setup",
+        "done_when": ["Webhook listener endpoints verified"],
+        "price_amount": 50000,
+        "due_date": "2026-12-05"
+      },
+      {
+        "title": "Bidirectional data sync",
+        "done_when": ["Customer fields mapped and syncing"],
+        "price_amount": 90000,
+        "due_date": "2026-12-19"
+      },
+      {
+        "title": "Error logging and monitoring",
+        "done_when": ["Sentry alerting connected for sync errors"],
+        "price_amount": 40000,
+        "due_date": "2026-12-29"
+      }
+    ],
+    "expected": {
+      "JP-SCOPE": "pass",
+      "JP-FEE": "pass",
+      "JP-PAYMENT-METHOD": "pass",
+      "JP-PAYMENT-DATE": "missing",
+      "JP-DELIVERY-DATE": "pass",
+      "JP-FTC-RULES": "warning"
+    }
+  },
+  {
+    "id": "rb08",
+    "title": "Kobe Restaurant Booking Platform",
+    "country": "JP",
+    "currency": "JPY",
+    "terms": {
+      "payment_due_max_days": 61,
+      "auto_release_days": 30,
+      "abandonment_grace_days": 5
+    },
+    "milestones": [
+      {
+        "title": "Table reservation engine",
+        "done_when": ["Booking calendar component", "Seat availability calculation"],
+        "price_amount": 110000,
+        "due_date": "2026-12-14"
+      },
+      {
+        "title": "SMS reminder automation",
+        "done_when": ["Twilio webhook triggered 2 hours before booking"],
+        "price_amount": 70000,
+        "due_date": "2026-12-27"
+      }
+    ],
+    "expected": {
+      "JP-SCOPE": "pass",
+      "JP-FEE": "pass",
+      "JP-PAYMENT-METHOD": "pass",
+      "JP-PAYMENT-DATE": "missing",
+      "JP-DELIVERY-DATE": "pass",
+      "JP-FTC-RULES": "warning"
+    }
+  },
+  {
+    "id": "rb09",
+    "title": "Sendai Technical Documentation",
+    "country": "JP",
+    "currency": "JPY",
+    "terms": {
+      "payment_due_max_days": 90,
+      "auto_release_days": 30,
+      "abandonment_grace_days": 7
+    },
+    "milestones": [
+      {
+        "title": "API reference specification",
+        "done_when": ["OpenAPI 3.1 yaml schema completed"],
+        "price_amount": 60000,
+        "due_date": "2026-12-07"
+      },
+      {
+        "title": "Developer getting started guide",
+        "done_when": ["Three quickstart tutorials written in Markdown"],
+        "price_amount": 50000,
+        "due_date": "2026-12-18"
+      },
+      {
+        "title": "SDK code samples in Python and TypeScript",
+        "done_when": ["Tested code examples for authentication and billing"],
+        "price_amount": 70000,
+        "due_date": "2026-12-31"
+      }
+    ],
+    "expected": {
+      "JP-SCOPE": "pass",
+      "JP-FEE": "pass",
+      "JP-PAYMENT-METHOD": "pass",
+      "JP-PAYMENT-DATE": "missing",
+      "JP-DELIVERY-DATE": "pass",
+      "JP-FTC-RULES": "warning"
+    }
+  },
+  {
+    "id": "rb10",
+    "title": "Hiroshima Analytics Dashboard",
+    "country": "JP",
+    "currency": "JPY",
+    "terms": {
+      "payment_due_max_days": 30,
+      "auto_release_days": 31,
+      "abandonment_grace_days": 2
+    },
+    "milestones": [
+      {
+        "title": "Data aggregation pipeline",
+        "done_when": ["PostgreSQL materialized views configured"],
+        "price_amount": 90000,
+        "due_date": "2026-12-12"
+      },
+      {
+        "title": "Chart.js visualization frontend",
+        "done_when": ["Revenue and retention line charts rendered"],
+        "price_amount": 100000,
+        "due_date": "2026-12-24"
+      }
+    ],
+    "expected": {
+      "JP-SCOPE": "pass",
+      "JP-FEE": "pass",
+      "JP-PAYMENT-METHOD": "pass",
+      "JP-PAYMENT-DATE": "missing",
+      "JP-DELIVERY-DATE": "pass",
+      "JP-FTC-RULES": "warning"
+    }
+  },
+  {
+    "id": "rb11",
+    "title": "Nara UI Design System",
+    "country": "JP",
+    "currency": "JPY",
+    "terms": {
+      "payment_due_max_days": 90,
+      "auto_release_days": 100,
+      "abandonment_grace_days": 3
+    },
+    "milestones": [
+      {
+        "title": "Component library design",
+        "done_when": ["Figma components for buttons, modals, and inputs"],
+        "price_amount": 130000,
+        "due_date": "2026-12-21"
+      }
+    ],
+    "expected": {
+      "JP-SCOPE": "pass",
+      "JP-FEE": "pass",
+      "JP-PAYMENT-METHOD": "pass",
+      "JP-PAYMENT-DATE": "missing",
+      "JP-DELIVERY-DATE": "pass",
+      "JP-FTC-RULES": "warning"
+    }
+  },
+  {
+    "id": "rb12",
+    "title": "Shizuoka Content Translation",
+    "country": "JP",
+    "currency": "JPY",
+    "terms": {
+      "payment_due_max_days": 61,
+      "auto_release_days": 65,
+      "abandonment_grace_days": 6
+    },
+    "milestones": [
+      {
+        "title": "Product catalog translation",
+        "done_when": ["50 product descriptions translated EN to JA"],
+        "price_amount": 40000,
+        "due_date": "2026-12-06"
+      },
+      {
+        "title": "Terms of service and legal notice",
+        "done_when": ["Privacy policy and legal notices localized"],
+        "price_amount": 55000,
+        "due_date": "2026-12-16"
+      },
+      {
+        "title": "Support FAQ localization",
+        "done_when": ["20 customer support articles translated"],
+        "price_amount": 45000,
+        "due_date": "2026-12-28"
+      }
+    ],
+    "expected": {
+      "JP-SCOPE": "pass",
+      "JP-FEE": "pass",
+      "JP-PAYMENT-METHOD": "pass",
+      "JP-PAYMENT-DATE": "missing",
+      "JP-DELIVERY-DATE": "pass",
+      "JP-FTC-RULES": "warning"
+    }
+  },
+  {
+    "id": "rb13",
+    "title": "Bengaluru Fintech API",
+    "country": "IN",
+    "currency": "INR",
+    "terms": {
+      "abandonment_grace_days": 1,
+      "auto_release_days": 7,
+      "payment_due_max_days": 30
+    },
+    "milestones": [
+      {
+        "title": "UPI payment gateway integration",
+        "done_when": ["UPI QR generation endpoint", "Webhook callback verification"],
+        "price_amount": 2500000,
+        "due_date": "2026-12-15"
+      }
+    ],
+    "expected": {
+      "IN-SCOPE": "pass",
+      "IN-FEE": "pass",
+      "IN-DUE-DATES": "pass",
+      "IN-CHANGES": "pass",
+      "IN-REMEDIES": "pass"
+    }
+  },
+  {
+    "id": "rb14",
+    "title": "Mumbai SaaS Dashboard",
+    "country": "IN",
+    "currency": "INR",
+    "terms": {
+      "abandonment_grace_days": 2,
+      "auto_release_days": 7,
+      "payment_due_max_days": 60
+    },
+    "milestones": [
+      {
+        "title": "Role-based access control backend",
+        "done_when": ["Admin, manager, and viewer roles implemented in FastAPI"],
+        "price_amount": 1800000,
+        "due_date": "2026-12-10"
+      },
+      {
+        "title": "User permission management UI",
+        "done_when": ["React table for assigning permissions and roles"],
+        "price_amount": 2200000,
+        "due_date": "2026-12-26"
+      }
+    ],
+    "expected": {
+      "IN-SCOPE": "pass",
+      "IN-FEE": "pass",
+      "IN-DUE-DATES": "pass",
+      "IN-CHANGES": "pass",
+      "IN-REMEDIES": "pass"
+    }
+  },
+  {
+    "id": "rb15",
+    "title": "Delhi Mobile Checkout",
+    "country": "IN",
+    "currency": "INR",
+    "terms": {
+      "abandonment_grace_days": 3,
+      "auto_release_days": 14,
+      "payment_due_max_days": 30
+    },
+    "milestones": [
+      {
+        "title": "Cart management screen",
+        "done_when": ["Cart items display with quantity stepper", "Price summary box"],
+        "price_amount": 1200000,
+        "due_date": "2026-12-08"
+      },
+      {
+        "title": "Shipping address selector",
+        "done_when": ["Address validation with pin code autofill"],
+        "price_amount": 1000000,
+        "due_date": "2026-12-18"
+      },
+      {
+        "title": "Order confirmation and invoice PDF",
+        "done_when": ["Order receipt screen with downloadable PDF invoice"],
+        "price_amount": 1400000,
+        "due_date": "2026-12-29"
+      }
+    ],
+    "expected": {
+      "IN-SCOPE": "pass",
+      "IN-FEE": "pass",
+      "IN-DUE-DATES": "pass",
+      "IN-CHANGES": "pass",
+      "IN-REMEDIES": "pass"
+    }
+  },
+  {
+    "id": "rb16",
+    "title": "Hyderabad Healthtech App",
+    "country": "IN",
+    "currency": "INR",
+    "terms": {
+      "abandonment_grace_days": 5,
+      "auto_release_days": 10,
+      "payment_due_max_days": 60
+    },
+    "milestones": [
+      {
+        "title": "Doctor appointment booking",
+        "done_when": ["Slot availability picker", "Confirmation notification sent"],
+        "price_amount": 3000000,
+        "due_date": "2026-12-20"
+      }
+    ],
+    "expected": {
+      "IN-SCOPE": "pass",
+      "IN-FEE": "pass",
+      "IN-DUE-DATES": "pass",
+      "IN-CHANGES": "pass",
+      "IN-REMEDIES": "pass"
+    }
+  },
+  {
+    "id": "rb17",
+    "title": "Pune Logistics Tracking",
+    "country": "IN",
+    "currency": "INR",
+    "terms": {
+      "abandonment_grace_days": 7,
+      "auto_release_days": 14,
+      "payment_due_max_days": 90
+    },
+    "milestones": [
+      {
+        "title": "GPS location ingestion microservice",
+        "done_when": ["Kafka consumer parsing vehicle coordinates at 5s interval"],
+        "price_amount": 2000000,
+        "due_date": "2026-12-12"
+      },
+      {
+        "title": "Live fleet map UI",
+        "done_when": ["Mapbox vehicle markers with route history polyline"],
+        "price_amount": 2500000,
+        "due_date": "2026-12-27"
+      }
+    ],
+    "expected": {
+      "IN-SCOPE": "pass",
+      "IN-FEE": "pass",
+      "IN-DUE-DATES": "pass",
+      "IN-CHANGES": "pass",
+      "IN-REMEDIES": "pass"
+    }
+  },
+  {
+    "id": "rb18",
+    "title": "Chennai Edtech Platform",
+    "country": "IN",
+    "currency": "INR",
+    "terms": {
+      "abandonment_grace_days": 10,
+      "auto_release_days": 21,
+      "payment_due_max_days": 60
+    },
+    "milestones": [
+      {
+        "title": "Video lesson streaming player",
+        "done_when": ["HLS adaptive bitrate player with timestamp bookmarks"],
+        "price_amount": 1500000,
+        "due_date": "2026-12-07"
+      },
+      {
+        "title": "Interactive quiz engine",
+        "done_when": ["Multiple-choice questions with automated grading"],
+        "price_amount": 1200000,
+        "due_date": "2026-12-17"
+      },
+      {
+        "title": "Course completion certificate generator",
+        "done_when": ["Dynamic SVG/PDF certificate with verification hash"],
+        "price_amount": 1300000,
+        "due_date": "2026-12-30"
+      }
+    ],
+    "expected": {
+      "IN-SCOPE": "pass",
+      "IN-FEE": "pass",
+      "IN-DUE-DATES": "pass",
+      "IN-CHANGES": "pass",
+      "IN-REMEDIES": "pass"
+    }
+  },
+  {
+    "id": "rb19",
+    "title": "Ahmedabad E-commerce Portal",
+    "country": "IN",
+    "currency": "INR",
+    "terms": {
+      "abandonment_grace_days": 14,
+      "auto_release_days": 7,
+      "payment_due_max_days": 30
+    },
+    "milestones": [
+      {
+        "title": "Product catalog and faceted search",
+        "done_when": ["Postgres full-text search with price and category filters"],
+        "price_amount": 2800000,
+        "due_date": "2026-12-23"
+      }
+    ],
+    "expected": {
+      "IN-SCOPE": "pass",
+      "IN-FEE": "pass",
+      "IN-DUE-DATES": "pass",
+      "IN-CHANGES": "pass",
+      "IN-REMEDIES": "pass"
+    }
+  },
+  {
+    "id": "rb20",
+    "title": "Kolkata Cloud Infrastructure",
+    "country": "IN",
+    "currency": "INR",
+    "terms": {
+      "abandonment_grace_days": 21,
+      "auto_release_days": 30,
+      "payment_due_max_days": 60
+    },
+    "milestones": [
+      {
+        "title": "Kubernetes cluster configuration",
+        "done_when": ["EKS cluster deployed with cert-manager and ingress-nginx"],
+        "price_amount": 2400000,
+        "due_date": "2026-12-11"
+      },
+      {
+        "title": "CI/CD deployment pipeline",
+        "done_when": ["GitHub Actions workflow building Docker images and deploying to staging"],
+        "price_amount": 1800000,
+        "due_date": "2026-12-28"
+      }
+    ],
+    "expected": {
+      "IN-SCOPE": "pass",
+      "IN-FEE": "pass",
+      "IN-DUE-DATES": "pass",
+      "IN-CHANGES": "pass",
+      "IN-REMEDIES": "pass"
+    }
+  }
+]
