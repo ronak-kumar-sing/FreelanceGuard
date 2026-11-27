@@ -124,3 +124,21 @@ Quiz:
 Quiz:
 1. Why did we add `work_kept` before writing the privacy fix?
 2. Why does the eval now stop if the profiles have no embeddings?
+
+## M9 — The demo app
+
+- **One API, two clients.** The Expo app is just another client of the same FastAPI routes that the
+  tests already call. No business rule lives in the app: the backend says who may fund, submit or
+  approve, and the app only shows the right button.
+- **CORS is a browser rule.** The browser asks the API first ("may localhost:8081 send X-User-Id?").
+  We allow only the Expo dev server's origin, so another website cannot call the API from a
+  user's browser.
+- **A demo login is not a login.** The user switcher sends `X-User-Id`, which anyone can fake. It
+  is fine for a laptop demo with fake data, and it is why M10 (passwords, JWT) comes next.
+- **Show the safety, not only the happy path.** The "tricky delivery" button lets the audience see
+  the injection defence work live.
+
+Quiz:
+1. Why must the "Approve and pay" rule live in the backend, not in the app?
+2. What would go wrong if the API allowed CORS from every origin while using cookie login?
+3. Why is the line "Story length: about 200 words" in the good sample a weakness of the checker?

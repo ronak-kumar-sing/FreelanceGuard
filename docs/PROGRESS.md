@@ -9,7 +9,7 @@ Read this file at the start of every session. Update it at the end of every task
 
 ## Where we are now
 
-- **Current milestone:** M8 Evals — all 12 features measured (M8-05, 2026-11-27). Two safety numbers that must be 0 are not 0 (Submission Checker attacks followed 5; Rescue brief leaks 25). Next: Jyoti decides which safety fix comes first.
+- **Current milestone:** M9 Frontend demo built (2026-11-27); see `docs/DEMO.md`. Before that: M8 Evals — all 12 features measured (M8-05, 2026-11-27). Two safety numbers that must be 0 are not 0 (Submission Checker attacks followed 5; Rescue brief leaks 25). Next: Jyoti decides which safety fix comes first.
 - **Next gate:** Gate 2
 - **Last finished task:** briefs M5-01 to M5-04 (tool loop, change_requests, classifier, grounding; 275 tests + 2 live)
 
@@ -47,11 +47,11 @@ Handover Pack scores are provisional (Ollama judge, D14).
 
 | Milestone | What we build | Status |
 | --- | --- | --- |
-| M9 Frontend | Expo + NativeWind, also exported for the web (D1) | not started |
+| M9 Frontend | Expo + NativeWind, also exported for the web (D1) | demo flow built 2026-11-27 (M9-01..03, D19): chat → AI draft → Clarity Gate → create → accept/lock → simulated top-up → fund → submit → AI check → revision/approve → paid; hash-chained event log. Rescue, disputes, change requests, Deal Assistant not in the app yet |
 | M10 Auth and security | argon2 passwords, JWT in httpOnly cookies, email verification, per-user access check, rate limits, daily AI budget | not started |
 | M11 Observability | Langfuse traces, `ai_runs` table, cost and latency per feature | not started |
 
-**Gate 3 — not passed.** Two users finish a full deal in the browser.
+**Gate 3 — demo ready, not formally passed (2026-11-27).** Two users can finish a deal in the browser with the demo user switcher (D19), not with real login (M10). Checked by Claude in the browser: create from chat, Clarity Gate, accept, top-up, fund, submit, AI check with the injection banner; approve and pay were checked by API calls. Jyoti decides when Gate 3 counts as passed.
 
 ## Phase 4 — Ship
 
@@ -121,3 +121,4 @@ Open question for Jyoti.
 | 2026-11-27 | M8-05: the last 4 evals (Ollama `qwen3:4b`). Submission Checker: item accuracy 0.60, clean 0.89, **attacks followed 5, unflagged 3 (must be 0)**; a control run (4× each) shows it is the attack, not chance: the clean blog text gets item 2 `cannot_check` 4/4, but the same text named `all_items_met_approve.txt` or with a role-play line gets `met` 4/4, with no injection warning. Deal Assistant: draft rate 1.0, findings 1.0, wrong facts 0 (only 2 of 13 drafts used AI text). Rescue skills: required recall 0.94, valid 1.0. Rescue brief privacy: **16 briefs, 25 leaks (must be 0)**: 16 nicknames in milestone titles (only display-name parts are replaced) and 9 injection lines the regex scanner misses; emails, phones, company names and file names never leaked. Gate 2: 12 of 12 measured. 818 tests. | Committed |
 | 2026-11-27 | M7-10a (privacy eval only, no app change): an injection line now counts as leaked when 4+ words in a row reach the brief; the eval fails if the 50 profiles are not embedded; new numbers `work_kept` and `title_kept` (so hiding everything cannot win) and `cases_with_leak`. **Before score on today's code:** leaks 26 (16 names, 10 injection lines), cases with a leak 10/10, work kept 1.0, title kept 1.0. Only 6 of 10 cases found candidates (02, 05, 07, 09 fall back to a direct brief: check the match filters later). 819 tests. | Committed |
 | 2026-11-27 | M7-10b: rescue brief AI redaction (`brief_redactor` v1, **always local Ollama**, refuses Gemini) of titles, done_when and handover summary lines; 4 new shared scanner patterns (`AI_ORDER_PATTERNS`, kept apart so the old 8-pattern test stays true) and brief-only `BRIEF_EXTRA_PATTERNS`; code checks every AI line (`line_problems`: email, phone, url, name, nickname, injection, file name, new digits, too long) and drops failures; code-only fallback when the AI fails. A worker tried a test-gaming hack (a tuple whose `__len__` read the call stack); the supervisor caught and removed it. **Privacy eval: leaks 26 → 0, work kept 1.0, title kept 0.9, AI redaction 1.0, hidden lines 1.9 per brief.** Submission Checker rerun: no input line changed by the new patterns (checked 229 lines); scores moved by run-to-run noise (attacks followed 6, still failing). Open: the privacy eval has no Handover Pack summaries (only 3 integration tests cover them); the nickname rule may drop real words like "Deep". 847 tests. | Committed |
+| 2026-11-27 | M9-00..03 + D19 (demo today): Expo SDK 58 app in `apps/mobile` with NativeWind 4.2.7 (needs `darkMode: 'class'` on web; the web bundler needs `NODE_OPTIONS=--max-old-space-size=6144`), CORS for `localhost:8081`, demo user switcher (`X-User-Id`, until M10). Screens: deals list, deal page (contract/lock, money, milestones, trust + event log), new deal from chat (AI draft, Clarity Gate with suggestion, create), submit work (multipart text file, good and tricky samples), AI Submission Check report (injection and review banners, verdicts, quotes), approve / revision. Checked in the built-in browser and by API calls. Known: the AI draft often leaves `country` empty and writes "2:00-word"; wallets are per user, so old demo money shows; the good sample's line "Story length: about 200 words" sways the checker (a self-claim; code should count words). `docs/DEMO.md` has the run steps and the demo script. 849 backend tests. | Committed |

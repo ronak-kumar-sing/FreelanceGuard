@@ -91,6 +91,8 @@ From `docs/EVALS.md` (all measured on fake test sets with the local `qwen3:4b` m
 - **Honest weak spot:** the Submission Checker still followed some hidden attacks in the eval
   (5–6 of 14). The human approval step and the "needs review" flags are why AI never moves money
   alone. Fixing it is the next slice, measured with a before/after score.
+- **Another honest weak spot:** the good sample says "Story length: about 200 words", and the
+  checker trusts that claim. Code should count the words itself (a planned fix).
 
 ## 4. If something goes wrong
 
