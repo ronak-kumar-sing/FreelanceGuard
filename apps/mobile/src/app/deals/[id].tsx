@@ -17,6 +17,9 @@ import { api, ApiError } from "../../lib/api";
 import { BalancesOut, DealDetailOut, EventOut } from "../../lib/types";
 import { formatDate, formatMoney, toMinorUnits } from "../../lib/format";
 import { DEMO_USERS } from "../../lib/demo-users";
+import { SubmitWork } from "../../components/submit-work";
+import { SubmissionReport } from "../../components/submission-report";
+import { ReviewActions } from "../../components/review-actions";
 
 function doneWhenByPosition(content: Record<string, unknown>): string[][] {
   const raw = content.milestones;
@@ -60,6 +63,9 @@ export default function DealDetailScreen() {
   const [milestoneErrors, setMilestoneErrors] = useState<
     Record<string, string>
   >({});
+
+  // Event log toggle
+  const [showEventLog, setShowEventLog] = useState(false);
 
   const loadDealData = useCallback(
     async (isRefresh = false) => {
@@ -170,6 +176,7 @@ export default function DealDetailScreen() {
     Object.values(verify).every((val) => val === true);
 
   const eventCount = events ? events.length : 0;
+  const sortedEvents = events ? [...events].sort((a, b) => b.seq - a.seq) : [];
 
   const freelancerName =
     DEMO_USERS.find((u) => u.id === deal.freelancer_id)?.name ?? "Kenji";
@@ -449,6 +456,10 @@ export default function DealDetailScreen() {
             {deal.milestones.map((m) => {
               const doneWhen = doneWhenList[m.position - 1] ?? [];
               const milestoneError = milestoneErrors[m.id];
+              const showReport =
+                m.status === "submitted" ||
+                m.status === "revision" ||
+                m.status === "paid";
 
               return (
                 <Card key={m.id}>
@@ -490,7 +501,21 @@ export default function DealDetailScreen() {
                     </View>
                   )}
 
-                  {/* M9-02: milestone actions */}
+                  {/* AI Submission Check report: shown when submitted, revision, or paid */}
+                  {showReport && (
+                    <View className="pt-3 border-t border-slate-100 mb-3">
+                      <SubmissionReport
+                        dealId={deal.id}
+                        milestoneId={m.id}
+                        milestoneStatus={m.status}
+                        userRole={role}
+                        userId={user.id}
+                        onReloadDeal={() => loadDealData(true)}
+                      />
+                    </View>
+                  )}
+
+                  {/* Milestone actions */}
                   <View className="pt-2 border-t border-slate-100">
                     {role === "client" && isLocked && m.status === "draft" ? (
                       <View className="flex-row items-center justify-between flex-wrap gap-2">
@@ -504,11 +529,20 @@ export default function DealDetailScreen() {
                       </View>
                     ) : role === "client" && m.status === "submitted" ? (
                       /* M9-03: review */
-                      null
+                      <ReviewActions
+                        dealId={deal.id}
+                        milestoneId={m.id}
+                        freelancerName={freelancerName}
+                        onSuccess={() => loadDealData(true)}
+                      />
                     ) : role === "freelancer" &&
                       (m.status === "funded" || m.status === "revision") ? (
                       /* M9-03: submit */
-                      null
+                      <SubmitWork
+                        dealId={deal.id}
+                        milestoneId={m.id}
+                        onSuccess={() => loadDealData(true)}
+                      />
                     ) : (
                       <Muted className="text-xs">
                         {m.status === "draft"
@@ -568,6 +602,69 @@ export default function DealDetailScreen() {
           <Muted>
             {eventCount} {eventCount === 1 ? "event" : "events"} in audit chain
           </Muted>
+        </View>
+
+        {/* M9-03: Event log toggle */}
+        <View className="mt-4 pt-4 border-t border-slate-100">
+          <View className="flex-row items-center justify-between mb-2">
+            <Button
+              variant="secondary"
+              onPress={() => setShowEventLog((prev) => !prev)}
+              title={showEventLog ? "Hide event log" : "Show event log"}
+              className="py-1 px-3"
+            />
+          </View>
+
+          {showEventLog && (
+            <View className="gap-2.5 mt-2">
+              <Text className="text-sm font-bold text-slate-800">
+                Event log (hash-chained: each event includes the hash of the one
+                before)
+              </Text>
+              {sortedEvents.length === 0 ? (
+                <Muted className="text-xs">No events yet.</Muted>
+              ) : (
+                <View className="gap-2">
+                  {sortedEvents.map((evt) => (
+                    <View
+                      key={evt.seq}
+                      className="bg-slate-50 border border-slate-200 rounded-lg p-3"
+                    >
+                      <View className="flex-row items-center justify-between flex-wrap gap-2 mb-1">
+                        <View className="flex-row items-center gap-2">
+                          <View className="bg-slate-200 px-2 py-0.5 rounded-full">
+                            <Text className="text-xs font-mono font-bold text-slate-700">
+                              #{evt.seq}
+                            </Text>
+                          </View>
+                          <Text className="text-xs font-bold text-slate-900">
+                            {evt.event_type}
+                          </Text>
+                        </View>
+                        <Text className="text-xs text-slate-500">
+                          {formatDate(evt.created_at)}
+                        </Text>
+                      </View>
+                      <View className="flex-row flex-wrap items-center gap-4 mt-1">
+                        <Text className="text-xs font-mono text-slate-600">
+                          hash:{" "}
+                          <Text className="font-semibold text-slate-800">
+                            {evt.hash.slice(0, 10)}
+                          </Text>
+                        </Text>
+                        <Text className="text-xs font-mono text-slate-600">
+                          prev:{" "}
+                          <Text className="font-semibold text-slate-800">
+                            {evt.prev_hash.slice(0, 10)}
+                          </Text>
+                        </Text>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          )}
         </View>
       </Card>
     </Screen>

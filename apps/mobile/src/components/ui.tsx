@@ -111,20 +111,26 @@ export function Badge({
   if (norm === "locked" || norm === "funded") {
     bgBorder = "bg-indigo-50 border-indigo-200";
     textColor = "text-indigo-700";
-  } else if (norm === "submitted" || norm === "revision") {
+  } else if (
+    norm === "submitted" ||
+    norm === "revision" ||
+    norm === "cannot_check"
+  ) {
     bgBorder = "bg-amber-50 border-amber-200";
     textColor = "text-amber-700";
   } else if (
     norm === "paid" ||
     norm === "completed" ||
-    norm === "pass"
+    norm === "pass" ||
+    norm === "met"
   ) {
     bgBorder = "bg-emerald-50 border-emerald-200";
     textColor = "text-emerald-700";
   } else if (
     norm === "disputed" ||
     norm === "ghosted" ||
-    norm === "fail"
+    norm === "fail" ||
+    norm === "not_met"
   ) {
     bgBorder = "bg-rose-50 border-rose-200";
     textColor = "text-rose-700";
@@ -132,7 +138,8 @@ export function Badge({
     norm === "draft" ||
     norm === "refunded" ||
     norm === "cancelled" ||
-    norm === "transferred"
+    norm === "transferred" ||
+    norm === "no_verdict"
   ) {
     bgBorder = "bg-slate-100 border-slate-200";
     textColor = "text-slate-600";

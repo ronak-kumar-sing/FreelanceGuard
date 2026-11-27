@@ -63,6 +63,22 @@ Real login (passwords, JWT) is the next milestone (M10); the switcher stands in 
 | 8 | Asha | **Ask for a revision** → Kenji submits the good sample → **Run AI check** → **Approve and pay** | "The AI advises. The client decides. Approving moves the escrow to Kenji." |
 | 9 | Asha | open **Show event log** | "Every step is in a hash-chained event log: each event includes the hash of the one before, so history cannot be changed quietly." |
 
+### Small things to know (checked in the browser on 2026-11-27)
+
+- After the AI draft, **click Japan**. The small model often leaves the country empty, so "Create
+  deal" stays disabled until a country is picked.
+- The AI sometimes writes "2:00-word" for "200-word" in a title. Fix the title **before** you
+  click **Check clarity** (any edit after the check asks you to check again).
+- AI steps take 20–60 seconds on the laptop. Talk while the spinner runs: "This runs on a local
+  model, so the chat never leaves the laptop."
+- Wallets belong to the user, not to one deal, so Kenji's wallet also shows money from older
+  demo deals. Say "this is Kenji's whole wallet".
+- Before Kenji accepts, the deal page has no milestone cards yet: the backend creates milestones
+  at the lock. The contract card shows the version and hash.
+- Optional, for a clean deals list: start with a fresh database. This **deletes all local
+  DealGuard data** (all fake). Run it yourself only if you want that:
+  `dropdb dealguard && createdb dealguard`, then the Tab 2 commands again.
+
 ## 3. Numbers to mention
 
 From `docs/EVALS.md` (all measured on fake test sets with the local `qwen3:4b` model):
