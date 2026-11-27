@@ -384,3 +384,224 @@ export function parseSubmissionCheckContent(
     disclaimer,
   };
 }
+
+export type RescueStatus = "draft" | "matched" | "confirmed" | "closed";
+
+export type InviteStatus =
+  | "invited"
+  | "accepted"
+  | "declined"
+  | "expired"
+  | "withdrawn";
+
+export interface RescueRoleMilestone {
+  position: number;
+  title: string;
+  done_when: string[];
+  movable: boolean;
+  blocked_reason?: string;
+}
+
+export interface RescueRole {
+  milestones: RescueRoleMilestone[];
+  budget_left: number;
+  currency: Currency | string;
+  deadline: string;
+  skills: string[];
+  skills_source: string;
+  movable_count?: number;
+  note?: string;
+}
+
+export interface CandidateTrust {
+  completed_milestones?: number;
+  on_time_percent?: number | null;
+  deals_abandoned?: number;
+  status?: string;
+}
+
+export interface CandidateParts {
+  similarity?: number;
+  overlap?: number;
+  trust?: number;
+}
+
+export interface RescueCandidate {
+  rank: number;
+  user_id: string;
+  headline: string;
+  skills: string[];
+  languages: string[];
+  rate_min: number;
+  rate_max: number;
+  available_from?: string;
+  hours_per_week: number;
+  trust?: CandidateTrust;
+  score: number;
+  parts?: CandidateParts;
+  why: string;
+  why_source?: string;
+}
+
+export interface RescueInviteOut {
+  id: string;
+  rescue_id: string;
+  deal_id: string;
+  rank: number;
+  status: InviteStatus;
+  headline: string;
+  skills: string[];
+  display_name?: string | null;
+  answered_at?: string | null;
+  expires_at: string;
+  created_at: string;
+}
+
+export interface RescueRequestOut {
+  id: string;
+  deal_id: string;
+  created_by_id: string;
+  status: RescueStatus;
+  role: Record<string, unknown>;
+  candidates?: unknown;
+  ai_run_id?: string | null;
+  new_deal_id?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export function parseRescueRole(raw: unknown): RescueRole | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+
+  const milestones: RescueRoleMilestone[] = [];
+  if (Array.isArray(obj.milestones)) {
+    for (const item of obj.milestones) {
+      if (item && typeof item === "object") {
+        const m = item as Record<string, unknown>;
+        const position = typeof m.position === "number" ? m.position : 0;
+        const title = typeof m.title === "string" ? m.title : "";
+        const done_when: string[] = [];
+        if (Array.isArray(m.done_when)) {
+          for (const dw of m.done_when) {
+            if (typeof dw === "string") {
+              done_when.push(dw);
+            }
+          }
+        }
+        const movable = typeof m.movable === "boolean" ? m.movable : false;
+        const blocked_reason =
+          typeof m.blocked_reason === "string" ? m.blocked_reason : undefined;
+        milestones.push({
+          position,
+          title,
+          done_when,
+          movable,
+          blocked_reason,
+        });
+      }
+    }
+  }
+
+  const budget_left = typeof obj.budget_left === "number" ? obj.budget_left : 0;
+  const currency = typeof obj.currency === "string" ? obj.currency : "JPY";
+  const deadline = typeof obj.deadline === "string" ? obj.deadline : "";
+  const skills: string[] = [];
+  if (Array.isArray(obj.skills)) {
+    for (const s of obj.skills) {
+      if (typeof s === "string") {
+        skills.push(s);
+      }
+    }
+  }
+  const skills_source =
+    typeof obj.skills_source === "string" ? obj.skills_source : "none";
+  const movable_count =
+    typeof obj.movable_count === "number" ? obj.movable_count : undefined;
+  const note = typeof obj.note === "string" ? obj.note : undefined;
+
+  return {
+    milestones,
+    budget_left,
+    currency,
+    deadline,
+    skills,
+    skills_source,
+    movable_count,
+    note,
+  };
+}
+
+export function parseRescueCandidates(raw: unknown): RescueCandidate[] {
+  if (!Array.isArray(raw)) return [];
+  const candidates: RescueCandidate[] = [];
+
+  for (const item of raw) {
+    if (item && typeof item === "object") {
+      const c = item as Record<string, unknown>;
+      const rank = typeof c.rank === "number" ? c.rank : 0;
+      const user_id = typeof c.user_id === "string" ? c.user_id : "";
+      const headline = typeof c.headline === "string" ? c.headline : "";
+      const skills: string[] = [];
+      if (Array.isArray(c.skills)) {
+        for (const s of c.skills) {
+          if (typeof s === "string") skills.push(s);
+        }
+      }
+      const languages: string[] = [];
+      if (Array.isArray(c.languages)) {
+        for (const l of c.languages) {
+          if (typeof l === "string") languages.push(l);
+        }
+      }
+      const rate_min = typeof c.rate_min === "number" ? c.rate_min : 0;
+      const rate_max = typeof c.rate_max === "number" ? c.rate_max : 0;
+      const available_from =
+        typeof c.available_from === "string" ? c.available_from : undefined;
+      const hours_per_week =
+        typeof c.hours_per_week === "number" ? c.hours_per_week : 0;
+      const score = typeof c.score === "number" ? c.score : 0;
+      const why = typeof c.why === "string" ? c.why : "";
+      const why_source =
+        typeof c.why_source === "string" ? c.why_source : undefined;
+
+      let trust: CandidateTrust | undefined = undefined;
+      if (c.trust && typeof c.trust === "object") {
+        const t = c.trust as Record<string, unknown>;
+        trust = {
+          completed_milestones:
+            typeof t.completed_milestones === "number"
+              ? t.completed_milestones
+              : undefined,
+          on_time_percent:
+            typeof t.on_time_percent === "number"
+              ? t.on_time_percent
+              : null,
+          deals_abandoned:
+            typeof t.deals_abandoned === "number"
+              ? t.deals_abandoned
+              : undefined,
+          status: typeof t.status === "string" ? t.status : undefined,
+        };
+      }
+
+      candidates.push({
+        rank,
+        user_id,
+        headline,
+        skills,
+        languages,
+        rate_min,
+        rate_max,
+        available_from,
+        hours_per_week,
+        trust,
+        score,
+        why,
+        why_source,
+      });
+    }
+  }
+
+  return candidates;
+}

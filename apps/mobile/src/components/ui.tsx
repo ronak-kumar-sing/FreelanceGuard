@@ -108,7 +108,12 @@ export function Badge({
   let bgBorder = "bg-slate-100 border-slate-200";
   let textColor = "text-slate-700";
 
-  if (norm === "locked" || norm === "funded") {
+  if (
+    norm === "locked" ||
+    norm === "funded" ||
+    norm === "invited" ||
+    norm === "matched"
+  ) {
     bgBorder = "bg-indigo-50 border-indigo-200";
     textColor = "text-indigo-700";
   } else if (
@@ -122,7 +127,9 @@ export function Badge({
     norm === "paid" ||
     norm === "completed" ||
     norm === "pass" ||
-    norm === "met"
+    norm === "met" ||
+    norm === "accepted" ||
+    norm === "confirmed"
   ) {
     bgBorder = "bg-emerald-50 border-emerald-200";
     textColor = "text-emerald-700";
@@ -139,7 +146,11 @@ export function Badge({
     norm === "refunded" ||
     norm === "cancelled" ||
     norm === "transferred" ||
-    norm === "no_verdict"
+    norm === "no_verdict" ||
+    norm === "declined" ||
+    norm === "expired" ||
+    norm === "withdrawn" ||
+    norm === "closed"
   ) {
     bgBorder = "bg-slate-100 border-slate-200";
     textColor = "text-slate-600";

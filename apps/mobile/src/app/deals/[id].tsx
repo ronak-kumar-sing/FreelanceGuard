@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { Text, TextInput, View } from "react-native";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import {
   Badge,
   Button,
@@ -14,7 +14,12 @@ import {
 } from "../../components/ui";
 import { useSession } from "../../lib/session";
 import { api, ApiError } from "../../lib/api";
-import { BalancesOut, DealDetailOut, EventOut } from "../../lib/types";
+import {
+  BalancesOut,
+  DealDetailOut,
+  EventOut,
+  RescueRequestOut,
+} from "../../lib/types";
 import { formatDate, formatMoney, toMinorUnits } from "../../lib/format";
 import { DEMO_USERS } from "../../lib/demo-users";
 import { SubmitWork } from "../../components/submit-work";
@@ -37,12 +42,15 @@ function doneWhenByPosition(content: Record<string, unknown>): string[][] {
 
 export default function DealDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const { user } = useSession();
 
   const [deal, setDeal] = useState<DealDetailOut | null>(null);
   const [balances, setBalances] = useState<BalancesOut | null>(null);
   const [verify, setVerify] = useState<Record<string, boolean> | null>(null);
   const [events, setEvents] = useState<EventOut[] | null>(null);
+  const [rescue, setRescue] = useState<RescueRequestOut | null>(null);
+  const [rescueError, setRescueError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,21 +84,42 @@ export default function DealDetailScreen() {
         setLoading(true);
       }
       setError(null);
+      setRescueError(null);
 
       try {
-        const [dealRes, balancesRes, verifyRes, eventsRes] = await Promise.all([
-          api<DealDetailOut>(`/deals/${id}`, { userId: user.id }),
-          api<BalancesOut>(`/deals/${id}/balances`, { userId: user.id }),
-          api<Record<string, boolean>>(`/deals/${id}/events/verify`, {
-            userId: user.id,
-          }),
-          api<EventOut[]>(`/deals/${id}/events`, { userId: user.id }),
-        ]);
+        const [dealRes, balancesRes, verifyRes, eventsRes, rescueResult] =
+          await Promise.all([
+            api<DealDetailOut>(`/deals/${id}`, { userId: user.id }),
+            api<BalancesOut>(`/deals/${id}/balances`, { userId: user.id }),
+            api<Record<string, boolean>>(`/deals/${id}/events/verify`, {
+              userId: user.id,
+            }),
+            api<EventOut[]>(`/deals/${id}/events`, { userId: user.id }),
+            api<RescueRequestOut>(`/deals/${id}/rescue`, { userId: user.id })
+              .then((res): [RescueRequestOut | null, string | null] => [
+                res,
+                null,
+              ])
+              .catch((err: unknown): [RescueRequestOut | null, string | null] => {
+                if (err instanceof ApiError && err.status === 404) {
+                  return [null, null];
+                }
+                if (err instanceof ApiError) {
+                  return [null, err.message];
+                }
+                if (err instanceof Error) {
+                  return [null, err.message];
+                }
+                return [null, "Failed to load rescue state."];
+              }),
+          ]);
 
         setDeal(dealRes);
         setBalances(balancesRes);
         setVerify(verifyRes);
         setEvents(eventsRes);
+        setRescue(rescueResult[0]);
+        setRescueError(rescueResult[1]);
       } catch (err: unknown) {
         if (err instanceof ApiError) {
           setError(err.message);
@@ -154,6 +183,16 @@ export default function DealDetailScreen() {
       : "viewer";
 
   const isLocked = deal.locked_version_number !== null;
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const overdueMilestone =
+    isLocked && deal.milestones
+      ? deal.milestones.find(
+          (m) =>
+            (m.status === "funded" || m.status === "revision") &&
+            m.due_date < todayStr
+        )
+      : null;
 
   const lockedVersionText = isLocked
     ? `v${deal.locked_version_number}`
@@ -443,6 +482,57 @@ export default function DealDetailScreen() {
           without a new version.
         </Text>
       </Card>
+
+      {/* Rescue card (only for client) */}
+      {role === "client" && (rescue || overdueMilestone || rescueError) && (
+        <Card
+          className={`mb-4 ${
+            !rescue && overdueMilestone ? "bg-rose-50 border-rose-200" : ""
+          }`}
+        >
+          {rescue ? (
+            <View>
+              <View className="flex-row items-center justify-between gap-3 mb-3">
+                <View>
+                  <H2>Rescue</H2>
+                  <Muted>Replacement freelancer search</Muted>
+                </View>
+                <Badge status={rescue.status} />
+              </View>
+              {rescueError && (
+                <ErrorBox message={rescueError} className="mb-3" />
+              )}
+              <Button
+                variant="primary"
+                onPress={() => router.push(`/rescue/${deal.id}`)}
+                title="Open rescue"
+              />
+            </View>
+          ) : overdueMilestone ? (
+            <View>
+              <View className="mb-3">
+                <Text className="text-sm font-semibold text-rose-900">
+                  Milestone {overdueMilestone.position} is overdue with no word
+                  from the freelancer.
+                </Text>
+              </View>
+              {rescueError && (
+                <ErrorBox message={rescueError} className="mb-3" />
+              )}
+              <Button
+                variant="danger"
+                onPress={() => router.push(`/rescue/${deal.id}`)}
+                title="Freelancer not responding? Start a rescue"
+              />
+            </View>
+          ) : (
+            <View>
+              <H2 className="mb-2">Rescue</H2>
+              {rescueError && <ErrorBox message={rescueError} />}
+            </View>
+          )}
+        </Card>
+      )}
 
       {/* Milestones */}
       <View className="mb-4">

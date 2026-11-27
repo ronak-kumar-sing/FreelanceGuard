@@ -1,0 +1,48 @@
+/**
+ * Canonical pool of skills for DealGuard freelancers.
+ * Copied and sorted from backend/app/domain/profile.py (SKILLS).
+ */
+export const SKILLS: readonly string[] = [
+  "3d-modeling",
+  "api-design",
+  "aws",
+  "blog-writing",
+  "brand-identity",
+  "copywriting",
+  "data-analysis",
+  "devops",
+  "django",
+  "expo",
+  "fastapi",
+  "figma",
+  "html-css",
+  "illustration",
+  "logo-design",
+  "machine-learning",
+  "mobile-android",
+  "mobile-ios",
+  "motion-graphics",
+  "music-production",
+  "node",
+  "photography",
+  "postgres",
+  "python",
+  "qa-testing",
+  "react",
+  "react-native",
+  "seo",
+  "shopify",
+  "social-media",
+  "technical-writing",
+  "translation-en-hi",
+  "translation-en-ja",
+  "typescript",
+  "ui-design",
+  "ux-research",
+  "video-editing",
+  "vue",
+  "web-frontend",
+  "wordpress",
+] as const;
+
+export type Skill = (typeof SKILLS)[number];

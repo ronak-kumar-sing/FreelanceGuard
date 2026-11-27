@@ -39,6 +39,12 @@ export default function RootLayout() {
             title: "New deal",
           }}
         />
+        <Stack.Screen
+          name="rescue/[dealId]"
+          options={{
+            title: "Rescue",
+          }}
+        />
       </Stack>
     </SessionProvider>
   );

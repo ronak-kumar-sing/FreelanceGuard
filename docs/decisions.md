@@ -308,3 +308,15 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   - The demo runs locally with Postgres and Ollama and uses fake data only.
 - **Not in today's demo:** real login (M10-01 brief is ready), Docker, deploy, Langfuse.
 - **To revisit with Jyoti:** the user switcher must go once M10 login exists.
+
+## D20 — Demo seed back-dates event times (2026-11-27)
+
+- **Context:** A rescue can start only after a milestone is abandoned (days of silence after the
+  due date). `append_event` always stamps the current time, so a deal built through the services
+  is never abandoned.
+- **Decision:** `app/services/demo_seed.py` builds the demo deal through the real services, then
+  sets `created_at` of each step's new events to that step's past time. `created_at` is not part
+  of the event hash, so `verify` still passes. The ledger rows keep the real time (top-up has no
+  time parameter). The seed refuses to run when `app_env` is prod.
+- **Why it is acceptable:** it is fake demo data on a laptop, and existing tests already
+  back-date events the same way. It must never be used on real data.
