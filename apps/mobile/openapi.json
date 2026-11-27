@@ -1,0 +1,5614 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "DealGuard API",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/deals": {
+   "post": {
+    "tags": [
+     "deals"
+    ],
+    "summary": "Create New Deal",
+    "description": "Create a new deal with the caller as client.",
+    "operationId": "create_new_deal_deals_post",
+    "parameters": [
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CreateDealIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DealDetailOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "deals"
+    ],
+    "summary": "List Deals",
+    "description": "List all deals where caller is either client or freelancer.",
+    "operationId": "list_deals_deals_get",
+    "parameters": [
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DealDetailOut"
+         },
+         "title": "Response List Deals Deals Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}": {
+   "get": {
+    "tags": [
+     "deals"
+    ],
+    "summary": "Get Deal",
+    "description": "Retrieve details of a deal by ID.",
+    "operationId": "get_deal_deals__deal_id__get",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DealDetailOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/clauses": {
+   "get": {
+    "tags": [
+     "deals"
+    ],
+    "summary": "Get Deal Clauses",
+    "description": "Retrieve contract clauses for the latest version of a deal.",
+    "operationId": "get_deal_clauses_deals__deal_id__clauses_get",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ClauseOut"
+         },
+         "title": "Response Get Deal Clauses Deals  Deal Id  Clauses Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/versions": {
+   "post": {
+    "tags": [
+     "deals"
+    ],
+    "summary": "Propose New Version",
+    "description": "Propose a new contract version for an existing draft deal.",
+    "operationId": "propose_new_version_deals__deal_id__versions_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DealIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VersionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/versions/{number}/accept": {
+   "post": {
+    "tags": [
+     "deals"
+    ],
+    "summary": "Accept Deal Version",
+    "description": "Accept a proposed version of a deal.",
+    "operationId": "accept_deal_version_deals__deal_id__versions__number__accept_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Number"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AcceptIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DealDetailOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/top-up": {
+   "post": {
+    "tags": [
+     "deals"
+    ],
+    "summary": "Top Up Deal",
+    "description": "Top up client wallet for a deal.",
+    "operationId": "top_up_deal_deals__deal_id__top_up_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TopUpIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BalancesOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/milestones/{milestone_id}/actions": {
+   "post": {
+    "tags": [
+     "deals"
+    ],
+    "summary": "Perform Milestone Action",
+    "description": "Perform a state transition action on a milestone.",
+    "operationId": "perform_milestone_action_deals__deal_id__milestones__milestone_id__actions_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "milestone_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Milestone Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ActionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DealDetailOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/balances": {
+   "get": {
+    "tags": [
+     "deals"
+    ],
+    "summary": "Get Deal Balances",
+    "description": "Retrieve balances across wallets and escrow for a deal.",
+    "operationId": "get_deal_balances_deals__deal_id__balances_get",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BalancesOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/events": {
+   "get": {
+    "tags": [
+     "deals"
+    ],
+    "summary": "Get Deal Events",
+    "description": "Retrieve audit events for a deal in sequential order.",
+    "operationId": "get_deal_events_deals__deal_id__events_get",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/EventOut"
+         },
+         "title": "Response Get Deal Events Deals  Deal Id  Events Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/events/verify": {
+   "get": {
+    "tags": [
+     "deals"
+    ],
+    "summary": "Verify Events",
+    "description": "Verify cryptographic integrity of deal event chain.",
+    "operationId": "verify_events_deals__deal_id__events_verify_get",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Verify Events Deals  Deal Id  Events Verify Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/change-requests": {
+   "post": {
+    "tags": [
+     "change-requests"
+    ],
+    "summary": "Submit Change Request",
+    "description": "Submit a change request on a locked milestone and run AI classification.",
+    "operationId": "submit_change_request_deals__deal_id__change_requests_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChangeRequestIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeRequestOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "change-requests"
+    ],
+    "summary": "List Change Requests",
+    "description": "List change requests for a deal, newest first (members and admins).",
+    "operationId": "list_change_requests_deals__deal_id__change_requests_get",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ChangeRequestOut"
+         },
+         "title": "Response List Change Requests Deals  Deal Id  Change Requests Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/change-requests/{cr_id}/decision": {
+   "post": {
+    "tags": [
+     "change-requests"
+    ],
+    "summary": "Decide On Change Request",
+    "description": "Decide on a pending change request by the counterparty.",
+    "operationId": "decide_on_change_request_deals__deal_id__change_requests__cr_id__decision_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "cr_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Cr Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecisionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeRequestOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/rulebook-check": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Run Rulebook Check",
+    "description": "Run rulebook compliance check on a deal.",
+    "operationId": "run_rulebook_check_deals__deal_id__rulebook_check_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiDocumentOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Access denied"
+     },
+     "404": {
+      "description": "Deal not found"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/evidence-pack": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Generate Evidence Pack",
+    "description": "Generate an evidence pack for a deal dispute.",
+    "operationId": "generate_evidence_pack_deals__deal_id__evidence_pack_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EvidencePackIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiDocumentOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The text is too long"
+     },
+     "502": {
+      "description": "The AI answer was not valid. Try again."
+     },
+     "503": {
+      "description": "The AI model is not available right now"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/milestones/{milestone_id}/submission-check": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Run Submission Check",
+    "description": "Check delivered work for a milestone against its checklist.",
+    "operationId": "run_submission_check_deals__deal_id__milestones__milestone_id__submission_check_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "milestone_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Milestone Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubmissionCheckIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiDocumentOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Access denied"
+     },
+     "404": {
+      "description": "Deal, milestone or submission not found"
+     },
+     "409": {
+      "description": "Milestone has no submission to check"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/documents": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "List Documents",
+    "description": "List AI documents for a deal, newest first (members and admins).",
+    "operationId": "list_documents_deals__deal_id__documents_get",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AiDocumentOut"
+         },
+         "title": "Response List Documents Deals  Deal Id  Documents Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/milestones/{milestone_id}/breach-notice": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Generate Breach Notice",
+    "description": "Draft a breach notice for an abandoned milestone.",
+    "operationId": "generate_breach_notice_deals__deal_id__milestones__milestone_id__breach_notice_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "milestone_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Milestone Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiDocumentOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Only the client can start a Breach Notice"
+     },
+     "409": {
+      "description": "Clause 6 is not triggered for this milestone"
+     },
+     "413": {
+      "description": "The text is too long"
+     },
+     "502": {
+      "description": "The AI answer was not valid. Try again."
+     },
+     "503": {
+      "description": "The AI model is not available right now"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/documents/{document_id}/send": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Send Breach Notice Document",
+    "description": "Send a drafted breach notice document (client click).",
+    "operationId": "send_breach_notice_document_deals__deal_id__documents__document_id__send_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiDocumentOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Only the client can send a Breach Notice"
+     },
+     "404": {
+      "description": "Document not found"
+     },
+     "409": {
+      "description": "Document cannot be sent"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/handover-pack": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "Generate Handover Pack",
+    "description": "Generate a handover pack for unfinished work in a deal.",
+    "operationId": "generate_handover_pack_deals__deal_id__handover_pack_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiDocumentOut"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Only the client can create a Handover Pack"
+     },
+     "404": {
+      "description": "Deal not found"
+     },
+     "409": {
+      "description": "There is no unfinished work to hand over"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ai/chat-to-deal": {
+   "post": {
+    "tags": [
+     "ai"
+    ],
+    "summary": "Draft Deal From Chat",
+    "description": "Generate a draft contract deal from freelance chat export text.",
+    "operationId": "draft_deal_from_chat_ai_chat_to_deal_post",
+    "parameters": [
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatToDealIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatDraftOut"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The text is too long"
+     },
+     "502": {
+      "description": "The AI answer was not valid. Try again."
+     },
+     "503": {
+      "description": "The AI model is not available right now"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/ai/clarity-check": {
+   "post": {
+    "tags": [
+     "ai"
+    ],
+    "summary": "Run Clarity Check",
+    "description": "Evaluate checkability for a list of contract milestone goals.",
+    "operationId": "run_clarity_check_ai_clarity_check_post",
+    "parameters": [
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClarityCheckIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ClarityOut"
+         },
+         "title": "Response Run Clarity Check Ai Clarity Check Post"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The text is too long"
+     },
+     "502": {
+      "description": "The AI answer was not valid. Try again."
+     },
+     "503": {
+      "description": "The AI model is not available right now"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/milestones/{milestone_id}/submissions": {
+   "post": {
+    "tags": [
+     "submissions"
+    ],
+    "summary": "Create Milestone Submission",
+    "description": "Submit delivered work for a funded or revision milestone.",
+    "operationId": "create_milestone_submission_deals__deal_id__milestones__milestone_id__submissions_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "milestone_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Milestone Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_create_milestone_submission_deals__deal_id__milestones__milestone_id__submissions_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubmissionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "submissions"
+    ],
+    "summary": "List Milestone Submissions",
+    "description": "List submissions for a milestone, newest first (members and admins).",
+    "operationId": "list_milestone_submissions_deals__deal_id__milestones__milestone_id__submissions_get",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "milestone_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Milestone Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SubmissionOut"
+         },
+         "title": "Response List Milestone Submissions Deals  Deal Id  Milestones  Milestone Id  Submissions Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/drafts": {
+   "get": {
+    "tags": [
+     "drafts"
+    ],
+    "summary": "Get Agent Drafts",
+    "description": "List agent drafts for a deal visible to current user, newest first.",
+    "operationId": "get_agent_drafts_deals__deal_id__drafts_get",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/DraftStatus"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AgentDraftOut"
+         },
+         "title": "Response Get Agent Drafts Deals  Deal Id  Drafts Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/drafts/{draft_id}/approve": {
+   "post": {
+    "tags": [
+     "drafts"
+    ],
+    "summary": "Approve Agent Draft",
+    "description": "Approve a pending agent draft as the target user.",
+    "operationId": "approve_agent_draft_deals__deal_id__drafts__draft_id__approve_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "draft_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Draft Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/DraftApproveIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentDraftOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/drafts/{draft_id}/reject": {
+   "post": {
+    "tags": [
+     "drafts"
+    ],
+    "summary": "Reject Agent Draft",
+    "description": "Reject a pending agent draft as the target user.",
+    "operationId": "reject_agent_draft_deals__deal_id__drafts__draft_id__reject_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "draft_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Draft Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/DraftRejectIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentDraftOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/assistant/runs": {
+   "post": {
+    "tags": [
+     "assistant"
+    ],
+    "summary": "Create Assistant Run",
+    "description": "Start a deal assistant run (returns 201 also when failed or nothing_to_do).",
+    "operationId": "create_assistant_run_deals__deal_id__assistant_runs_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssistantRunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "assistant"
+    ],
+    "summary": "List Assistant Runs",
+    "description": "List caller's assistant runs for a deal, newest first.",
+    "operationId": "list_assistant_runs_deals__deal_id__assistant_runs_get",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AssistantRunOut"
+         },
+         "title": "Response List Assistant Runs Deals  Deal Id  Assistant Runs Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/me/mcp-tokens": {
+   "post": {
+    "tags": [
+     "mcp-tokens"
+    ],
+    "summary": "Create Mcp Token",
+    "description": "Create a new MCP personal access token for the current user.",
+    "operationId": "create_mcp_token_me_mcp_tokens_post",
+    "parameters": [
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/McpTokenIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/McpTokenCreatedOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "mcp-tokens"
+    ],
+    "summary": "Get Mcp Tokens",
+    "description": "List all MCP tokens for the current user, newest first.",
+    "operationId": "get_mcp_tokens_me_mcp_tokens_get",
+    "parameters": [
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/McpTokenOut"
+         },
+         "title": "Response Get Mcp Tokens Me Mcp Tokens Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/me/mcp-tokens/{token_id}": {
+   "delete": {
+    "tags": [
+     "mcp-tokens"
+    ],
+    "summary": "Delete Mcp Token",
+    "description": "Revoke an MCP personal access token owned by the current user.",
+    "operationId": "delete_mcp_token_me_mcp_tokens__token_id__delete",
+    "parameters": [
+     {
+      "name": "token_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Token Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/McpTokenOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/me/profile": {
+   "get": {
+    "tags": [
+     "profiles"
+    ],
+    "summary": "Get My Profile",
+    "description": "Retrieve the current user's freelancer profile and trust facts.",
+    "operationId": "get_my_profile_me_profile_get",
+    "parameters": [
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "profiles"
+    ],
+    "summary": "Update My Profile",
+    "description": "Create or update the current user's freelancer profile.",
+    "operationId": "update_my_profile_me_profile_put",
+    "parameters": [
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProfileIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/rescue": {
+   "post": {
+    "tags": [
+     "rescue"
+    ],
+    "summary": "Create Rescue",
+    "description": "Start an AI rescue for unfinished work in a deal.",
+    "operationId": "create_rescue_deals__deal_id__rescue_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RescueRequestOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "rescue"
+    ],
+    "summary": "Get Rescue",
+    "description": "Get the latest rescue request for a deal (members only).",
+    "operationId": "get_rescue_deals__deal_id__rescue_get",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RescueRequestOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/rescue/{rescue_id}/skills": {
+   "put": {
+    "tags": [
+     "rescue"
+    ],
+    "summary": "Update Rescue Skills",
+    "description": "Update role skills for a draft rescue request (client only).",
+    "operationId": "update_rescue_skills_deals__deal_id__rescue__rescue_id__skills_put",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "rescue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Rescue Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RoleSkillsIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RescueRequestOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/rescue/{rescue_id}/match": {
+   "post": {
+    "tags": [
+     "rescue"
+    ],
+    "summary": "Match Rescue",
+    "description": "Find and rank candidate freelancers to rescue unfinished work in a deal.",
+    "operationId": "match_rescue_deals__deal_id__rescue__rescue_id__match_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "rescue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Rescue Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RescueRequestOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/rescue/{rescue_id}/confirm": {
+   "post": {
+    "tags": [
+     "rescue"
+    ],
+    "summary": "Confirm Rescue Endpoint",
+    "description": "Confirm a matched rescue by selecting an accepted candidate invite.",
+    "operationId": "confirm_rescue_endpoint_deals__deal_id__rescue__rescue_id__confirm_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "rescue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Rescue Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RescueConfirmIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RescueRequestOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/handover": {
+   "get": {
+    "tags": [
+     "rescue"
+    ],
+    "summary": "Get Shared Handover Endpoint",
+    "description": "Get the shared handover pack for a rescued deal (members only).",
+    "operationId": "get_shared_handover_endpoint_deals__deal_id__handover_get",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SharedHandoverOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/rescue/{rescue_id}/invites": {
+   "post": {
+    "tags": [
+     "rescue_invites"
+    ],
+    "summary": "Invite Candidates",
+    "description": "Invite matched candidate freelancers by rank.",
+    "operationId": "invite_candidates_deals__deal_id__rescue__rescue_id__invites_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "rescue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Rescue Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InviteRanksIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/RescueInviteOut"
+         },
+         "title": "Response Invite Candidates Deals  Deal Id  Rescue  Rescue Id  Invites Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "rescue_invites"
+    ],
+    "summary": "Get Rescue Invites",
+    "description": "List all candidate invites for a rescue from the client's perspective.",
+    "operationId": "get_rescue_invites_deals__deal_id__rescue__rescue_id__invites_get",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "rescue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Rescue Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/RescueInviteOut"
+         },
+         "title": "Response Get Rescue Invites Deals  Deal Id  Rescue  Rescue Id  Invites Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deals/{deal_id}/rescue/invites/{invite_id}/withdraw": {
+   "post": {
+    "tags": [
+     "rescue_invites"
+    ],
+    "summary": "Withdraw Rescue Invite",
+    "description": "Withdraw a pending rescue invite.",
+    "operationId": "withdraw_rescue_invite_deals__deal_id__rescue_invites__invite_id__withdraw_post",
+    "parameters": [
+     {
+      "name": "deal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Deal Id"
+      }
+     },
+     {
+      "name": "invite_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Invite Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RescueInviteOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/me/rescue-invites": {
+   "get": {
+    "tags": [
+     "rescue_invites"
+    ],
+    "summary": "Get My Rescue Invites",
+    "description": "List all rescue invites for the authenticated freelancer.",
+    "operationId": "get_my_rescue_invites_me_rescue_invites_get",
+    "parameters": [
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/MyRescueInviteOut"
+         },
+         "title": "Response Get My Rescue Invites Me Rescue Invites Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/me/rescue-invites/{invite_id}/accept": {
+   "post": {
+    "tags": [
+     "rescue_invites"
+    ],
+    "summary": "Accept Rescue Invite",
+    "description": "Accept a pending rescue invite.",
+    "operationId": "accept_rescue_invite_me_rescue_invites__invite_id__accept_post",
+    "parameters": [
+     {
+      "name": "invite_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Invite Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MyRescueInviteOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/me/rescue-invites/{invite_id}/decline": {
+   "post": {
+    "tags": [
+     "rescue_invites"
+    ],
+    "summary": "Decline Rescue Invite",
+    "description": "Decline a pending rescue invite.",
+    "operationId": "decline_rescue_invite_me_rescue_invites__invite_id__decline_post",
+    "parameters": [
+     {
+      "name": "invite_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Invite Id"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MyRescueInviteOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HealthResponse"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AcceptIn": {
+    "properties": {
+     "content_hash": {
+      "type": "string",
+      "title": "Content Hash"
+     }
+    },
+    "type": "object",
+    "required": [
+     "content_hash"
+    ],
+    "title": "AcceptIn",
+    "description": "Schema for accepting a proposed deal version."
+   },
+   "Action": {
+    "type": "string",
+    "enum": [
+     "fund",
+     "submit",
+     "request_revision",
+     "approve",
+     "auto_release",
+     "open_dispute",
+     "resolve_pay",
+     "resolve_refund",
+     "mark_ghosted",
+     "extend",
+     "cancel_refund",
+     "transfer_out",
+     "fund_by_transfer"
+    ],
+    "title": "Action",
+    "description": "Actions that can be taken on a milestone to transition its status."
+   },
+   "ActionIn": {
+    "properties": {
+     "action": {
+      "$ref": "#/components/schemas/Action"
+     }
+    },
+    "type": "object",
+    "required": [
+     "action"
+    ],
+    "title": "ActionIn",
+    "description": "Schema for requesting a milestone state transition action."
+   },
+   "AgentDraftOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/DraftKind"
+     },
+     "status": {
+      "$ref": "#/components/schemas/DraftStatus"
+     },
+     "milestone_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Milestone Id"
+     },
+     "for_user_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "For User Id"
+     },
+     "source": {
+      "$ref": "#/components/schemas/DraftSource"
+     },
+     "content": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Content"
+     },
+     "result_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Result Ref"
+     },
+     "decided_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided At"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "status",
+     "milestone_id",
+     "for_user_id",
+     "source",
+     "content",
+     "result_ref",
+     "decided_at",
+     "created_at"
+    ],
+    "title": "AgentDraftOut",
+    "description": "Schema representing an agent draft."
+   },
+   "AiDocumentKind": {
+    "type": "string",
+    "enum": [
+     "evidence_pack",
+     "breach_notice",
+     "rulebook_check",
+     "submission_check",
+     "handover_pack"
+    ],
+    "title": "AiDocumentKind",
+    "description": "Kind of AI document."
+   },
+   "AiDocumentOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/AiDocumentKind"
+     },
+     "status": {
+      "$ref": "#/components/schemas/AiDocumentStatus"
+     },
+     "milestone_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Milestone Id"
+     },
+     "content": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Content"
+     },
+     "chain_head_hash": {
+      "type": "string",
+      "title": "Chain Head Hash"
+     },
+     "created_by_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created By Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "sent_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sent At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "status",
+     "milestone_id",
+     "content",
+     "chain_head_hash",
+     "created_by_id",
+     "created_at",
+     "sent_at"
+    ],
+    "title": "AiDocumentOut",
+    "description": "Schema representing an AI document (evidence pack or breach notice)."
+   },
+   "AiDocumentStatus": {
+    "type": "string",
+    "enum": [
+     "draft",
+     "sent"
+    ],
+    "title": "AiDocumentStatus",
+    "description": "Lifecycle status of an AI document."
+   },
+   "AssistantRunOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "status": {
+      "$ref": "#/components/schemas/AssistantRunStatus"
+     },
+     "findings": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Findings"
+     },
+     "draft_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Draft Ids"
+     },
+     "outcome": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Outcome"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "status",
+     "findings",
+     "draft_ids",
+     "outcome",
+     "created_at",
+     "finished_at"
+    ],
+    "title": "AssistantRunOut",
+    "description": "Schema representing an AI assistant execution run."
+   },
+   "AssistantRunStatus": {
+    "type": "string",
+    "enum": [
+     "running",
+     "waiting",
+     "done",
+     "nothing_to_do",
+     "failed"
+    ],
+    "title": "AssistantRunStatus",
+    "description": "Lifecycle status of an assistant execution run."
+   },
+   "BalancesOut": {
+    "properties": {
+     "currency": {
+      "$ref": "#/components/schemas/Currency"
+     },
+     "client_wallet": {
+      "type": "integer",
+      "title": "Client Wallet"
+     },
+     "freelancer_wallet": {
+      "type": "integer",
+      "title": "Freelancer Wallet"
+     },
+     "escrow": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "propertyNames": {
+       "format": "uuid"
+      },
+      "type": "object",
+      "title": "Escrow"
+     }
+    },
+    "type": "object",
+    "required": [
+     "currency",
+     "client_wallet",
+     "freelancer_wallet",
+     "escrow"
+    ],
+    "title": "BalancesOut",
+    "description": "Account balances for a deal across wallets and escrow."
+   },
+   "Body_create_milestone_submission_deals__deal_id__milestones__milestone_id__submissions_post": {
+    "properties": {
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "links": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Links"
+     },
+     "files": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "contentMediaType": "application/octet-stream"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Files"
+     }
+    },
+    "type": "object",
+    "title": "Body_create_milestone_submission_deals__deal_id__milestones__milestone_id__submissions_post"
+   },
+   "ChangeLabel": {
+    "type": "string",
+    "enum": [
+     "revision",
+     "new_work"
+    ],
+    "title": "ChangeLabel",
+    "description": "AI classification of whether a requested change is a revision or new work."
+   },
+   "ChangeRequestIn": {
+    "properties": {
+     "milestone_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Milestone Id"
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "milestone_id",
+     "text"
+    ],
+    "title": "ChangeRequestIn",
+    "description": "Schema for requesting a change on a deal milestone."
+   },
+   "ChangeRequestOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "milestone_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Milestone Id"
+     },
+     "requested_by_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Requested By Id"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "status": {
+      "$ref": "#/components/schemas/ChangeRequestStatus"
+     },
+     "ai_label": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ChangeLabel"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ai_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ai Reason"
+     },
+     "ai_confidence": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ai Confidence"
+     },
+     "decided_by_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided By Id"
+     },
+     "decided_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided At"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "ai_error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ai Error"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "milestone_id",
+     "requested_by_id",
+     "text",
+     "status",
+     "ai_label",
+     "ai_reason",
+     "ai_confidence",
+     "decided_by_id",
+     "decided_at",
+     "created_at"
+    ],
+    "title": "ChangeRequestOut",
+    "description": "Schema representing a change request."
+   },
+   "ChangeRequestStatus": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "accepted_revision",
+     "accepted_new_work",
+     "rejected"
+    ],
+    "title": "ChangeRequestStatus",
+    "description": "Lifecycle status of a change request on a contract milestone."
+   },
+   "ChatDraftMilestoneOut": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "done_when": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Done When"
+     },
+     "price": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "evidence": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Evidence"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "done_when"
+    ],
+    "title": "ChatDraftMilestoneOut",
+    "description": "Draft milestone deliverable returned by the chat-to-deal pipeline."
+   },
+   "ChatDraftOut": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "country": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Country"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Currency"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "milestones": {
+      "items": {
+       "$ref": "#/components/schemas/ChatDraftMilestoneOut"
+      },
+      "type": "array",
+      "title": "Milestones"
+     },
+     "missing_info": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Missing Info"
+     },
+     "model": {
+      "type": "string",
+      "title": "Model"
+     },
+     "ai_run_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Ai Run Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "country",
+     "currency",
+     "milestones",
+     "missing_info",
+     "model",
+     "ai_run_id"
+    ],
+    "title": "ChatDraftOut",
+    "description": "Draft contract deal produced from freelance chat export."
+   },
+   "ChatToDealIn": {
+    "properties": {
+     "chat_text": {
+      "type": "string",
+      "maxLength": 60000,
+      "title": "Chat Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "chat_text"
+    ],
+    "title": "ChatToDealIn",
+    "description": "Schema for chat text input to generate a draft deal."
+   },
+   "ClarityCheckIn": {
+    "properties": {
+     "goals": {
+      "items": {
+       "$ref": "#/components/schemas/ClarityGoalIn"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Goals"
+     }
+    },
+    "type": "object",
+    "required": [
+     "goals"
+    ],
+    "title": "ClarityCheckIn",
+    "description": "Input payload containing goals to check for checkability."
+   },
+   "ClarityGoalIn": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "done_when": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Done When"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "done_when"
+    ],
+    "title": "ClarityGoalIn",
+    "description": "Goal deliverable to be evaluated by the Clarity Gate."
+   },
+   "ClarityOut": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "score": {
+      "type": "integer",
+      "title": "Score"
+     },
+     "passed": {
+      "type": "boolean",
+      "title": "Passed"
+     },
+     "problems": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Problems"
+     },
+     "suggested_done_when": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Suggested Done When"
+     },
+     "goal_hash": {
+      "type": "string",
+      "title": "Goal Hash"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "score",
+     "passed",
+     "problems",
+     "suggested_done_when",
+     "goal_hash"
+    ],
+    "title": "ClarityOut",
+    "description": "Clarity check verdict for a single goal."
+   },
+   "ClauseOut": {
+    "properties": {
+     "number": {
+      "type": "integer",
+      "title": "Number"
+     },
+     "type": {
+      "$ref": "#/components/schemas/ClauseType"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "number",
+     "type",
+     "title",
+     "text"
+    ],
+    "title": "ClauseOut",
+    "description": "Schema for contract clause response data."
+   },
+   "ClauseType": {
+    "type": "string",
+    "enum": [
+     "scope",
+     "payment",
+     "revisions",
+     "communication",
+     "deadlines",
+     "abandonment",
+     "handover",
+     "disputes",
+     "required_terms_jp"
+    ],
+    "title": "ClauseType"
+   },
+   "Country": {
+    "type": "string",
+    "enum": [
+     "IN",
+     "JP"
+    ],
+    "title": "Country"
+   },
+   "CreateDealIn": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "country": {
+      "$ref": "#/components/schemas/Country"
+     },
+     "currency": {
+      "$ref": "#/components/schemas/Currency"
+     },
+     "milestones": {
+      "items": {
+       "$ref": "#/components/schemas/MilestoneIn"
+      },
+      "type": "array",
+      "minItems": 1,
+      "title": "Milestones"
+     },
+     "terms": {
+      "$ref": "#/components/schemas/TermsIn"
+     },
+     "freelancer_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Freelancer Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "country",
+     "currency",
+     "milestones",
+     "freelancer_id"
+    ],
+    "title": "CreateDealIn",
+    "description": "Schema for creating a deal specifying freelancer ID."
+   },
+   "Currency": {
+    "type": "string",
+    "enum": [
+     "INR",
+     "JPY"
+    ],
+    "title": "Currency"
+   },
+   "DealDetailOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "country": {
+      "$ref": "#/components/schemas/Country"
+     },
+     "currency": {
+      "$ref": "#/components/schemas/Currency"
+     },
+     "status": {
+      "$ref": "#/components/schemas/DealStatus"
+     },
+     "client_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Client Id"
+     },
+     "freelancer_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Freelancer Id"
+     },
+     "latest_version": {
+      "$ref": "#/components/schemas/VersionOut"
+     },
+     "locked_version_number": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locked Version Number"
+     },
+     "milestones": {
+      "items": {
+       "$ref": "#/components/schemas/MilestoneStateOut"
+      },
+      "type": "array",
+      "title": "Milestones"
+     },
+     "total_price": {
+      "type": "integer",
+      "title": "Total Price"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "country",
+     "currency",
+     "status",
+     "client_id",
+     "freelancer_id",
+     "latest_version",
+     "locked_version_number",
+     "milestones",
+     "total_price"
+    ],
+    "title": "DealDetailOut",
+    "description": "Detailed deal schema including latest version and milestone deliverables."
+   },
+   "DealIn": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "country": {
+      "$ref": "#/components/schemas/Country"
+     },
+     "currency": {
+      "$ref": "#/components/schemas/Currency"
+     },
+     "milestones": {
+      "items": {
+       "$ref": "#/components/schemas/MilestoneIn"
+      },
+      "type": "array",
+      "minItems": 1,
+      "title": "Milestones"
+     },
+     "terms": {
+      "$ref": "#/components/schemas/TermsIn"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "country",
+     "currency",
+     "milestones"
+    ],
+    "title": "DealIn",
+    "description": "Schema for incoming deal creation data."
+   },
+   "DealStatus": {
+    "type": "string",
+    "enum": [
+     "draft",
+     "locked",
+     "completed",
+     "cancelled"
+    ],
+    "title": "DealStatus",
+    "description": "Lifecycle status of a deal."
+   },
+   "DecisionIn": {
+    "properties": {
+     "decision": {
+      "type": "string",
+      "enum": [
+       "accepted_revision",
+       "accepted_new_work",
+       "rejected"
+      ],
+      "title": "Decision"
+     }
+    },
+    "type": "object",
+    "required": [
+     "decision"
+    ],
+    "title": "DecisionIn",
+    "description": "Schema for deciding on a change request."
+   },
+   "DraftApproveIn": {
+    "properties": {
+     "edited_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Edited Text"
+     }
+    },
+    "type": "object",
+    "title": "DraftApproveIn",
+    "description": "Schema for approving an agent draft."
+   },
+   "DraftKind": {
+    "type": "string",
+    "enum": [
+     "reminder",
+     "change_request",
+     "handover_pack"
+    ],
+    "title": "DraftKind",
+    "description": "Supported types of agent drafts."
+   },
+   "DraftRejectIn": {
+    "properties": {
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "title": "DraftRejectIn",
+    "description": "Schema for rejecting an agent draft."
+   },
+   "DraftSource": {
+    "type": "string",
+    "enum": [
+     "agent",
+     "mcp"
+    ],
+    "title": "DraftSource",
+    "description": "Originator source of the draft."
+   },
+   "DraftStatus": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "approved",
+     "rejected"
+    ],
+    "title": "DraftStatus",
+    "description": "Lifecycle status of an agent draft."
+   },
+   "EventOut": {
+    "properties": {
+     "seq": {
+      "type": "integer",
+      "title": "Seq"
+     },
+     "event_type": {
+      "type": "string",
+      "title": "Event Type"
+     },
+     "payload": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Payload"
+     },
+     "actor_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Actor Id"
+     },
+     "prev_hash": {
+      "type": "string",
+      "title": "Prev Hash"
+     },
+     "hash": {
+      "type": "string",
+      "title": "Hash"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "seq",
+     "event_type",
+     "payload",
+     "actor_id",
+     "prev_hash",
+     "hash",
+     "created_at"
+    ],
+    "title": "EventOut",
+    "description": "Cryptographic audit chain event schema."
+   },
+   "EvidencePackIn": {
+    "properties": {
+     "milestone_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Milestone Id"
+     },
+     "focus": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Focus"
+     }
+    },
+    "type": "object",
+    "title": "EvidencePackIn",
+    "description": "Schema for requesting evidence pack creation."
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "HealthResponse": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "const": "ok",
+      "title": "Status"
+     },
+     "env": {
+      "type": "string",
+      "title": "Env"
+     },
+     "version": {
+      "type": "string",
+      "title": "Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "env",
+     "version"
+    ],
+    "title": "HealthResponse",
+    "description": "Health check response schema."
+   },
+   "InviteRanksIn": {
+    "properties": {
+     "ranks": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Ranks"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ranks"
+    ],
+    "title": "InviteRanksIn",
+    "description": "Input payload for inviting candidates by rank."
+   },
+   "InviteStatus": {
+    "type": "string",
+    "enum": [
+     "invited",
+     "accepted",
+     "declined",
+     "expired",
+     "withdrawn"
+    ],
+    "title": "InviteStatus",
+    "description": "Lifecycle status of a rescue invite sent to a candidate."
+   },
+   "McpTokenCreatedOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "prefix": {
+      "type": "string",
+      "title": "Prefix"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+     },
+     "token": {
+      "type": "string",
+      "title": "Token"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "prefix",
+     "expires_at",
+     "token"
+    ],
+    "title": "McpTokenCreatedOut",
+    "description": "Schema returned once upon token creation containing the plain token."
+   },
+   "McpTokenIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "McpTokenIn",
+    "description": "Schema for creating a personal access token."
+   },
+   "McpTokenOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "prefix": {
+      "type": "string",
+      "title": "Prefix"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+     },
+     "revoked_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Revoked At"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "prefix",
+     "created_at",
+     "expires_at",
+     "revoked_at",
+     "active"
+    ],
+    "title": "McpTokenOut",
+    "description": "Schema representing an MCP personal access token metadata."
+   },
+   "MilestoneIn": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "done_when": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "minItems": 1,
+      "title": "Done When"
+     },
+     "price": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Price",
+      "description": "Price in the smallest unit: paise for INR, yen for JPY"
+     },
+     "due_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Due Date"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "done_when",
+     "price",
+     "due_date"
+    ],
+    "title": "MilestoneIn",
+    "description": "Schema for incoming milestone creation data."
+   },
+   "MilestoneStateOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "position": {
+      "type": "integer",
+      "title": "Position"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "price": {
+      "type": "integer",
+      "title": "Price"
+     },
+     "due_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Due Date"
+     },
+     "status": {
+      "$ref": "#/components/schemas/MilestoneStatus"
+     },
+     "revisions_used": {
+      "type": "integer",
+      "title": "Revisions Used"
+     },
+     "has_submission": {
+      "type": "boolean",
+      "title": "Has Submission"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "position",
+     "title",
+     "price",
+     "due_date",
+     "status",
+     "revisions_used",
+     "has_submission"
+    ],
+    "title": "MilestoneStateOut",
+    "description": "Schema representing live milestone state within a deal."
+   },
+   "MilestoneStatus": {
+    "type": "string",
+    "enum": [
+     "draft",
+     "funded",
+     "submitted",
+     "revision",
+     "paid",
+     "disputed",
+     "ghosted",
+     "refunded",
+     "transferred"
+    ],
+    "title": "MilestoneStatus",
+    "description": "Where a milestone is. Allowed moves between states are decided in M3 (state machine)."
+   },
+   "MyRescueInviteOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "rescue_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Rescue Id"
+     },
+     "deal_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Deal Id"
+     },
+     "rank": {
+      "type": "integer",
+      "title": "Rank"
+     },
+     "status": {
+      "$ref": "#/components/schemas/InviteStatus"
+     },
+     "brief": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Brief"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+     },
+     "answered_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answered At"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "revealed": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Revealed"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "rescue_id",
+     "deal_id",
+     "rank",
+     "status",
+     "brief",
+     "expires_at",
+     "created_at"
+    ],
+    "title": "MyRescueInviteOut",
+    "description": "Freelancer view of a rescue invite."
+   },
+   "ProfileIn": {
+    "properties": {
+     "headline": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Headline"
+     },
+     "skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Skills"
+     },
+     "languages": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Languages"
+     },
+     "currency": {
+      "$ref": "#/components/schemas/Currency"
+     },
+     "rate_min": {
+      "type": "integer",
+      "exclusiveMinimum": 0.0,
+      "title": "Rate Min"
+     },
+     "rate_max": {
+      "type": "integer",
+      "exclusiveMinimum": 0.0,
+      "title": "Rate Max"
+     },
+     "available_from": {
+      "type": "string",
+      "format": "date",
+      "title": "Available From"
+     },
+     "hours_per_week": {
+      "type": "integer",
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Hours Per Week"
+     },
+     "bio": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bio"
+     },
+     "open_to_rescue": {
+      "type": "boolean",
+      "title": "Open To Rescue",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "headline",
+     "skills",
+     "languages",
+     "currency",
+     "rate_min",
+     "rate_max",
+     "available_from",
+     "hours_per_week"
+    ],
+    "title": "ProfileIn",
+    "description": "Input payload for creating or updating a freelancer profile."
+   },
+   "ProfileOut": {
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "User Id"
+     },
+     "headline": {
+      "type": "string",
+      "title": "Headline"
+     },
+     "skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Skills"
+     },
+     "languages": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Languages"
+     },
+     "currency": {
+      "$ref": "#/components/schemas/Currency"
+     },
+     "rate_min": {
+      "type": "integer",
+      "title": "Rate Min"
+     },
+     "rate_max": {
+      "type": "integer",
+      "title": "Rate Max"
+     },
+     "available_from": {
+      "type": "string",
+      "format": "date",
+      "title": "Available From"
+     },
+     "hours_per_week": {
+      "type": "integer",
+      "title": "Hours Per Week"
+     },
+     "bio": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bio"
+     },
+     "open_to_rescue": {
+      "type": "boolean",
+      "title": "Open To Rescue"
+     },
+     "embedding_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Embedding Model"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "searchable": {
+      "type": "boolean",
+      "title": "Searchable"
+     },
+     "trust": {
+      "$ref": "#/components/schemas/TrustFactsOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "user_id",
+     "headline",
+     "skills",
+     "languages",
+     "currency",
+     "rate_min",
+     "rate_max",
+     "available_from",
+     "hours_per_week",
+     "bio",
+     "open_to_rescue",
+     "embedding_model",
+     "updated_at",
+     "searchable",
+     "trust"
+    ],
+    "title": "ProfileOut",
+    "description": "Freelancer profile response schema."
+   },
+   "RescueConfirmIn": {
+    "properties": {
+     "invite_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Invite Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "invite_id"
+    ],
+    "title": "RescueConfirmIn",
+    "description": "Input payload for confirming a rescue with an accepted invite."
+   },
+   "RescueInviteOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "rescue_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Rescue Id"
+     },
+     "deal_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Deal Id"
+     },
+     "rank": {
+      "type": "integer",
+      "title": "Rank"
+     },
+     "status": {
+      "$ref": "#/components/schemas/InviteStatus"
+     },
+     "headline": {
+      "type": "string",
+      "title": "Headline"
+     },
+     "skills": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Skills"
+     },
+     "display_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Name"
+     },
+     "answered_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answered At"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "rescue_id",
+     "deal_id",
+     "rank",
+     "status",
+     "headline",
+     "skills",
+     "expires_at",
+     "created_at"
+    ],
+    "title": "RescueInviteOut",
+    "description": "Client view of a rescue invite."
+   },
+   "RescueRequestOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "deal_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Deal Id"
+     },
+     "created_by_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Created By Id"
+     },
+     "status": {
+      "$ref": "#/components/schemas/RescueStatus"
+     },
+     "role": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Role"
+     },
+     "candidates": {
+      "anyOf": [
+       {},
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Candidates"
+     },
+     "ai_run_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ai Run Id"
+     },
+     "new_deal_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "New Deal Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "deal_id",
+     "created_by_id",
+     "status",
+     "role",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "RescueRequestOut",
+    "description": "Schema representing a rescue request."
+   },
+   "RescueStatus": {
+    "type": "string",
+    "enum": [
+     "draft",
+     "matched",
+     "closed",
+     "confirmed"
+    ],
+    "title": "RescueStatus",
+    "description": "Lifecycle status of a rescue request."
+   },
+   "RoleSkillsIn": {
+    "properties": {
+     "skills": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "3d-modeling",
+        "api-design",
+        "aws",
+        "blog-writing",
+        "brand-identity",
+        "copywriting",
+        "data-analysis",
+        "devops",
+        "django",
+        "expo",
+        "fastapi",
+        "figma",
+        "html-css",
+        "illustration",
+        "logo-design",
+        "machine-learning",
+        "mobile-android",
+        "mobile-ios",
+        "motion-graphics",
+        "music-production",
+        "node",
+        "photography",
+        "postgres",
+        "python",
+        "qa-testing",
+        "react",
+        "react-native",
+        "seo",
+        "shopify",
+        "social-media",
+        "technical-writing",
+        "translation-en-hi",
+        "translation-en-ja",
+        "typescript",
+        "ui-design",
+        "ux-research",
+        "video-editing",
+        "vue",
+        "web-frontend",
+        "wordpress"
+       ]
+      },
+      "type": "array",
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Skills"
+     }
+    },
+    "type": "object",
+    "required": [
+     "skills"
+    ],
+    "title": "RoleSkillsIn",
+    "description": "Input payload for setting rescue role skills."
+   },
+   "SharedHandoverOut": {
+    "properties": {
+     "agreed": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Agreed"
+     },
+     "files_shared": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Files Shared"
+     },
+     "links_shared": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Links Shared"
+     },
+     "summary": {
+      "items": {},
+      "type": "array",
+      "title": "Summary"
+     }
+    },
+    "type": "object",
+    "title": "SharedHandoverOut",
+    "description": "Shared handover pack response for a rescued deal."
+   },
+   "SubmissionCheckIn": {
+    "properties": {
+     "submission_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Submission Id"
+     }
+    },
+    "type": "object",
+    "title": "SubmissionCheckIn",
+    "description": "Schema for requesting milestone submission check."
+   },
+   "SubmissionFileOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "filename": {
+      "type": "string",
+      "title": "Filename"
+     },
+     "content_type": {
+      "type": "string",
+      "title": "Content Type"
+     },
+     "size_bytes": {
+      "type": "integer",
+      "title": "Size Bytes"
+     },
+     "sha256": {
+      "type": "string",
+      "title": "Sha256"
+     },
+     "text_status": {
+      "$ref": "#/components/schemas/TextStatus"
+     },
+     "page_count": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Page Count"
+     },
+     "text_chars": {
+      "type": "integer",
+      "title": "Text Chars",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "filename",
+     "content_type",
+     "size_bytes",
+     "sha256",
+     "text_status"
+    ],
+    "title": "SubmissionFileOut",
+    "description": "Schema representing a delivered submission file without bytes or full text."
+   },
+   "SubmissionOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "milestone_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Milestone Id"
+     },
+     "round": {
+      "type": "integer",
+      "title": "Round"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "links": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Links"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "files": {
+      "items": {
+       "$ref": "#/components/schemas/SubmissionFileOut"
+      },
+      "type": "array",
+      "title": "Files"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "milestone_id",
+     "round",
+     "created_at"
+    ],
+    "title": "SubmissionOut",
+    "description": "Schema representing a milestone submission."
+   },
+   "TermsIn": {
+    "properties": {
+     "revisions_per_milestone": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Revisions Per Milestone"
+     },
+     "auto_release_days": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Auto Release Days"
+     },
+     "reply_within_working_days": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reply Within Working Days"
+     },
+     "check_in_every_days": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Check In Every Days"
+     },
+     "abandonment_grace_days": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Abandonment Grace Days"
+     },
+     "payment_due_max_days": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Payment Due Max Days"
+     }
+    },
+    "type": "object",
+    "title": "TermsIn",
+    "description": "Schema for configurable contract terms input."
+   },
+   "TextStatus": {
+    "type": "string",
+    "enum": [
+     "ok",
+     "no_text",
+     "truncated",
+     "unreadable"
+    ],
+    "title": "TextStatus",
+    "description": "Text extraction status for a submitted file."
+   },
+   "TopUpIn": {
+    "properties": {
+     "amount": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Amount",
+      "description": "Price in the smallest unit: paise for INR, yen for JPY"
+     }
+    },
+    "type": "object",
+    "required": [
+     "amount"
+    ],
+    "title": "TopUpIn",
+    "description": "Schema for topping up client funds for a deal."
+   },
+   "TrustFactsOut": {
+    "properties": {
+     "completed_milestones": {
+      "type": "integer",
+      "title": "Completed Milestones"
+     },
+     "on_time_percent": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "On Time Percent"
+     },
+     "deals_abandoned": {
+      "type": "integer",
+      "title": "Deals Abandoned"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "new",
+       "has_history"
+      ],
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "completed_milestones",
+     "on_time_percent",
+     "deals_abandoned",
+     "status"
+    ],
+    "title": "TrustFactsOut",
+    "description": "Trust facts summarizing a freelancer's completed and on-time work."
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "VersionOut": {
+    "properties": {
+     "number": {
+      "type": "integer",
+      "title": "Number"
+     },
+     "content_hash": {
+      "type": "string",
+      "title": "Content Hash"
+     },
+     "content": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Content"
+     },
+     "proposed_by_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Proposed By Id"
+     },
+     "proposed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Proposed At"
+     },
+     "client_accepted_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Client Accepted At"
+     },
+     "freelancer_accepted_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Freelancer Accepted At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "number",
+     "content_hash",
+     "content",
+     "proposed_by_id",
+     "proposed_at",
+     "client_accepted_at",
+     "freelancer_accepted_at"
+    ],
+    "title": "VersionOut",
+    "description": "Schema representing a contract version."
+   }
+  }
+ }
+}
