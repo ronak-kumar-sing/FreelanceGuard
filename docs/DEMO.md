@@ -100,6 +100,9 @@ Rescue notes:
   contract. This is an open design question for Jyoti (clean the text at confirm, or keep the
   contract exactly as agreed).
 - The AI handover summary can state a wrong status (a known M7 issue in PROGRESS).
+  Say: "The summary is AI-written and can be wrong; the agreed milestones and files below it come
+  from code."
+- If a page shows plain unstyled text right after starting the web server, reload the browser once.
 
 ### Small things to know (checked in the browser on 2026-11-27)
 

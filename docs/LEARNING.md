@@ -142,3 +142,20 @@ Quiz:
 1. Why must the "Approve and pay" rule live in the backend, not in the app?
 2. What would go wrong if the API allowed CORS from every origin while using cookie login?
 3. Why is the line "Story length: about 200 words" in the good sample a weakness of the checker?
+
+## M9 — Rescue in the app
+
+- **Time-based rules need prepared data.** Abandonment needs days of silence, so the demo seed
+  builds a deal through the real services and back-dates its events. `created_at` is not in the
+  event hash, so the chain still verifies (D20).
+- **Be honest about who wrote what.** The match line says "Why (rule)" when code wrote it, and
+  "Why (AI)" only when the AI did.
+- **Every AI output that leaves the client needs a click.** The Handover Pack is an AI draft. The
+  new freelancer sees it only after the client presses "Approve and share".
+- **Money moves at the lock, not at confirm.** The escrow moves from the old deal to the new one in
+  the same transaction as the lock, and it still adds up to zero.
+
+Quiz:
+1. Why does the demo seed back-date events instead of changing the system clock?
+2. Why did we keep the attack line in the new contract (D21), and what is the clean fix?
+3. Which three human clicks happen in a rescue before any money moves?

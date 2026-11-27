@@ -320,3 +320,14 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   time parameter). The seed refuses to run when `app_env` is prod.
 - **Why it is acceptable:** it is fake demo data on a laptop, and existing tests already
   back-date events the same way. It must never be used on real data.
+
+## D21 — A rescue contract keeps the original milestone text (2026-11-28)
+
+- **Context:** At confirm, the new contract copies the unfinished milestones word for word. In the
+  demo deal that includes the client's email and a fake attack line. The new freelancer is
+  revealed by then, so names and contacts are allowed, but the attack line is carried along.
+- **Decision (Claude, under Jyoti's "take decisions and complete it"):** keep the text exactly as
+  the client agreed. Code must not silently rewrite contract text. The attack line is inert text
+  for people; the Submission Checker still removes such lines before any AI reads a delivery.
+- **To revisit with Jyoti:** let the client edit the new contract before confirming (a proper new
+  version), which is the clean fix.
