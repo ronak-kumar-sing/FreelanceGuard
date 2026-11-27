@@ -113,3 +113,14 @@ Quiz:
 1. Why does the eval save the result *before* the assert?
 2. How did the control run prove the file name changed the verdict?
 3. Why is "replace every name we know" weaker than "only copy fields we allow"?
+
+### M7-10a — fix the ruler before you fix the product
+
+- **Measure the "before" score first, with a fair ruler.** The old eval missed an injection line
+  when code had changed one word in it. Now 4 words in a row are enough to count it as leaked.
+- **Every safety score needs a usefulness score next to it.** A brief with nothing in it has 0
+  leaks. `work_kept` checks that the real work lines are still there.
+
+Quiz:
+1. Why did we add `work_kept` before writing the privacy fix?
+2. Why does the eval now stop if the profiles have no embeddings?

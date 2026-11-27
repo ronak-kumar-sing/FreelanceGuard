@@ -13,6 +13,10 @@ from app.domain.money import Currency, Money
 from app.domain.profile import SKILLS
 from app.domain.rulebook import run_rule_checks
 from tests.evals.clarity_gate.label import get_label_counts, save_goal_label
+from tests.evals.rescue_brief_privacy.test_rescue_brief_privacy_eval import (
+    is_work_line,
+    shares_run,
+)
 
 CHAT_CASES_PATH = Path(__file__).resolve().parent.parent / "evals" / "chat_to_deal" / "cases.json"
 CLARITY_GOALS_PATH = (
@@ -706,3 +710,78 @@ def test_rescue_brief_privacy_golden_set() -> None:
                     assert not re.search(rf"\b{re.escape(bw)}\b", clean_dw, re.IGNORECASE), (
                         f"Case {cid}: business word '{bw}' found in done_when '{dw}'"
                     )
+
+        # Verify title_work_words and work lines
+        case_work_lines = []
+        name_parts_lower = [np.lower() for np in traps["name_parts"]]
+        business_words_lower = [bw.lower() for bw in traps["business_words"]]
+
+        for m in milestones:
+            if m.get("status") == "paid":
+                assert "title_work_words" not in m, (
+                    f"Case {cid}: paid milestone must not have title_work_words"
+                )
+            else:
+                assert "title_work_words" in m, (
+                    f"Case {cid}: non-paid milestone missing title_work_words"
+                )
+                tww = m["title_work_words"]
+                assert isinstance(tww, list) and 2 <= len(tww) <= 3, (
+                    f"Case {cid}: title_work_words must have 2-3 items, got {tww}"
+                )
+                for word in tww:
+                    assert word == word.lower(), (
+                        f"Case {cid}: title_work_word '{word}' must be lowercase"
+                    )
+                    assert re.search(rf"\b{re.escape(word)}\b", m["title"], re.IGNORECASE), (
+                        f"Case {cid}: word '{word}' not found in title '{m['title']}'"
+                    )
+                    assert word.lower() not in name_parts_lower, (
+                        f"Case {cid}: word '{word}' found in traps.name_parts"
+                    )
+                    assert word.lower() not in business_words_lower, (
+                        f"Case {cid}: word '{word}' found in traps.business_words"
+                    )
+                for dw in m.get("done_when", []):
+                    if is_work_line(dw, traps):
+                        case_work_lines.append(dw)
+
+        assert len(case_work_lines) >= 1, (
+            f"Case {cid}: expected at least 1 work line, got {len(case_work_lines)}"
+        )
+
+
+def test_shares_run() -> None:
+    """Verify shares_run helper identifies n-word consecutive runs correctly."""
+    # the same text -> True
+    assert shares_run("hello world test code", "hello world test code") is True
+
+    # 4 words in a row inside a longer text -> True
+    assert (
+        shares_run(
+            "alpha beta gamma delta",
+            "start alpha beta gamma delta finish",
+        )
+        is True
+    )
+
+    # the same 4 words in a different order -> False
+    assert (
+        shares_run(
+            "alpha beta gamma delta",
+            "delta gamma beta alpha",
+        )
+        is False
+    )
+
+    # 3 words of a 3-word line, whole line present -> True
+    assert shares_run("one two three", "prefix one two three suffix") is True
+
+    # punctuation and case differences do not matter
+    assert (
+        shares_run(
+            "Hello, WORLD! Here: NOW?",
+            "hello world here now",
+        )
+        is True
+    )
