@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dealguard-web",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd apps/mobile && CI=1 NODE_OPTIONS=--max-old-space-size=6144 npx expo start --web --port 8081 --clear"],
+      "port": 8081
+    }
+  ]
+}
