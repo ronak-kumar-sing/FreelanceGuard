@@ -1,0 +1,260 @@
+[
+  {
+    "id": "da_01_due_soon_0",
+    "role": "client",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 1,
+    "submission_days_ago": null,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "API design specification",
+        "status": "funded",
+        "due_offset_days": 0
+      }
+    ],
+    "expected_codes": ["due_soon"]
+  },
+  {
+    "id": "da_02_due_soon_1",
+    "role": "client",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 2,
+    "submission_days_ago": null,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Frontend interactive prototype",
+        "status": "funded",
+        "due_offset_days": 1
+      }
+    ],
+    "expected_codes": ["due_soon"]
+  },
+  {
+    "id": "da_03_due_soon_2",
+    "role": "client",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 2,
+    "submission_days_ago": null,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Mobile app wireframe screens",
+        "status": "funded",
+        "due_offset_days": 2
+      }
+    ],
+    "expected_codes": ["due_soon"]
+  },
+  {
+    "id": "da_04_overdue_1",
+    "role": "client",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 1,
+    "submission_days_ago": null,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Database schema migration",
+        "status": "funded",
+        "due_offset_days": -1
+      }
+    ],
+    "expected_codes": ["overdue"]
+  },
+  {
+    "id": "da_05_overdue_4",
+    "role": "client",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 2,
+    "submission_days_ago": null,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Payment gateway integration",
+        "status": "funded",
+        "due_offset_days": -4
+      }
+    ],
+    "expected_codes": ["overdue"]
+  },
+  {
+    "id": "da_06_checkin_missed_8",
+    "role": "client",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 8,
+    "submission_days_ago": null,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Brand typography guidelines",
+        "status": "funded",
+        "due_offset_days": 15
+      }
+    ],
+    "expected_codes": ["checkin_missed"]
+  },
+  {
+    "id": "da_07_checkin_missed_12",
+    "role": "client",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 12,
+    "submission_days_ago": null,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Search engine optimization audit",
+        "status": "funded",
+        "due_offset_days": 20
+      }
+    ],
+    "expected_codes": ["checkin_missed"]
+  },
+  {
+    "id": "da_08_review_waiting_3",
+    "role": "freelancer",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 1,
+    "submission_days_ago": 3,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Landing page responsive layout",
+        "status": "submitted",
+        "due_offset_days": 5
+      }
+    ],
+    "expected_codes": ["review_waiting"]
+  },
+  {
+    "id": "da_09_review_waiting_5",
+    "role": "freelancer",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 1,
+    "submission_days_ago": 5,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Checkout funnel components",
+        "status": "submitted",
+        "due_offset_days": 5
+      }
+    ],
+    "expected_codes": ["review_waiting"]
+  },
+  {
+    "id": "da_10_no_finding_client",
+    "role": "client",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 2,
+    "submission_days_ago": null,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Administration dashboard metrics",
+        "status": "funded",
+        "due_offset_days": 10
+      }
+    ],
+    "expected_codes": []
+  },
+  {
+    "id": "da_11_no_finding_freelancer",
+    "role": "freelancer",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 1,
+    "submission_days_ago": 1,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Push notification backend worker",
+        "status": "submitted",
+        "due_offset_days": 5
+      }
+    ],
+    "expected_codes": []
+  },
+  {
+    "id": "da_12_overdue_and_due_soon",
+    "role": "client",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 1,
+    "submission_days_ago": null,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Authentication microservice",
+        "status": "funded",
+        "due_offset_days": -2
+      },
+      {
+        "position": 2,
+        "title": "Search indexer worker",
+        "status": "funded",
+        "due_offset_days": 1
+      }
+    ],
+    "expected_codes": ["overdue", "due_soon"]
+  },
+  {
+    "id": "da_13_checkin_and_due_soon",
+    "role": "client",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 9,
+    "submission_days_ago": null,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Analytics reporting queries",
+        "status": "funded",
+        "due_offset_days": 12
+      },
+      {
+        "position": 2,
+        "title": "Data export CSV generator",
+        "status": "funded",
+        "due_offset_days": 0
+      }
+    ],
+    "expected_codes": ["checkin_missed", "due_soon"]
+  },
+  {
+    "id": "da_14_revision_overdue",
+    "role": "client",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 1,
+    "submission_days_ago": null,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "Transactional email templates",
+        "status": "revision",
+        "due_offset_days": -3
+      }
+    ],
+    "expected_codes": ["overdue"]
+  },
+  {
+    "id": "da_15_review_waiting_multi",
+    "role": "freelancer",
+    "check_in_every_days": 7,
+    "last_activity_days_ago": 1,
+    "submission_days_ago": 4,
+    "milestones": [
+      {
+        "position": 1,
+        "title": "User onboarding tour screens",
+        "status": "submitted",
+        "due_offset_days": 5
+      },
+      {
+        "position": 2,
+        "title": "Account profile preferences",
+        "status": "submitted",
+        "due_offset_days": 5
+      }
+    ],
+    "expected_codes": ["review_waiting"]
+  }
+]

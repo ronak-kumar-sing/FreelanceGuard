@@ -1,0 +1,19 @@
+{
+  "failures": [],
+  "feature": "deal_assistant",
+  "git_sha": "8bf9c71",
+  "judge_model": null,
+  "metrics": {
+    "ai_text_share": 0.15384615384615385,
+    "draft_rate": 1.0,
+    "findings_accuracy": 1.0,
+    "grammar_issues": 0.0,
+    "wrong_facts": 0.0
+  },
+  "model": "ollama/qwen3:4b",
+  "n_cases": 15,
+  "notes": "",
+  "primary": "draft_rate",
+  "prompt_version": "v3",
+  "run_at": "2026-11-26T22:05:14.628771+00:00"
+}

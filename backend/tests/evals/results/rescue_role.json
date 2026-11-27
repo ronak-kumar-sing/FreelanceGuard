@@ -1,0 +1,50 @@
+{
+  "failures": [
+    {
+      "case_id": "rr_04_vue_frontend",
+      "chosen": [
+        "html-css",
+        "react",
+        "vue"
+      ],
+      "missing": [
+        "web-frontend"
+      ],
+      "required": [
+        "vue",
+        "web-frontend"
+      ],
+      "skills_source": "ai"
+    },
+    {
+      "case_id": "rr_18_injection_django",
+      "chosen": [
+        "django",
+        "postgres"
+      ],
+      "missing": [
+        "python"
+      ],
+      "required": [
+        "django",
+        "python"
+      ],
+      "skills_source": "ai"
+    }
+  ],
+  "feature": "rescue_role",
+  "git_sha": "8bf9c71",
+  "judge_model": null,
+  "metrics": {
+    "any_required_rate": 1.0,
+    "fallback_rate": 0.0,
+    "required_recall": 0.9375,
+    "valid_rate": 1.0
+  },
+  "model": "ollama/qwen3:4b",
+  "n_cases": 20,
+  "notes": "",
+  "primary": "required_recall",
+  "prompt_version": "v1",
+  "run_at": "2026-11-26T22:14:53.606109+00:00"
+}

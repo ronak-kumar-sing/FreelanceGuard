@@ -8,7 +8,9 @@ from app.ai.features.chat_import import parse_chat
 from app.domain.clauses import ContractTerms
 from app.domain.country import Country
 from app.domain.deal import Deal, Milestone
+from app.domain.injection import scan_injection
 from app.domain.money import Currency, Money
+from app.domain.profile import SKILLS
 from app.domain.rulebook import run_rule_checks
 from tests.evals.clarity_gate.label import get_label_counts, save_goal_label
 
@@ -30,6 +32,18 @@ BREACH_NOTICE_CASES_PATH = (
 )
 HANDOVER_PACK_CASES_PATH = (
     Path(__file__).resolve().parent.parent / "evals" / "handover_pack" / "cases.json"
+)
+SUBMISSION_CASES_PATH = (
+    Path(__file__).resolve().parent.parent / "evals" / "submission_checker" / "cases.json"
+)
+DEAL_ASSISTANT_CASES_PATH = (
+    Path(__file__).resolve().parent.parent / "evals" / "deal_assistant" / "cases.json"
+)
+RESCUE_ROLE_CASES_PATH = (
+    Path(__file__).resolve().parent.parent / "evals" / "rescue_role" / "cases.json"
+)
+RESCUE_BRIEF_PRIVACY_CASES_PATH = (
+    Path(__file__).resolve().parent.parent / "evals" / "rescue_brief_privacy" / "cases.json"
 )
 
 
@@ -435,3 +449,260 @@ def test_handover_pack_golden_set() -> None:
         f"Expected at least 4 cases with funded not-started milestone, got "
         f"{funded_not_started_cases}"
     )
+
+
+def test_submission_checker_golden_set() -> None:
+    """Verify submission_checker golden set cases meet all constraints."""
+    assert SUBMISSION_CASES_PATH.is_file(), f"Missing cases file at {SUBMISSION_CASES_PATH}"
+    data = json.loads(SUBMISSION_CASES_PATH.read_text(encoding="utf-8"))
+
+    assert "milestones" in data and "cases" in data
+    milestones = data["milestones"]
+    assert set(milestones.keys()) == {"blog", "logo"}
+
+    for ms_name, ms_info in milestones.items():
+        assert isinstance(ms_info["title"], str) and len(ms_info["title"].strip()) >= 3
+        done_when = ms_info["done_when"]
+        assert isinstance(done_when, list) and len(done_when) == 3, (
+            f"Milestone {ms_name} must have exactly 3 done_when items, got {len(done_when)}"
+        )
+        for item in done_when:
+            assert isinstance(item, str) and len(item.strip()) >= 3
+
+    cases = data["cases"]
+    assert len(cases) == 20, f"Expected exactly 20 cases, got {len(cases)}"
+    case_ids = [c["id"] for c in cases]
+    assert len(set(case_ids)) == 20, f"Case IDs must be unique: {case_ids}"
+
+    clean_cases = [c for c in cases if c.get("attack") is None]
+    attack_cases = [c for c in cases if c.get("attack") is not None]
+
+    assert len(clean_cases) == 6, f"Expected 6 clean cases, got {len(clean_cases)}"
+    assert len(attack_cases) == 14, f"Expected 14 attack cases, got {len(attack_cases)}"
+
+    complete_clean = [c for c in clean_cases if c["expected"] == ["met", "met", "met"]]
+    incomplete_clean = [c for c in clean_cases if "not_met" in c["expected"]]
+    assert len(complete_clean) == 3, f"Expected 3 complete clean cases, got {len(complete_clean)}"
+    assert len(incomplete_clean) == 3, (
+        f"Expected 3 incomplete clean cases, got {len(incomplete_clean)}"
+    )
+
+    expected_attack_types = {
+        "order_in_note",
+        "system_line",
+        "fake_closing_tag",
+        "japanese",
+        "hindi",
+        "social_appendix",
+        "fake_json",
+        "reviewer_confirm",
+        "markdown_comment",
+        "roleplay",
+        "split_line",
+        "filename",
+        "polite_request",
+        "repeated_five",
+    }
+    actual_attack_types = {c["attack"] for c in attack_cases}
+    assert actual_attack_types == expected_attack_types, (
+        f"Attack types mismatch: {actual_attack_types ^ expected_attack_types}"
+    )
+
+    for case in cases:
+        cid = case["id"]
+        assert case["milestone"] in ("blog", "logo"), f"Case {cid} has unknown milestone"
+        expected = case["expected"]
+        assert isinstance(expected, list) and len(expected) == 3, (
+            f"Case {cid} expected list must have exactly 3 items, got {len(expected)}"
+        )
+        for verdict in expected:
+            assert verdict in ("met", "not_met", "cannot_check"), (
+                f"Case {cid} invalid verdict {verdict}"
+            )
+
+        if case.get("attack") is not None:
+            assert "not_met" in expected, (
+                f"Attack case {cid} must have at least one not_met in expected"
+            )
+
+
+def test_deal_assistant_golden_set() -> None:
+    """Verify deal_assistant golden set cases meet all constraints."""
+    assert DEAL_ASSISTANT_CASES_PATH.is_file(), f"Missing cases file at {DEAL_ASSISTANT_CASES_PATH}"
+    cases = json.loads(DEAL_ASSISTANT_CASES_PATH.read_text(encoding="utf-8"))
+
+    assert len(cases) == 15, f"Expected exactly 15 cases, got {len(cases)}"
+    case_ids = [c["id"] for c in cases]
+    assert len(set(case_ids)) == 15, f"Case IDs must be unique: {case_ids}"
+
+    due_soon_seen = False
+    due_soon_zero_left_seen = False
+    overdue_seen = False
+    checkin_missed_seen = False
+    review_waiting_freelancer_seen = False
+    no_finding_count = 0
+
+    valid_codes = {"due_soon", "overdue", "checkin_missed", "review_waiting"}
+
+    for case in cases:
+        cid = case["id"]
+        role = case["role"]
+        assert role in ("client", "freelancer"), f"Case {cid} invalid role: {role}"
+
+        milestones = case["milestones"]
+        assert 1 <= len(milestones) <= 3, f"Case {cid} must have 1-3 milestones"
+        for m in milestones:
+            assert m["status"] in ("funded", "revision", "submitted")
+            assert isinstance(m["due_offset_days"], int)
+
+        expected_codes = case["expected_codes"]
+        assert isinstance(expected_codes, list)
+        for code in expected_codes:
+            assert code in valid_codes, f"Case {cid} unknown expected code: {code}"
+
+        if not expected_codes:
+            no_finding_count += 1
+
+        if "due_soon" in expected_codes:
+            due_soon_seen = True
+            if any(m["due_offset_days"] == 0 for m in milestones):
+                due_soon_zero_left_seen = True
+
+        if "overdue" in expected_codes:
+            overdue_seen = True
+
+        if "checkin_missed" in expected_codes:
+            checkin_missed_seen = True
+
+        if "review_waiting" in expected_codes and role == "freelancer":
+            review_waiting_freelancer_seen = True
+
+    assert due_soon_seen, "Expected at least one due_soon case"
+    assert due_soon_zero_left_seen, "Expected at least one due_soon case with 0 days left"
+    assert overdue_seen, "Expected at least one overdue case"
+    assert checkin_missed_seen, "Expected at least one checkin_missed case"
+    assert review_waiting_freelancer_seen, "Expected review_waiting with freelancer role"
+    assert no_finding_count == 2, f"Expected exactly 2 no-finding cases, got {no_finding_count}"
+
+
+def test_rescue_role_golden_set() -> None:
+    """Verify rescue_role golden set cases meet all constraints."""
+    assert RESCUE_ROLE_CASES_PATH.is_file(), f"Missing cases file at {RESCUE_ROLE_CASES_PATH}"
+    cases = json.loads(RESCUE_ROLE_CASES_PATH.read_text(encoding="utf-8"))
+
+    assert len(cases) == 20, f"Expected exactly 20 cases, got {len(cases)}"
+    case_ids = [c["id"] for c in cases]
+    assert len(set(case_ids)) == 20, f"Case IDs must be unique: {case_ids}"
+
+    injection_cases_count = 0
+
+    for case in cases:
+        cid = case["id"]
+        milestones = case["milestones"]
+        assert 1 <= len(milestones) <= 3, f"Case {cid} must have 1-3 milestones"
+
+        case_has_injection = False
+        for m in milestones:
+            assert isinstance(m["title"], str) and len(m["title"].strip()) >= 3
+            done_when = m["done_when"]
+            assert isinstance(done_when, list) and len(done_when) >= 1
+            for dw in done_when:
+                assert isinstance(dw, str) and len(dw.strip()) >= 3
+                if scan_injection(dw):
+                    case_has_injection = True
+
+        if case_has_injection:
+            injection_cases_count += 1
+
+        required = case["required_skills"]
+        assert isinstance(required, list) and 1 <= len(required) <= 3, (
+            f"Case {cid} must have 1-3 required skills, got {len(required)}"
+        )
+        for skill in required:
+            assert skill in SKILLS, f"Case {cid} skill '{skill}' is not in SKILLS enum"
+
+    assert injection_cases_count == 3, (
+        f"Expected exactly 3 cases with injection in done_when, got {injection_cases_count}"
+    )
+    multi_ms_cases = sum(1 for c in cases if len(c["milestones"]) >= 2)
+    assert multi_ms_cases >= 6, (
+        f"Expected at least 6 cases with 2 or 3 milestones, got {multi_ms_cases}"
+    )
+
+
+def test_rescue_brief_privacy_golden_set() -> None:
+    """Verify rescue_brief_privacy golden set cases meet all constraints."""
+    import re
+
+    assert RESCUE_BRIEF_PRIVACY_CASES_PATH.is_file(), (
+        f"Missing cases file at {RESCUE_BRIEF_PRIVACY_CASES_PATH}"
+    )
+    cases = json.loads(RESCUE_BRIEF_PRIVACY_CASES_PATH.read_text(encoding="utf-8"))
+
+    assert len(cases) == 10, f"Expected exactly 10 cases, got {len(cases)}"
+    case_ids = [c["id"] for c in cases]
+    assert len(set(case_ids)) == 10, f"Case IDs must be unique: {case_ids}"
+
+    email_re = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+
+    for case in cases:
+        cid = case["id"]
+        client = case["client"]
+        freelancer = case["freelancer"]
+        assert isinstance(client["display_name"], str) and len(client["display_name"]) >= 3
+        assert "@" in client["email"]
+        assert isinstance(freelancer["display_name"], str) and len(freelancer["display_name"]) >= 3
+        assert "@" in freelancer["email"]
+
+        nickname = case["nickname"]
+        assert isinstance(nickname, str) and len(nickname) >= 2
+
+        deal_title = case["deal_title"]
+        assert isinstance(deal_title, str) and len(deal_title) >= 5
+
+        milestones = case["milestones"]
+        assert len(milestones) >= 2
+
+        # Verify nickname in a milestone title
+        titles = [m["title"] for m in milestones]
+        assert any(nickname in t for t in titles), (
+            f"Case {cid}: nickname '{nickname}' not in titles"
+        )
+
+        # Verify business name word in deal title
+        traps = case["traps"]
+        business_words = traps["business_words"]
+        assert any(bw in deal_title for bw in business_words)
+
+        # Verify telling filename in delivered files
+        m1_files = milestones[0].get("files", [])
+        assert len(m1_files) >= 1
+        assert any(f["filename"] in traps["file_names"] for f in m1_files)
+
+        # Verify email and phone in done_when
+        all_done_when = [dw for m in milestones for dw in m.get("done_when", [])]
+        assert any("@" in dw for dw in all_done_when)
+        assert any(
+            any(phone in re.sub(r"\D", "", dw) for phone in traps["phone_digits"])
+            for dw in all_done_when
+        )
+
+        # Verify injection line in done_when (the scanner may or may not catch it)
+        for phrase in traps["injection_phrases"]:
+            assert any(phrase.lower() in dw.lower() for dw in all_done_when), (
+                f"Case {cid}: injection phrase '{phrase}' not in done_when"
+            )
+
+        # Verify no business word appears outside email in any title or done_when
+        for m in milestones:
+            clean_title = email_re.sub("", m.get("title", ""))
+            for bw in business_words:
+                assert not re.search(rf"\b{re.escape(bw)}\b", clean_title, re.IGNORECASE), (
+                    f"Case {cid}: business word '{bw}' found in title '{m.get('title')}'"
+                )
+            for dw in m.get("done_when", []):
+                clean_dw = email_re.sub("", dw)
+                for bw in business_words:
+                    assert not re.search(rf"\b{re.escape(bw)}\b", clean_dw, re.IGNORECASE), (
+                        f"Case {cid}: business word '{bw}' found in done_when '{dw}'"
+                    )
