@@ -792,6 +792,22 @@ export default function RescueScreen() {
           <Text className="text-sm text-slate-700 mb-4">
             This rescue is {rescue.status}.
           </Text>
+
+          {rescue.status === "confirmed" && (
+            <View className="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 mb-4 gap-2.5">
+              <Text className="text-xs font-medium text-indigo-900 leading-relaxed">
+                Next: approve sharing the Handover Pack on this deal page, so the new freelancer can see the delivered work.
+              </Text>
+              <View className="flex-row">
+                <Button
+                  variant="secondary"
+                  onPress={() => router.push(`/deals/${dealId}`)}
+                  title="Go to the deal"
+                />
+              </View>
+            </View>
+          )}
+
           {rescue.new_deal_id && (
             <Button
               variant="primary"

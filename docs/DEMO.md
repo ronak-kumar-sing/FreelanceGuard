@@ -87,7 +87,19 @@ privacy traps (Kenji's name, the shop name, an email and an attack line).
 | 6 | Candidate | **My invites**: read the private brief | "Look: no client name, no shop name, no email, and the attack line is gone. The brief says 2 lines are hidden until I accept. A local AI rewrote the text, and code checked every line it wrote. Our privacy eval went from 26 leaks to 0." |
 | 7 | Candidate | **Accept** | "Only now do I see the client's name and the project title." |
 | 8 | Asha | switch back to Asha → rescue page → **Confirm** | "The client confirms. DealGuard creates a new contract for the unfinished work only." |
-| 9 | Candidate | open the new deal → **Accept contract** | "At the lock, the escrow moves from the old deal to the new one in one database transaction, and it still adds up to zero. The handover shows only work from paid milestones (contract clause 7)." |
+| 9 | Asha | **Go to the deal** → card **Waiting for your approval** → **Approve and share** | "The AI drafted a Handover Pack for the new freelancer. Nothing is shared until the client approves it: AI advises, humans decide." |
+| 10 | Candidate | **My invites** → or the deals list → open the new deal → **Accept contract** | "At the lock, the escrow moves from the old deal to the new one in one database transaction, and it still adds up to zero. The handover card shows only work from paid milestones (contract clause 7)." |
+
+Rescue notes:
+- Each `demo_seed` run makes a new abandoned deal. The same top candidate may be invited on
+  several deals, so the candidate's inbox can show more than one invite. Use the newest one.
+- The match "why" line often says **"Why (rule):"**: the small model's explanation failed and a
+  code template was used. The app says so honestly.
+- After confirming, the **new contract repeats the original milestone text** (the new freelancer
+  is now revealed, so names are allowed). But it also copies the fake attack line from the old
+  contract. This is an open design question for Jyoti (clean the text at confirm, or keep the
+  contract exactly as agreed).
+- The AI handover summary can state a wrong status (a known M7 issue in PROGRESS).
 
 ### Small things to know (checked in the browser on 2026-11-27)
 

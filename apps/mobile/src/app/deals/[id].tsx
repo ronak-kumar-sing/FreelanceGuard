@@ -15,6 +15,8 @@ import {
 import { useSession } from "../../lib/session";
 import { api, ApiError } from "../../lib/api";
 import {
+  AgentDraftOut,
+  AiDocumentOut,
   BalancesOut,
   DealDetailOut,
   EventOut,
@@ -26,6 +28,7 @@ import { DEMO_USERS } from "../../lib/demo-users";
 import { SubmitWork } from "../../components/submit-work";
 import { SubmissionReport } from "../../components/submission-report";
 import { ReviewActions } from "../../components/review-actions";
+import { DraftsCard } from "../../components/drafts-card";
 
 function doneWhenByPosition(content: Record<string, unknown>): string[][] {
   const raw = content.milestones;
@@ -98,6 +101,8 @@ export default function DealDetailScreen() {
   const [rescueError, setRescueError] = useState<string | null>(null);
   const [handover, setHandover] = useState<SharedHandoverOut | null>(null);
   const [handoverError, setHandoverError] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState<AgentDraftOut[] | null>(null);
+  const [documents, setDocuments] = useState<AiDocumentOut[] | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -142,6 +147,8 @@ export default function DealDetailScreen() {
           eventsRes,
           rescueResult,
           handoverResult,
+          draftsResult,
+          documentsResult,
         ] = await Promise.all([
           api<DealDetailOut>(`/deals/${id}`, { userId: user.id }),
           api<BalancesOut>(`/deals/${id}/balances`, { userId: user.id }),
@@ -186,6 +193,26 @@ export default function DealDetailScreen() {
               }
               return [null, "Failed to load handover details."];
             }),
+          api<AgentDraftOut[]>(`/deals/${id}/drafts`, { userId: user.id })
+            .then((res): [AgentDraftOut[] | null, string | null] => [res, null])
+            .catch((err: unknown): [AgentDraftOut[] | null, string | null] => {
+              if (
+                err instanceof ApiError &&
+                (err.status === 404 || err.status === 403)
+              ) {
+                return [null, null];
+              }
+              if (err instanceof ApiError) {
+                return [null, err.message];
+              }
+              if (err instanceof Error) {
+                return [null, err.message];
+              }
+              return [null, "Failed to load drafts."];
+            }),
+          api<AiDocumentOut[]>(`/deals/${id}/documents`, { userId: user.id })
+            .then((res): [AiDocumentOut[] | null, string | null] => [res, null])
+            .catch((): [AiDocumentOut[] | null, string | null] => [null, null]),
         ]);
 
         setDeal(dealRes);
@@ -196,6 +223,8 @@ export default function DealDetailScreen() {
         setRescueError(rescueResult[1]);
         setHandover(handoverResult[0]);
         setHandoverError(handoverResult[1]);
+        setDrafts(draftsResult[0]);
+        setDocuments(documentsResult[0]);
       } catch (err: unknown) {
         if (err instanceof ApiError) {
           setError(err.message);
@@ -570,6 +599,15 @@ export default function DealDetailScreen() {
           without a new version.
         </Text>
       </Card>
+
+      {/* Drafts card (waiting for approval) */}
+      <DraftsCard
+        dealId={deal.id}
+        userId={user.id}
+        drafts={drafts}
+        documents={documents}
+        onDecided={() => loadDealData(true)}
+      />
 
       {/* Handover card on a rescued deal */}
       {(handover || handoverError) && (

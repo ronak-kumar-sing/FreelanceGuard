@@ -740,3 +740,30 @@ export function parseRevealed(raw: unknown): RevealedDetails | null {
   if (!deal_title && !client_display_name) return null;
   return { deal_title, client_display_name };
 }
+
+export type DraftKind = "reminder" | "change_request" | "handover_pack";
+
+export type DraftStatus = "pending" | "approved" | "rejected";
+
+export type DraftSource = "agent" | "mcp";
+
+export interface AgentDraftOut {
+  id: string;
+  kind: DraftKind;
+  status: DraftStatus;
+  milestone_id: string | null;
+  for_user_id: string;
+  source: DraftSource;
+  content: Record<string, unknown>;
+  result_ref: string | null;
+  decided_at: string | null;
+  created_at: string;
+}
+
+export interface DraftApproveIn {
+  edited_text?: string | null;
+}
+
+export interface DraftRejectIn {
+  note?: string | null;
+}
