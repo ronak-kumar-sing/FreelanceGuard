@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.ai.embeddings import EmbeddingClient
 from app.ai.factory import make_embedding_client, make_llm_client
 from app.ai.llm_client import LLMClient
+from app.ai.providers.ollama import OllamaClient
 from app.db.models import User
 
 
@@ -80,6 +81,23 @@ def get_llm_client(request: Request) -> LLMClient:
 
 
 LLM = Annotated[LLMClient, Depends(get_llm_client)]
+
+
+def get_private_llm_client(request: Request) -> LLMClient:
+    """Local Ollama client for private data, whatever LLM_PROVIDER says (golden rule 5)."""
+    client = getattr(request.app.state, "private_llm_client", None)
+    if client is None:
+        settings = request.app.state.settings
+        client = OllamaClient(
+            base_url=settings.ollama_base_url,
+            model=settings.ollama_model,
+            timeout_seconds=settings.llm_timeout_seconds,
+        )
+        request.app.state.private_llm_client = client
+    return client
+
+
+PrivateLLM = Annotated[LLMClient, Depends(get_private_llm_client)]
 
 
 def get_embedding_client(request: Request) -> EmbeddingClient:

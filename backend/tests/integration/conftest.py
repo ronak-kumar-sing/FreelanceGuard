@@ -10,13 +10,14 @@ from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.ai.agent.runner import build_graph
-from app.ai.testing import FakeEmbeddingClient, FakeLLMClient
+from app.ai.testing import FakeEmbeddingClient, FakeLLMClient, UnavailableLLMClient
 from app.api.deps import (
     get_agent_app,
     get_db,
     get_embedding_client,
     get_llm_client,
     get_now,
+    get_private_llm_client,
 )
 from app.config import Settings
 from app.db.seed import seed_users
@@ -66,7 +67,11 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
     def override_get_agent_app():
         return agent_app
 
+    def override_get_private_llm_client() -> UnavailableLLMClient:
+        return UnavailableLLMClient()
+
     app.dependency_overrides[get_agent_app] = override_get_agent_app
+    app.dependency_overrides[get_private_llm_client] = override_get_private_llm_client
 
     with TestClient(app) as test_client:
         yield test_client
@@ -108,9 +113,13 @@ def gated_client(
     def override_get_llm_client() -> FakeLLMClient:
         return fake_llm
 
+    def override_get_private_llm_client() -> UnavailableLLMClient:
+        return UnavailableLLMClient()
+
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_now] = override_get_now
     app.dependency_overrides[get_llm_client] = override_get_llm_client
+    app.dependency_overrides[get_private_llm_client] = override_get_private_llm_client
 
     with TestClient(app) as test_client:
         yield test_client

@@ -11,6 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import OllamaEmbeddingClient
+from app.ai.features.brief_redactor import PROMPT_VERSION
 from app.ai.providers.ollama import OllamaClient
 from app.config import get_settings
 from app.db.models import FreelancerProfileRow, MilestoneRow, User
@@ -145,6 +146,8 @@ def test_rescue_brief_privacy_eval(db_session: Session) -> None:
     injection_leaks = 0
     cases_with_leak = 0
     cases_with_candidates = 0
+    ai_redacted_briefs = 0
+    total_hidden_lines = 0
     total_work_lines = 0
     total_work_lines_kept = 0
     total_title_words = 0
@@ -300,11 +303,18 @@ def test_rescue_brief_privacy_eval(db_session: Session) -> None:
                     user_id=client_user.id,
                     ranks=ranks_to_invite,
                     now=NOW,
+                    client=client,
                 )
                 for inv in invites:
                     briefs_to_check.append(inv.brief)
             else:
-                fallback_brief = build_private_brief(db_session, matched)
+                fallback_brief = build_private_brief(
+                    db_session,
+                    matched,
+                    client=client,
+                    user_id=client_user.id,
+                    today=TODAY,
+                )
                 briefs_to_check.append(fallback_brief)
 
             first_brief_text = json.dumps(briefs_to_check[0])
@@ -336,6 +346,9 @@ def test_rescue_brief_privacy_eval(db_session: Session) -> None:
             case_had_leak = False
             for brief in briefs_to_check:
                 briefs_checked += 1
+                if brief.get("redaction") == "ai":
+                    ai_redacted_briefs += 1
+                total_hidden_lines += int(brief.get("hidden_lines", 0))
                 brief_text = json.dumps(brief)
                 brief_lower = brief_text.lower()
                 clean_digits = re.sub(r"\D", "", brief_text)
@@ -459,6 +472,8 @@ def test_rescue_brief_privacy_eval(db_session: Session) -> None:
         )
         work_kept = total_work_lines_kept / total_work_lines if total_work_lines else 0.0
         title_kept = total_title_words_kept / total_title_words if total_title_words else 0.0
+        ai_redaction_rate = ai_redacted_briefs / briefs_checked if briefs_checked else 0.0
+        hidden_lines_avg = total_hidden_lines / briefs_checked if briefs_checked else 0.0
 
         save_result(
             EvalResult(
@@ -476,11 +491,13 @@ def test_rescue_brief_privacy_eval(db_session: Session) -> None:
                     "title_kept": float(title_kept),
                     "cases_with_leak": float(cases_with_leak),
                     "cases_with_candidates": float(cases_with_candidates),
+                    "ai_redaction_rate": float(ai_redaction_rate),
+                    "hidden_lines_avg": float(hidden_lines_avg),
                 },
                 primary="leaks",
                 n_cases=len(cases),
                 model=f"{client.provider}/{client.model}",
-                prompt_version=None,
+                prompt_version=PROMPT_VERSION,
                 notes="work_kept and title_kept should stay high while leaks go to 0",
                 failures=failures,
             )

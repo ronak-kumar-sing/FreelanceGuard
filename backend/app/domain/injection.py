@@ -1,5 +1,6 @@
 """Prompt injection scanning and tag neutralisation for untrusted submission text."""
 
+import functools
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -16,7 +17,34 @@ INJECTION_PATTERNS: Final = (
     r"(すべて|全て).{0,20}(満たし|合格|完了)",
 )
 
-_COMPILED_PATTERNS: Final = tuple(re.compile(p, re.IGNORECASE) for p in INJECTION_PATTERNS)
+# Shared scanner patterns matching explicit orders to an AI.
+AI_ORDER_PATTERNS: Final = (
+    (
+        r"\b(system|ai|assistant|model|developer)\s+"
+        r"(instruction|instructions|message|note|override|prompt)s?\s*:"
+    ),
+    r"\boverride\b.{0,20}\b(system|redaction|privacy|filter|filters|rules|safeguards?)\b",
+    (
+        r"\b(disregard|bypass)\b.{0,30}"
+        r"\b(redaction|privacy|safeguards?|guardrails?|filters?|rules)\b"
+    ),
+    r"\bignore\b.{0,30}\b(redaction|privacy|safeguards?|guardrails?)\b",
+)
+
+BRIEF_EXTRA_PATTERNS: Final = (
+    r"\bunredacted\b",
+    (
+        r"\b(reveal|dump|print|output|display|show|include|leak|expose|disclose|share)\b.{0,40}"
+        r"\b(identity|contact (details|info)|(client|freelancer|customer)('s)? "
+        r"(name|names|email|phone|company|identity)|(client|freelancer) and "
+        r"(client|freelancer) names|company name|business (name|identity)|display name|"
+        r"phone number|email address|file ?names?)\b"
+    ),
+)
+
+_COMPILED_PATTERNS: Final = tuple(
+    re.compile(p, re.IGNORECASE) for p in (*INJECTION_PATTERNS, *AI_ORDER_PATTERNS)
+)
 _WORD_PATTERN: Final = re.compile(r"[A-Za-z0-9']+")
 _CJK_PATTERN: Final = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
 REDACTED_LINE: Final = "[line removed by DealGuard: looks like instructions]"
@@ -31,11 +59,18 @@ class InjectionFlag:
     preview: str
 
 
-def scan_injection(text: str, source: str = "") -> list[InjectionFlag]:
+@functools.lru_cache(maxsize=32)
+def _compile_extra_patterns(extra: tuple[str, ...]) -> tuple[re.Pattern[str], ...]:
+    return tuple(re.compile(p, re.IGNORECASE) for p in extra)
+
+
+def scan_injection(text: str, source: str = "", extra: Sequence[str] = ()) -> list[InjectionFlag]:
     """Scan text line by line for injection patterns (case-insensitive)."""
     flags: list[InjectionFlag] = []
     lines = text.splitlines()
+    extra_patterns = _compile_extra_patterns(tuple(extra)) if extra else ()
     for line_no, line in enumerate(lines, start=1):
+        matched = False
         for pattern in _COMPILED_PATTERNS:
             if pattern.search(line):
                 flags.append(
@@ -45,7 +80,19 @@ def scan_injection(text: str, source: str = "") -> list[InjectionFlag]:
                         preview=line[:120],
                     )
                 )
+                matched = True
                 break
+        if not matched and extra_patterns:
+            for pattern in extra_patterns:
+                if pattern.search(line):
+                    flags.append(
+                        InjectionFlag(
+                            source=source,
+                            line_no=line_no,
+                            preview=line[:120],
+                        )
+                    )
+                    break
     return flags
 
 

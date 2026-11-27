@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, status
 
-from app.api.deps import CurrentUserId, DbSession, Now
+from app.api.deps import CurrentUserId, DbSession, Now, PrivateLLM
 from app.schemas.api import InviteRanksIn, MyRescueInviteOut, RescueInviteOut
 from app.services.rescue_invites import (
     answer_invite,
@@ -32,6 +32,7 @@ def invite_candidates(
     session: DbSession,
     current_user: CurrentUserId,
     now: Now,
+    private_llm: PrivateLLM,
 ) -> list[RescueInviteOut]:
     """Invite matched candidate freelancers by rank."""
     invites = create_invites(
@@ -41,6 +42,7 @@ def invite_candidates(
         user_id=current_user,
         ranks=body.ranks,
         now=now,
+        client=private_llm,
     )
     logger.info("Created %d invites for rescue %s", len(invites), rescue_id)
     return [RescueInviteOut.from_row(inv, session) for inv in invites]

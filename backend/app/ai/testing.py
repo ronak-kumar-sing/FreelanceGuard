@@ -7,8 +7,35 @@ from collections.abc import Sequence
 from typing import Any
 
 from app.ai.embeddings import EMBEDDING_DIM
-from app.ai.llm_client import LLMUsage, RawCompletion
+from app.ai.llm_client import LLMUnavailable, LLMUsage, RawCompletion
 from app.ai.tools import Tool, ToolStep, ToolTurn
+
+
+class UnavailableLLMClient:
+    """Fake LLM client representing an unavailable local model."""
+
+    provider: str = "fake"
+    model: str = "unavailable"
+
+    def complete_json(
+        self,
+        system: str,
+        user: str,
+        json_schema: dict[str, Any],
+        max_output_tokens: int,
+    ) -> RawCompletion:
+        """Raise LLMUnavailable representing an unavailable private model."""
+        raise LLMUnavailable("test: no private model")
+
+    def chat_with_tools(
+        self,
+        system: str,
+        history: Sequence[ToolTurn],
+        tools: Sequence[Tool],
+        max_output_tokens: int,
+    ) -> ToolStep:
+        """Raise LLMUnavailable representing an unavailable private model."""
+        raise LLMUnavailable("test: no private model")
 
 
 class FakeCall(dict[str, Any]):
