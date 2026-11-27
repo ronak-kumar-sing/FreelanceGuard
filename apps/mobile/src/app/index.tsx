@@ -1,98 +1,160 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useCallback, useState } from "react";
+import { Text, View } from "react-native";
+import { useFocusEffect, useRouter } from "expo-router";
+import {
+  Badge,
+  Button,
+  Card,
+  ErrorBox,
+  H1,
+  Loading,
+  Muted,
+  Screen,
+} from "../components/ui";
+import { useSession } from "../lib/session";
+import { api, ApiError } from "../lib/api";
+import { DealDetailOut } from "../lib/types";
+import { formatMoney } from "../lib/format";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+export default function DealsListScreen() {
+  const { user } = useSession();
+  const router = useRouter();
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+  const [deals, setDeals] = useState<DealDetailOut[] | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const isAsha =
+    user.name === "Asha" ||
+    user.id === "00000000-0000-0000-0000-000000000001";
+
+  const fetchDeals = useCallback(
+    async (isRefresh = false) => {
+      if (isRefresh) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      setError(null);
+
+      try {
+        const data = await api<DealDetailOut[]>("/deals", {
+          userId: user.id,
+        });
+        setDeals(data);
+      } catch (err: unknown) {
+        if (err instanceof ApiError) {
+          setError(err.message);
+        } else if (err instanceof Error) {
+          setError(err.message);
+        } else {
+          setError("An unexpected error occurred.");
+        }
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [user.id]
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchDeals();
+    }, [fetchDeals])
+  );
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <Screen>
+      <View className="flex-row items-center justify-between mb-6 flex-wrap gap-3">
+        <H1>Deals</H1>
+        <View className="flex-row items-center gap-2">
+          <Button
+            variant="secondary"
+            onPress={() => fetchDeals(true)}
+            loading={refreshing}
+            title="Refresh"
+          />
+          {isAsha && (
+            <Button
+              variant="primary"
+              onPress={() => router.push("/deals/new")}
+              title="New deal"
+            />
+          )}
+        </View>
+      </View>
+
+      {error && <ErrorBox message={error} className="mb-4" />}
+
+      {loading && !deals ? (
+        <Loading message="Loading deals..." />
+      ) : deals && deals.length === 0 ? (
+        <Card className="items-center py-12 gap-4">
+          <Text className="text-base text-slate-600 font-medium">
+            No deals yet.
+          </Text>
+          <View className="flex-row items-center gap-2">
+            <Button
+              variant="secondary"
+              onPress={() => fetchDeals(true)}
+              loading={refreshing}
+              title="Refresh"
+            />
+            {isAsha && (
+              <Button
+                variant="primary"
+                onPress={() => router.push("/deals/new")}
+                title="New deal"
+              />
+            )}
+          </View>
+        </Card>
+      ) : (
+        <View className="gap-3">
+          {deals?.map((deal) => {
+            const milestoneCount = deal.milestones.length;
+            const milestoneText = `${milestoneCount} ${
+              milestoneCount === 1 ? "milestone" : "milestones"
+            }`;
+
+            const roleText =
+              deal.client_id === user.id
+                ? "You are the client"
+                : deal.freelancer_id === user.id
+                ? "You are the freelancer"
+                : "Viewer";
+
+            return (
+              <Card
+                key={deal.id}
+                onPress={() => router.push(`/deals/${deal.id}`)}
+              >
+                <View className="flex-row items-start justify-between gap-3 mb-2">
+                  <View className="flex-1">
+                    <Text className="text-base font-bold text-slate-900 mb-1">
+                      {deal.title}
+                    </Text>
+                    <Muted>
+                      {deal.country} · {deal.currency} · {milestoneText}
+                    </Muted>
+                  </View>
+                  <Badge status={deal.status} />
+                </View>
+                <View className="flex-row items-center justify-between pt-3 border-t border-slate-100 mt-1">
+                  <Text className="text-sm font-semibold text-slate-900">
+                    {formatMoney(deal.total_price, deal.currency)}
+                  </Text>
+                  <Text className="text-xs font-medium text-slate-500">
+                    {roleText}
+                  </Text>
+                </View>
+              </Card>
+            );
+          })}
+        </View>
+      )}
+    </Screen>
   );
 }
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});

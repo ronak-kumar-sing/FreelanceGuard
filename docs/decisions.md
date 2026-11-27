@@ -294,3 +294,17 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 - JWT: PyJWT (already installed through `mcp`), HS256, `JWT_SECRET` from `.env`. Web uses an
   httpOnly cookie with a CSRF header guard; the native app sends `Authorization: Bearer`.
 - **To revisit with Jyoti:** argon2 (CLAUDE.md) vs scrypt.
+
+## D19 — Demo today: Expo web app with the demo user switcher (2026-11-27)
+
+- **Context:** Jyoti needs to show DealGuard today, on her laptop. She approved the npm downloads
+  for the Expo app (this closes D17's wait) and chose to keep the Antigravity workers (D2).
+- **Decision:**
+  - The frontend is the Expo app in `apps/mobile` (SDK 58, Expo Router, TypeScript), styled
+    with NativeWind 4.2.7 and Tailwind CSS 3.4, and shown in the browser (D1).
+  - Until M10, the app logs in with a **user switcher** for the 3 seeded fake users, and sends
+    `X-User-Id` (the existing fake login).
+  - The API allows CORS only from the Expo web dev server (`localhost:8081`).
+  - The demo runs locally with Postgres and Ollama and uses fake data only.
+- **Not in today's demo:** real login (M10-01 brief is ready), Docker, deploy, Langfuse.
+- **To revisit with Jyoti:** the user switcher must go once M10 login exists.

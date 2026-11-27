@@ -1,19 +1,45 @@
-import '../tailwind.css';
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import "../tailwind.css";
+import React from "react";
+import { Stack } from "expo-router";
+import { SessionProvider } from "../lib/session";
+import { UserSwitcher } from "../components/user-switcher";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <SessionProvider>
+      <Stack
+        screenOptions={{
+          headerTitle: "DealGuard",
+          headerTitleStyle: {
+            fontWeight: "bold",
+            color: "#0f172a",
+          },
+          headerStyle: {
+            backgroundColor: "#ffffff",
+          },
+          headerShadowVisible: false,
+          headerRight: () => <UserSwitcher />,
+        }}
+      >
+        <Stack.Screen
+          name="index"
+          options={{
+            title: "Deals",
+          }}
+        />
+        <Stack.Screen
+          name="deals/[id]"
+          options={{
+            title: "Deal",
+          }}
+        />
+        <Stack.Screen
+          name="deals/new"
+          options={{
+            title: "New deal",
+          }}
+        />
+      </Stack>
+    </SessionProvider>
   );
 }

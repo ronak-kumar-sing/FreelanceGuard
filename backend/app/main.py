@@ -9,6 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
+from starlette.middleware.cors import CORSMiddleware
 
 import app as app_package
 from app.ai.embeddings import EmbeddingClient
@@ -80,6 +81,13 @@ def create_app(
         title="DealGuard API",
         version=app_package.__version__,
         lifespan=lifespan,
+    )
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["Content-Type", "X-User-Id", "X-DealGuard-CSRF", "Authorization"],
     )
     application.state.settings = settings
     application.state.session_factory = session_factory
