@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import {
   Badge,
@@ -15,7 +15,8 @@ import {
 import { useSession } from "../../lib/session";
 import { api, ApiError } from "../../lib/api";
 import { BalancesOut, DealDetailOut, EventOut } from "../../lib/types";
-import { formatDate, formatMoney } from "../../lib/format";
+import { formatDate, formatMoney, toMinorUnits } from "../../lib/format";
+import { DEMO_USERS } from "../../lib/demo-users";
 
 function doneWhenByPosition(content: Record<string, unknown>): string[][] {
   const raw = content.milestones;
@@ -42,6 +43,23 @@ export default function DealDetailScreen() {
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Contract accept state
+  const [acceptingContract, setAcceptingContract] = useState(false);
+  const [contractError, setContractError] = useState<string | null>(null);
+
+  // Money top-up state
+  const [toppingUp, setToppingUp] = useState(false);
+  const [topUpAmount, setTopUpAmount] = useState("");
+  const [topUpError, setTopUpError] = useState<string | null>(null);
+
+  // Milestone action state
+  const [actingMilestoneId, setActingMilestoneId] = useState<string | null>(
+    null
+  );
+  const [milestoneErrors, setMilestoneErrors] = useState<
+    Record<string, string>
+  >({});
 
   const loadDealData = useCallback(
     async (isRefresh = false) => {
@@ -129,10 +147,11 @@ export default function DealDetailScreen() {
       ? "freelancer"
       : "viewer";
 
-  const lockedVersionText =
-    deal.locked_version_number !== null
-      ? `v${deal.locked_version_number}`
-      : "Not locked yet";
+  const isLocked = deal.locked_version_number !== null;
+
+  const lockedVersionText = isLocked
+    ? `v${deal.locked_version_number}`
+    : "Not locked yet";
 
   const doneWhenList = deal.latest_version?.content
     ? doneWhenByPosition(deal.latest_version.content)
@@ -151,6 +170,107 @@ export default function DealDetailScreen() {
     Object.values(verify).every((val) => val === true);
 
   const eventCount = events ? events.length : 0;
+
+  const freelancerName =
+    DEMO_USERS.find((u) => u.id === deal.freelancer_id)?.name ?? "Kenji";
+
+  // Contract accept button visibility
+  const canAcceptContract =
+    !isLocked &&
+    ((role === "freelancer" && !deal.latest_version.freelancer_accepted_at) ||
+      (role === "client" && !deal.latest_version.client_accepted_at));
+
+  const handleAcceptContract = async () => {
+    if (!canAcceptContract || acceptingContract) return;
+    setAcceptingContract(true);
+    setContractError(null);
+
+    try {
+      await api<DealDetailOut>(
+        `/deals/${id}/versions/${deal.latest_version.number}/accept`,
+        {
+          method: "POST",
+          json: { content_hash: deal.latest_version.content_hash },
+          userId: user.id,
+        }
+      );
+      await loadDealData(true);
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setContractError(err.message);
+      } else if (err instanceof Error) {
+        setContractError(err.message);
+      } else {
+        setContractError("Failed to accept contract version.");
+      }
+    } finally {
+      setAcceptingContract(false);
+    }
+  };
+
+  const handleTopUp = async () => {
+    const minorUnits = toMinorUnits(topUpAmount, deal.currency);
+    if (minorUnits === null || minorUnits <= 0 || toppingUp) return;
+    setToppingUp(true);
+    setTopUpError(null);
+
+    try {
+      await api<BalancesOut>(`/deals/${id}/top-up`, {
+        method: "POST",
+        json: { amount: minorUnits },
+        userId: user.id,
+      });
+      setTopUpAmount("");
+      await loadDealData(true);
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setTopUpError(err.message);
+      } else if (err instanceof Error) {
+        setTopUpError(err.message);
+      } else {
+        setTopUpError("Failed to add money.");
+      }
+    } finally {
+      setToppingUp(false);
+    }
+  };
+
+  const handleFundMilestone = async (milestoneId: string) => {
+    if (actingMilestoneId) return;
+    setActingMilestoneId(milestoneId);
+    setMilestoneErrors((prev) => ({ ...prev, [milestoneId]: "" }));
+
+    try {
+      await api<DealDetailOut>(
+        `/deals/${id}/milestones/${milestoneId}/actions`,
+        {
+          method: "POST",
+          json: { action: "fund" },
+          userId: user.id,
+        }
+      );
+      await loadDealData(true);
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setMilestoneErrors((prev) => ({
+          ...prev,
+          [milestoneId]: err.message,
+        }));
+      } else if (err instanceof Error) {
+        setMilestoneErrors((prev) => ({
+          ...prev,
+          [milestoneId]: err.message,
+        }));
+      } else {
+        setMilestoneErrors((prev) => ({
+          ...prev,
+          [milestoneId]: "Failed to fund milestone.",
+        }));
+      }
+    } finally {
+      setActingMilestoneId(null);
+    }
+  };
 
   return (
     <Screen>
@@ -225,8 +345,97 @@ export default function DealDetailScreen() {
               </Text>
             </View>
           </View>
+
+          {role === "client" && isLocked && (
+            <View className="mt-4 pt-4 border-t border-slate-100">
+              <Text className="text-xs font-semibold text-slate-700 mb-1">
+                {deal.currency === "INR"
+                  ? "Amount (₹)"
+                  : "Amount (¥, whole yen)"}
+              </Text>
+              <View className="flex-row flex-wrap items-center gap-2">
+                <TextInput
+                  value={topUpAmount}
+                  onChangeText={setTopUpAmount}
+                  placeholder={
+                    deal.currency === "INR" ? "e.g. 5000.00" : "e.g. 50000"
+                  }
+                  keyboardType="numeric"
+                  className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 flex-1 min-w-[140px]"
+                />
+                <Button
+                  variant="primary"
+                  onPress={handleTopUp}
+                  loading={toppingUp}
+                  disabled={
+                    toppingUp ||
+                    toMinorUnits(topUpAmount, deal.currency) === null ||
+                    toMinorUnits(topUpAmount, deal.currency)! <= 0
+                  }
+                  title="Add money (simulated)"
+                />
+              </View>
+            </View>
+          )}
+
+          {topUpError && <ErrorBox message={topUpError} className="mt-3" />}
+
+          <Text className="text-xs text-slate-500 mt-3">
+            Simulated ledger: no real money moves (golden rule 2).
+          </Text>
         </Card>
       )}
+
+      {/* Contract card */}
+      <Card className="mb-4">
+        <View className="flex-row items-center justify-between gap-3 mb-3">
+          <View>
+            <H2>Contract version {deal.latest_version.number}</H2>
+            <Muted className="font-mono mt-0.5">
+              Hash: {deal.latest_version.content_hash.slice(0, 12)}
+            </Muted>
+          </View>
+          {isLocked && <Badge status="pass" label="Locked" />}
+        </View>
+
+        <View className="flex-row flex-wrap items-center gap-6 py-2 border-t border-b border-slate-100 my-2">
+          <View>
+            <Muted>Client accepted</Muted>
+            <Text className="text-sm font-semibold text-slate-800 mt-0.5">
+              {deal.latest_version.client_accepted_at
+                ? formatDate(deal.latest_version.client_accepted_at)
+                : "—"}
+            </Text>
+          </View>
+          <View>
+            <Muted>Freelancer accepted</Muted>
+            <Text className="text-sm font-semibold text-slate-800 mt-0.5">
+              {deal.latest_version.freelancer_accepted_at
+                ? formatDate(deal.latest_version.freelancer_accepted_at)
+                : "—"}
+            </Text>
+          </View>
+        </View>
+
+        {contractError && <ErrorBox message={contractError} className="mb-3" />}
+
+        {canAcceptContract && (
+          <View className="mt-2">
+            <Button
+              variant="primary"
+              onPress={handleAcceptContract}
+              loading={acceptingContract}
+              disabled={acceptingContract}
+              title={`Accept contract v${deal.latest_version.number}`}
+            />
+          </View>
+        )}
+
+        <Text className="text-xs text-slate-500 mt-2">
+          Accepting locks the contract. After the lock, nobody can change it
+          without a new version.
+        </Text>
+      </Card>
 
       {/* Milestones */}
       <View className="mb-4">
@@ -239,6 +448,8 @@ export default function DealDetailScreen() {
           <View className="gap-3">
             {deal.milestones.map((m) => {
               const doneWhen = doneWhenList[m.position - 1] ?? [];
+              const milestoneError = milestoneErrors[m.id];
+
               return (
                 <Card key={m.id}>
                   <View className="flex-row items-start justify-between gap-2 mb-2">
@@ -278,7 +489,54 @@ export default function DealDetailScreen() {
                       ))}
                     </View>
                   )}
+
                   {/* M9-02: milestone actions */}
+                  <View className="pt-2 border-t border-slate-100">
+                    {role === "client" && isLocked && m.status === "draft" ? (
+                      <View className="flex-row items-center justify-between flex-wrap gap-2">
+                        <Button
+                          variant="primary"
+                          onPress={() => handleFundMilestone(m.id)}
+                          loading={actingMilestoneId === m.id}
+                          disabled={actingMilestoneId !== null}
+                          title="Fund milestone"
+                        />
+                      </View>
+                    ) : role === "client" && m.status === "submitted" ? (
+                      /* M9-03: review */
+                      null
+                    ) : role === "freelancer" &&
+                      (m.status === "funded" || m.status === "revision") ? (
+                      /* M9-03: submit */
+                      null
+                    ) : (
+                      <Muted className="text-xs">
+                        {m.status === "draft"
+                          ? isLocked
+                            ? "Waiting for the client to fund"
+                            : "Waiting for contract acceptance"
+                          : m.status === "submitted"
+                          ? "Waiting for client review"
+                          : m.status === "funded" || m.status === "revision"
+                          ? `Waiting for ${freelancerName} to submit`
+                          : m.status === "paid"
+                          ? "Milestone completed"
+                          : m.status === "disputed"
+                          ? "Milestone in dispute"
+                          : m.status === "ghosted"
+                          ? "Milestone marked as ghosted"
+                          : m.status === "refunded"
+                          ? "Milestone refunded"
+                          : m.status === "transferred"
+                          ? "Milestone transferred"
+                          : ""}
+                      </Muted>
+                    )}
+
+                    {milestoneError ? (
+                      <ErrorBox message={milestoneError} className="mt-2" />
+                    ) : null}
+                  </View>
                 </Card>
               );
             })}

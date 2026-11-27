@@ -114,10 +114,18 @@ export function Badge({
   } else if (norm === "submitted" || norm === "revision") {
     bgBorder = "bg-amber-50 border-amber-200";
     textColor = "text-amber-700";
-  } else if (norm === "paid" || norm === "completed") {
+  } else if (
+    norm === "paid" ||
+    norm === "completed" ||
+    norm === "pass"
+  ) {
     bgBorder = "bg-emerald-50 border-emerald-200";
     textColor = "text-emerald-700";
-  } else if (norm === "disputed" || norm === "ghosted") {
+  } else if (
+    norm === "disputed" ||
+    norm === "ghosted" ||
+    norm === "fail"
+  ) {
     bgBorder = "bg-rose-50 border-rose-200";
     textColor = "text-rose-700";
   } else if (

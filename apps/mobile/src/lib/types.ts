@@ -81,3 +81,70 @@ export interface EventOut {
   hash: string;
   created_at: string;
 }
+
+export interface ChatDraftMilestoneOut {
+  title: string;
+  done_when: string[];
+  price: number | null;
+  due_date: string | null;
+  evidence?: string[];
+}
+
+export interface ChatDraftOut {
+  title: string;
+  country: Country | null;
+  currency: Currency | null;
+  milestones: ChatDraftMilestoneOut[];
+  missing_info: string[];
+  model: string;
+  ai_run_id: string;
+}
+
+export interface ChatToDealIn {
+  chat_text: string;
+}
+
+export interface ClarityGoalIn {
+  title: string;
+  done_when: string[];
+}
+
+export interface ClarityCheckIn {
+  goals: ClarityGoalIn[];
+}
+
+export interface ClarityOut {
+  title: string;
+  score: number;
+  passed: boolean;
+  problems: string[];
+  suggested_done_when: string[];
+  goal_hash: string;
+}
+
+export interface MilestoneIn {
+  title: string;
+  done_when: string[];
+  price: number;
+  due_date: string;
+}
+
+export interface CreateDealIn {
+  title: string;
+  country: Country;
+  currency: Currency;
+  milestones: MilestoneIn[];
+  freelancer_id: string;
+}
+
+export interface AcceptIn {
+  content_hash: string;
+}
+
+export interface TopUpIn {
+  amount: number;
+}
+
+export interface ActionIn {
+  action: Action;
+}
