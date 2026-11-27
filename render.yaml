@@ -1,0 +1,58 @@
+# Render Blueprint for the DealGuard public demo (decision D22).
+# Free plans only (₹0). Fake data only: the AI online is Gemini free tier (golden rule 5).
+# Secrets are never written here: every `sync: false` value is typed into the Render Dashboard
+# once, when the Blueprint is created. See docs/DEPLOY.md for the steps.
+
+services:
+  # --- API: FastAPI on the native Python runtime -------------------------------------------
+  - type: web
+    name: dealguard-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    # Render adds uv by itself because backend/ has a uv.lock. No dev or ingest-only packages.
+    buildCommand: uv sync --frozen --no-dev
+    # preDeployCommand is paid-only, so migrations run at start. --no-sync keeps uv from
+    # installing the dev group at start time.
+    startCommand: >-
+      uv run --no-sync alembic upgrade head &&
+      uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.16
+      - key: APP_ENV
+        value: demo
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: EMBEDDING_PROVIDER
+        value: gemini
+      # Neon connection string (postgresql://...?sslmode=require). The app converts the scheme.
+      - key: DATABASE_URL
+        sync: false
+      # From a Google project with billing OFF, so abuse can only use up the free quota.
+      - key: GEMINI_API_KEY
+        sync: false
+      # JSON list with the web app's URL, for example ["https://dealguard-web.onrender.com"].
+      - key: CORS_ORIGINS
+        sync: false
+
+  # --- Web app: Expo web export as a static single-page site -------------------------------
+  - type: web
+    name: dealguard-web
+    runtime: static
+    rootDir: apps/mobile
+    buildCommand: npm ci && npx expo export --platform web
+    staticPublishPath: dist
+    routes:
+      # Single-page app: every path that is not a real file is served by index.html.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # The API's public URL, for example https://dealguard-api.onrender.com (read at build time).
+      - key: EXPO_PUBLIC_API_URL
+        sync: false
