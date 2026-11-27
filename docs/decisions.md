@@ -331,3 +331,24 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   for people; the Submission Checker still removes such lines before any AI reads a delivery.
 - **To revisit with Jyoti:** let the client edit the new contract before confirming (a proper new
   version), which is the clean fix.
+
+## D22 — Public demo deploy: Render + Neon, Gemini free tier, demo login (2026-11-28)
+
+- **Context:** Jyoti wants a public link for the prototype (M14). Ollama cannot run on Render's
+  free plan. Real login (M10) is not built yet.
+- **Decision (Jyoti chose Gemini and "start now"):**
+  - **Hosting:** Render free web service for the API (region Singapore, `rootDir: backend`, uv
+    from `uv.lock`, migrations in the start command because `preDeployCommand` is paid-only),
+    Render static site for the Expo web export (single-page mode), Neon free Postgres
+    (Singapore) with pgvector. Defined in `render.yaml`; every secret is `sync: false`.
+  - **AI online:** Gemini free tier for text and a new Gemini embedding client (1024 dimensions,
+    `gemini-embedding-001`, vectors normalised in code). Golden rule 5: fake data only, so every
+    page shows a "Demo with fake data" banner. The key must come from a Google project with
+    **billing off**, so abuse can only use up the free quota (₹0).
+  - **`APP_ENV=demo`:** a new environment for the public demo. The demo seed may run there; it
+    still refuses `prod`.
+  - **Seeding:** free Render services have no shell, so the cloud database is seeded once from
+    Jyoti's laptop with `python -m app.services.cloud_seed`, pointing `DATABASE_URL` at Neon.
+- **Accepted risks (fake data only, to fix in M10):** anyone with the link can switch to any demo
+  user; no rate limits or daily AI budget yet; anyone can create deals, so the free database and
+  AI quota can be used up. The free API sleeps after 15 minutes (first request about 1 minute).
