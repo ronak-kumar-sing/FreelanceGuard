@@ -253,3 +253,44 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 - **Measure first, fix later:** M8 records baselines. Prompt changes come after, each with a
   before/after score. Results are saved as JSON in `backend/tests/evals/results/` and
   `docs/EVALS.md` is built from them. Never write a number that was not measured.
+
+## D15 — Overnight autonomous run (2026-11-27)
+
+- **Jyoti's instruction:** "take decisions by your own, complete all phases at once, also do all
+  the git commits by your own" (before going to sleep).
+- **What this allows:** Claude (Opus) plans each slice, runs it through the Antigravity
+  supervisor as usual, reviews and tests it, and commits each slice with a clear message.
+- **What it does not allow (Claude stops and leaves a note):** pushing to GitHub, creating or
+  signing in to accounts (Render, Neon, Langfuse, GitHub), deploying, anything that costs money,
+  reading `.env`, or skipping tests. Each new dependency is recorded here with the reason.
+- **Learning is not skipped:** every slice gets a short "what to learn" note in
+  `docs/LEARNING.md`, with quiz questions for the morning.
+- **Gates:** each gate is checked and recorded honestly in `docs/PROGRESS.md`, including any part
+  that could not be checked (for example Docker is not installed on this Mac).
+
+## D16 — M11 observability from our own `ai_runs`; Langfuse later (2026-11-27)
+
+- Langfuse needs a Langfuse Cloud account or a self-hosted server in Docker. Docker is not
+  installed on this Mac, and accounts are Jyoti's to create (D15).
+- So M11 reports cost, latency and errors per feature from the `ai_runs` table, which already
+  records every AI call. Because local Ollama is free, the report also shows a **reference cost**:
+  what the same tokens would cost on `gemini-3.5-flash-lite`, using our price table.
+- Langfuse can be added later as one more exporter in `record_ai_run`, without touching features.
+
+## D17 — Frontend (M9) and anything needing new downloads waits for Jyoti (2026-11-27)
+
+- During the overnight run, the safety checker blocked `npx @expo/agent-cli` (downloading and
+  running a package while the user is away). Claude did not work around it.
+- So M9 (Expo + NativeWind), Gate 3 (two users finish a deal in the browser) and any step that
+  needs a new download wait until Jyoti is back and can approve them.
+
+## D18 — M10 passwords with stdlib scrypt instead of argon2 (2026-11-27)
+
+- CLAUDE.md asks for argon2. `argon2-cffi` is not installed and new downloads wait for Jyoti
+  (D17). Python's `hashlib.scrypt` is in the standard library and is also accepted by OWASP for
+  password storage. Parameters: `N=2**14, r=8, p=5` (OWASP's equivalent-cost option, about 16 MB).
+- The stored hash starts with `scrypt$` and its parameters, so a later move to argon2 can rehash
+  each password on the user's next login, with no reset.
+- JWT: PyJWT (already installed through `mcp`), HS256, `JWT_SECRET` from `.env`. Web uses an
+  httpOnly cookie with a CSRF header guard; the native app sends `Authorization: Bearer`.
+- **To revisit with Jyoti:** argon2 (CLAUDE.md) vs scrypt.
