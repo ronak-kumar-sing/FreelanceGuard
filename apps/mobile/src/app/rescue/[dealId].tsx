@@ -29,7 +29,7 @@ import { SKILLS } from "../../lib/skills";
 export default function RescueScreen() {
   const { dealId } = useLocalSearchParams<{ dealId: string }>();
   const router = useRouter();
-  const { user } = useSession();
+  const { user, actAs } = useSession();
 
   const [deal, setDeal] = useState<DealDetailOut | null>(null);
   const [rescue, setRescue] = useState<RescueRequestOut | null>(null);
@@ -43,6 +43,9 @@ export default function RescueScreen() {
   const [savingSkills, setSavingSkills] = useState(false);
   const [matching, setMatching] = useState(false);
   const [sendingInvites, setSendingInvites] = useState(false);
+  const [confirmingInviteId, setConfirmingInviteId] = useState<string | null>(
+    null
+  );
 
   // Edit skills state
   const [isEditingSkills, setIsEditingSkills] = useState(false);
@@ -334,6 +337,34 @@ export default function RescueScreen() {
       }
     } finally {
       setSendingInvites(false);
+    }
+  };
+
+  const handleConfirmInvite = async (inviteId: string) => {
+    if (!rescue || confirmingInviteId) return;
+    setConfirmingInviteId(inviteId);
+    setError(null);
+
+    try {
+      await api<RescueRequestOut>(
+        `/deals/${dealId}/rescue/${rescue.id}/confirm`,
+        {
+          method: "POST",
+          json: { invite_id: inviteId },
+          userId: user.id,
+        }
+      );
+      await loadData(true);
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Failed to confirm rescue invite.");
+      }
+    } finally {
+      setConfirmingInviteId(null);
     }
   };
 
@@ -630,10 +661,12 @@ export default function RescueScreen() {
                         })}
                       </View>
 
-                      {/* Why AI */}
+                      {/* Why AI or Rule */}
                       {c.why ? (
                         <View className="bg-slate-50 border border-slate-100 rounded-lg p-2.5">
-                          <Text className="text-xs font-semibold text-slate-700">Why (AI):</Text>
+                          <Text className="text-xs font-semibold text-slate-700">
+                            {c.why_source === "ai" ? "Why (AI):" : "Why (rule):"}
+                          </Text>
                           <Text className="text-xs italic text-slate-600 mt-0.5">{c.why}</Text>
                         </View>
                       ) : null}
@@ -697,15 +730,49 @@ export default function RescueScreen() {
                       </View>
                       <Badge status={inv.status} />
                     </View>
-                    <View className="flex-row items-center justify-between gap-2 pt-1 border-t border-slate-200">
+                    <View className="flex-row items-center justify-between gap-2 pt-1 border-t border-slate-200 flex-wrap">
                       <Text className="text-xs text-slate-500">
                         Expires {formatDate(inv.expires_at)}
                       </Text>
-                      {/* M9-05: confirm + open as candidate */}
+                      <Button
+                        variant="secondary"
+                        onPress={() => {
+                          const cand = candidates.find((c) => c.rank === inv.rank);
+                          const candUserId = cand?.user_id;
+                          if (candUserId) {
+                            actAs({
+                              id: candUserId,
+                              name: `Candidate #${inv.rank}`,
+                              roleLabel: "Invited freelancer",
+                            });
+                            router.push("/invites");
+                          }
+                        }}
+                        title="Demo: open as this freelancer"
+                        className="py-1 px-2.5"
+                      />
                     </View>
+                    {inv.status === "accepted" && rescue.status === "matched" && (
+                      <View className="gap-2 pt-2 border-t border-slate-200">
+                        <Button
+                          variant="primary"
+                          onPress={() => handleConfirmInvite(inv.id)}
+                          loading={confirmingInviteId === inv.id}
+                          disabled={confirmingInviteId !== null}
+                          title={`Confirm ${inv.display_name || `Candidate #${inv.rank}`}`}
+                        />
+                        <Text className="text-xs text-slate-600">
+                          Confirming creates a new contract with this freelancer for the
+                          unfinished work. The money in escrow moves to it when they accept.
+                        </Text>
+                      </View>
+                    )}
                   </View>
                 ))}
               </View>
+              <Text className="text-xs text-slate-500 mt-3">
+                Demo only: in the real app each freelancer logs in themselves.
+              </Text>
             </Card>
           )}
 

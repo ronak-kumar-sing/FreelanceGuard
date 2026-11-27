@@ -19,6 +19,7 @@ import {
   DealDetailOut,
   EventOut,
   RescueRequestOut,
+  SharedHandoverOut,
 } from "../../lib/types";
 import { formatDate, formatMoney, toMinorUnits } from "../../lib/format";
 import { DEMO_USERS } from "../../lib/demo-users";
@@ -40,6 +41,50 @@ function doneWhenByPosition(content: Record<string, unknown>): string[][] {
   });
 }
 
+function extractHandoverText(
+  item: unknown,
+  field: "title" | "filename" | "text"
+): string {
+  if (typeof item === "string") return item;
+  if (item && typeof item === "object") {
+    const obj = item as Record<string, unknown>;
+    if (typeof obj[field] === "string") return obj[field] as string;
+    if (typeof obj.title === "string") return obj.title;
+    if (typeof obj.filename === "string") return obj.filename;
+    if (typeof obj.text === "string") return obj.text;
+  }
+  return "";
+}
+
+function extractAgreedItem(item: unknown): {
+  position?: number;
+  title: string;
+  doneWhen: string[];
+} {
+  if (typeof item === "string") {
+    return { title: item, doneWhen: [] };
+  }
+  if (item && typeof item === "object") {
+    const obj = item as Record<string, unknown>;
+    const title =
+      typeof obj.title === "string"
+        ? obj.title
+        : typeof obj.text === "string"
+        ? obj.text
+        : "";
+    const position =
+      typeof obj.position === "number" ? obj.position : undefined;
+    const doneWhen: string[] = [];
+    if (Array.isArray(obj.done_when)) {
+      for (const dw of obj.done_when) {
+        if (typeof dw === "string") doneWhen.push(dw);
+      }
+    }
+    return { position, title, doneWhen };
+  }
+  return { title: "", doneWhen: [] };
+}
+
 export default function DealDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -51,6 +96,8 @@ export default function DealDetailScreen() {
   const [events, setEvents] = useState<EventOut[] | null>(null);
   const [rescue, setRescue] = useState<RescueRequestOut | null>(null);
   const [rescueError, setRescueError] = useState<string | null>(null);
+  const [handover, setHandover] = useState<SharedHandoverOut | null>(null);
+  const [handoverError, setHandoverError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,34 +132,61 @@ export default function DealDetailScreen() {
       }
       setError(null);
       setRescueError(null);
+      setHandoverError(null);
 
       try {
-        const [dealRes, balancesRes, verifyRes, eventsRes, rescueResult] =
-          await Promise.all([
-            api<DealDetailOut>(`/deals/${id}`, { userId: user.id }),
-            api<BalancesOut>(`/deals/${id}/balances`, { userId: user.id }),
-            api<Record<string, boolean>>(`/deals/${id}/events/verify`, {
-              userId: user.id,
+        const [
+          dealRes,
+          balancesRes,
+          verifyRes,
+          eventsRes,
+          rescueResult,
+          handoverResult,
+        ] = await Promise.all([
+          api<DealDetailOut>(`/deals/${id}`, { userId: user.id }),
+          api<BalancesOut>(`/deals/${id}/balances`, { userId: user.id }),
+          api<Record<string, boolean>>(`/deals/${id}/events/verify`, {
+            userId: user.id,
+          }),
+          api<EventOut[]>(`/deals/${id}/events`, { userId: user.id }),
+          api<RescueRequestOut>(`/deals/${id}/rescue`, { userId: user.id })
+            .then((res): [RescueRequestOut | null, string | null] => [
+              res,
+              null,
+            ])
+            .catch((err: unknown): [RescueRequestOut | null, string | null] => {
+              if (err instanceof ApiError && err.status === 404) {
+                return [null, null];
+              }
+              if (err instanceof ApiError) {
+                return [null, err.message];
+              }
+              if (err instanceof Error) {
+                return [null, err.message];
+              }
+              return [null, "Failed to load rescue state."];
             }),
-            api<EventOut[]>(`/deals/${id}/events`, { userId: user.id }),
-            api<RescueRequestOut>(`/deals/${id}/rescue`, { userId: user.id })
-              .then((res): [RescueRequestOut | null, string | null] => [
-                res,
-                null,
-              ])
-              .catch((err: unknown): [RescueRequestOut | null, string | null] => {
-                if (err instanceof ApiError && err.status === 404) {
-                  return [null, null];
-                }
-                if (err instanceof ApiError) {
-                  return [null, err.message];
-                }
-                if (err instanceof Error) {
-                  return [null, err.message];
-                }
-                return [null, "Failed to load rescue state."];
-              }),
-          ]);
+          api<SharedHandoverOut>(`/deals/${id}/handover`, { userId: user.id })
+            .then((res): [SharedHandoverOut | null, string | null] => [
+              res,
+              null,
+            ])
+            .catch((err: unknown): [SharedHandoverOut | null, string | null] => {
+              if (
+                err instanceof ApiError &&
+                (err.status === 404 || err.status === 403)
+              ) {
+                return [null, null];
+              }
+              if (err instanceof ApiError) {
+                return [null, err.message];
+              }
+              if (err instanceof Error) {
+                return [null, err.message];
+              }
+              return [null, "Failed to load handover details."];
+            }),
+        ]);
 
         setDeal(dealRes);
         setBalances(balancesRes);
@@ -120,6 +194,8 @@ export default function DealDetailScreen() {
         setEvents(eventsRes);
         setRescue(rescueResult[0]);
         setRescueError(rescueResult[1]);
+        setHandover(handoverResult[0]);
+        setHandoverError(handoverResult[1]);
       } catch (err: unknown) {
         if (err instanceof ApiError) {
           setError(err.message);
@@ -197,6 +273,10 @@ export default function DealDetailScreen() {
   const lockedVersionText = isLocked
     ? `v${deal.locked_version_number}`
     : "Not locked yet";
+
+  const hasFundByTransfer = events
+    ? events.some((evt) => evt.event_type === "milestone_fund_by_transfer")
+    : false;
 
   const doneWhenList = deal.latest_version?.content
     ? doneWhenByPosition(deal.latest_version.content)
@@ -426,6 +506,14 @@ export default function DealDetailScreen() {
 
           {topUpError && <ErrorBox message={topUpError} className="mt-3" />}
 
+          {hasFundByTransfer && (
+            <View className="mt-3 bg-indigo-50 border border-indigo-200 rounded-lg p-2.5">
+              <Text className="text-xs font-medium text-indigo-800">
+                Escrow moved from the original deal (simulated transfer).
+              </Text>
+            </View>
+          )}
+
           <Text className="text-xs text-slate-500 mt-3">
             Simulated ledger: no real money moves (golden rule 2).
           </Text>
@@ -482,6 +570,126 @@ export default function DealDetailScreen() {
           without a new version.
         </Text>
       </Card>
+
+      {/* Handover card on a rescued deal */}
+      {(handover || handoverError) && (
+        <Card className="mb-4">
+          <H2 className="mb-1">Handover from the previous freelancer</H2>
+          <Text className="text-xs text-slate-500 mb-3">
+            Only work from paid milestones is shared (contract clause 7).
+          </Text>
+
+          {handoverError && (
+            <ErrorBox message={handoverError} className="mb-3" />
+          )}
+
+          {handover && (
+            <View className="gap-3">
+              {/* Summary */}
+              {handover.summary && handover.summary.length > 0 && (
+                <View className="bg-slate-50 border border-slate-200 rounded-lg p-3 gap-1">
+                  <Text className="text-xs font-bold text-slate-800 mb-0.5">
+                    Summary
+                  </Text>
+                  {handover.summary.map((item, idx) => {
+                    const text = extractHandoverText(item, "text");
+                    return text ? (
+                      <Text
+                        key={idx}
+                        className="text-xs text-slate-700 leading-relaxed"
+                      >
+                        • {text}
+                      </Text>
+                    ) : null;
+                  })}
+                </View>
+              )}
+
+              {/* Agreed */}
+              {handover.agreed && handover.agreed.length > 0 && (
+                <View className="gap-1.5">
+                  <Text className="text-xs font-bold text-slate-800">
+                    Agreed milestones
+                  </Text>
+                  {handover.agreed.map((item, idx) => {
+                    const { position, title, doneWhen } =
+                      extractAgreedItem(item);
+                    return (
+                      <View
+                        key={idx}
+                        className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 gap-1"
+                      >
+                        <Text className="text-xs font-bold text-slate-900">
+                          {position ? `Milestone ${position}: ` : ""}
+                          {title}
+                        </Text>
+                        {doneWhen.map((dw, dIdx) => (
+                          <Text
+                            key={dIdx}
+                            className="text-xs text-slate-600 pl-1"
+                          >
+                            • {dw}
+                          </Text>
+                        ))}
+                      </View>
+                    );
+                  })}
+                </View>
+              )}
+
+              {/* Files shared */}
+              {handover.files_shared && handover.files_shared.length > 0 && (
+                <View className="gap-1.5">
+                  <Text className="text-xs font-bold text-slate-800">
+                    Shared files
+                  </Text>
+                  <View className="gap-1">
+                    {handover.files_shared.map((item, idx) => {
+                      const fname = extractHandoverText(item, "filename");
+                      return (
+                        <View
+                          key={idx}
+                          className="flex-row items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5"
+                        >
+                          <Text className="text-xs text-slate-500">📄</Text>
+                          <Text className="text-xs font-medium text-slate-800">
+                            {fname || "Shared file"}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
+              )}
+
+              {/* Links shared */}
+              {handover.links_shared && handover.links_shared.length > 0 && (
+                <View className="gap-1.5">
+                  <Text className="text-xs font-bold text-slate-800">
+                    Shared links
+                  </Text>
+                  <View className="gap-1">
+                    {handover.links_shared.map((item, idx) => {
+                      const link = extractHandoverText(item, "text");
+                      return (
+                        <View
+                          key={idx}
+                          className="flex-row items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5"
+                        >
+                          <Text className="text-xs text-slate-500">🔗</Text>
+                          <Text className="text-xs font-medium text-indigo-600">
+                            {link}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
+              )}
+            </View>
+          )}
+        </Card>
+      )}
 
       {/* Rescue card (only for client) */}
       {role === "client" && (rescue || overdueMilestone || rescueError) && (

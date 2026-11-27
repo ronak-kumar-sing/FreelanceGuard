@@ -63,6 +63,32 @@ Real login (passwords, JWT) is the next milestone (M10); the switcher stands in 
 | 8 | Asha | **Ask for a revision** → Kenji submits the good sample → **Run AI check** → **Approve and pay** | "The AI advises. The client decides. Approving moves the escrow to Kenji." |
 | 9 | Asha | open **Show event log** | "Every step is in a hash-chained event log: each event includes the hash of the one before, so history cannot be changed quietly." |
 
+### Part 2: AI Rescue (about 4 minutes)
+
+A rescue can start only when a milestone is **abandoned**: it is funded, the due date passed 3+
+days ago, and the freelancer has said nothing since. That takes days, so prepare a deal like that
+before the demo (fake data, back-dated times, decision D20):
+
+```bash
+cd backend && uv run python -m app.services.demo_seed
+```
+
+It prints "Demo deal ready: …". The deal is **Sakura Ramen order app**: milestone 1 is paid, and
+milestone 2 ("Kenji to build the React Native order screen…") is overdue. Its text hides fake
+privacy traps (Kenji's name, the shop name, an email and an attack line).
+
+| # | Who | Click | What to say |
+| --- | --- | --- | --- |
+| 1 | Asha | open **Sakura Ramen order app** → **Freelancer not responding? Start a rescue** → **Start the rescue** | "Kenji went quiet. Instead of only a refund, DealGuard looks for a replacement. The local AI reads the unfinished work and suggests skills." |
+| 2 | Asha | **Edit skills** → pick `react-native` (and `expo` or `mobile-ios`) → **Save skills** | "The AI's skill guess is only a suggestion. The client fixes it." (The small model often suggests backend skills here, so do this step.) |
+| 3 | Asha | **Find replacement freelancers** | "Matching uses embeddings in Postgres (pgvector), skill overlap and trust facts. New freelancers get a neutral trust score, not zero. No personal traits are used." |
+| 4 | Asha | tick 2 candidates → **Send private invites** | "The client chooses who is invited. AI only suggests." |
+| 5 | Asha | on an invite row → **Demo: open as this freelancer** | "Now I am the invited freelancer. In the real app they log in themselves." |
+| 6 | Candidate | **My invites**: read the private brief | "Look: no client name, no shop name, no email, and the attack line is gone. The brief says 2 lines are hidden until I accept. A local AI rewrote the text, and code checked every line it wrote. Our privacy eval went from 26 leaks to 0." |
+| 7 | Candidate | **Accept** | "Only now do I see the client's name and the project title." |
+| 8 | Asha | switch back to Asha → rescue page → **Confirm** | "The client confirms. DealGuard creates a new contract for the unfinished work only." |
+| 9 | Candidate | open the new deal → **Accept contract** | "At the lock, the escrow moves from the old deal to the new one in one database transaction, and it still adds up to zero. The handover shows only work from paid milestones (contract clause 7)." |
+
 ### Small things to know (checked in the browser on 2026-11-27)
 
 - After the AI draft, **click Japan**. The small model often leaves the country empty, so "Create

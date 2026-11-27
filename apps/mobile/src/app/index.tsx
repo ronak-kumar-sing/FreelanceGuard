@@ -72,6 +72,11 @@ export default function DealsListScreen() {
         <View className="flex-row items-center gap-2">
           <Button
             variant="secondary"
+            onPress={() => router.push("/invites")}
+            title="My invites"
+          />
+          <Button
+            variant="secondary"
             onPress={() => fetchDeals(true)}
             loading={refreshing}
             title="Refresh"
@@ -96,6 +101,11 @@ export default function DealsListScreen() {
             No deals yet.
           </Text>
           <View className="flex-row items-center gap-2">
+            <Button
+              variant="secondary"
+              onPress={() => router.push("/invites")}
+              title="My invites"
+            />
             <Button
               variant="secondary"
               onPress={() => fetchDeals(true)}

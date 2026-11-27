@@ -45,6 +45,12 @@ export default function RootLayout() {
             title: "Rescue",
           }}
         />
+        <Stack.Screen
+          name="invites"
+          options={{
+            title: "My invites",
+          }}
+        />
       </Stack>
     </SessionProvider>
   );

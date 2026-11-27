@@ -605,3 +605,138 @@ export function parseRescueCandidates(raw: unknown): RescueCandidate[] {
 
   return candidates;
 }
+
+export interface PrivateBriefMilestone {
+  position: number;
+  title: string;
+  done_when: string[];
+  status: string;
+}
+
+export interface PrivateBriefDelivered {
+  paid_milestones: number;
+  files_after_confirm: number;
+}
+
+export interface PrivateBrief {
+  skills: string[];
+  milestones: PrivateBriefMilestone[];
+  budget_left: number;
+  currency: string;
+  deadline: string;
+  delivered: PrivateBriefDelivered;
+  summary: string[];
+  note: string;
+  redaction: "ai" | "code_only";
+  hidden_lines: number;
+}
+
+export interface RevealedDetails {
+  deal_title: string;
+  client_display_name: string;
+}
+
+export interface MyRescueInviteOut {
+  id: string;
+  rescue_id: string;
+  deal_id: string;
+  rank: number;
+  status: InviteStatus;
+  brief: unknown;
+  expires_at: string;
+  answered_at?: string | null;
+  created_at: string;
+  revealed?: unknown;
+}
+
+export interface SharedHandoverOut {
+  agreed: unknown[];
+  files_shared: unknown[];
+  links_shared: string[];
+  summary: unknown[];
+}
+
+export interface RescueConfirmIn {
+  invite_id: string;
+}
+
+export function parsePrivateBrief(raw: unknown): PrivateBrief | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+
+  const skills: string[] = [];
+  if (Array.isArray(obj.skills)) {
+    for (const s of obj.skills) {
+      if (typeof s === "string") skills.push(s);
+    }
+  }
+
+  const milestones: PrivateBriefMilestone[] = [];
+  if (Array.isArray(obj.milestones)) {
+    for (const item of obj.milestones) {
+      if (item && typeof item === "object") {
+        const m = item as Record<string, unknown>;
+        const position = typeof m.position === "number" ? m.position : 0;
+        const title = typeof m.title === "string" ? m.title : "";
+        const status = typeof m.status === "string" ? m.status : "not started";
+        const done_when: string[] = [];
+        if (Array.isArray(m.done_when)) {
+          for (const dw of m.done_when) {
+            if (typeof dw === "string") done_when.push(dw);
+          }
+        }
+        milestones.push({ position, title, done_when, status });
+      }
+    }
+  }
+
+  const budget_left = typeof obj.budget_left === "number" ? obj.budget_left : 0;
+  const currency = typeof obj.currency === "string" ? obj.currency : "JPY";
+  const deadline = typeof obj.deadline === "string" ? obj.deadline : "";
+
+  let paid_milestones = 0;
+  let files_after_confirm = 0;
+  if (obj.delivered && typeof obj.delivered === "object") {
+    const d = obj.delivered as Record<string, unknown>;
+    paid_milestones =
+      typeof d.paid_milestones === "number" ? d.paid_milestones : 0;
+    files_after_confirm =
+      typeof d.files_after_confirm === "number" ? d.files_after_confirm : 0;
+  }
+
+  const summary: string[] = [];
+  if (Array.isArray(obj.summary)) {
+    for (const s of obj.summary) {
+      if (typeof s === "string") summary.push(s);
+    }
+  }
+
+  const note = typeof obj.note === "string" ? obj.note : "";
+  const redaction: "ai" | "code_only" =
+    obj.redaction === "ai" ? "ai" : "code_only";
+  const hidden_lines =
+    typeof obj.hidden_lines === "number" ? obj.hidden_lines : 0;
+
+  return {
+    skills,
+    milestones,
+    budget_left,
+    currency,
+    deadline,
+    delivered: { paid_milestones, files_after_confirm },
+    summary,
+    note,
+    redaction,
+    hidden_lines,
+  };
+}
+
+export function parseRevealed(raw: unknown): RevealedDetails | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+  const deal_title = typeof obj.deal_title === "string" ? obj.deal_title : "";
+  const client_display_name =
+    typeof obj.client_display_name === "string" ? obj.client_display_name : "";
+  if (!deal_title && !client_display_name) return null;
+  return { deal_title, client_display_name };
+}
