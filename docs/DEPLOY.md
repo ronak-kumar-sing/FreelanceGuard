@@ -33,8 +33,21 @@ terminal, in `backend/`:
 read -rs DATABASE_URL && export DATABASE_URL APP_ENV=demo LLM_PROVIDER=gemini EMBEDDING_PROVIDER=gemini
 ```
 
-Paste the Neon connection string and press Enter. Nothing is shown, and it is not saved in
-your shell history. Then:
+Paste the Neon connection string and press Enter. Nothing is shown, and it is not saved in your
+shell history. Do the same for the Gemini key, which the seed needs for the embeddings:
+
+```bash
+read -rs GEMINI_API_KEY && export GEMINI_API_KEY
+```
+
+First check that Gemini embeddings work with your key. It prints only test results, never the key:
+
+```bash
+uv run pytest -m live tests/integration/test_gemini_embeddings_live.py -q
+```
+
+It must say `1 passed`. If it says `failed` or `skipped`, stop and send Claude the error lines.
+Never send the key. Then:
 
 ```bash
 uv run alembic upgrade head
@@ -85,3 +98,5 @@ run adds nothing. Close this terminal when you are done.
 - Gemini free tier has a rate limit. If an AI step fails, wait a minute and try again.
 - To reset the demo data, run Step 3's seed again: it only adds what is missing. For a full
   reset, delete and recreate the Neon project, then repeat Steps 3 and 4.
+- If `alembic upgrade head` fails with an "interpolation" error, the Neon password contains a `%`.
+  Reset the role's password in Neon (Roles → Reset password) and copy the new connection string.

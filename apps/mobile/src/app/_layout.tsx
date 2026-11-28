@@ -1,13 +1,21 @@
 import "../tailwind.css";
 import React from "react";
+import { View } from "react-native";
 import { Stack } from "expo-router";
 import { SessionProvider } from "../lib/session";
 import { UserSwitcher } from "../components/user-switcher";
+import { DemoBanner } from "../components/demo-banner";
 
 export default function RootLayout() {
   return (
     <SessionProvider>
       <Stack
+        screenLayout={({ children }) => (
+          <View style={{ flex: 1 }}>
+            <DemoBanner />
+            {children}
+          </View>
+        )}
         screenOptions={{
           headerTitle: "DealGuard",
           headerTitleStyle: {
