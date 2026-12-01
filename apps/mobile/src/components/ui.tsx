@@ -226,18 +226,23 @@ export function Button({
 
 export function ErrorBox({
   message,
+  children,
   className = "",
 }: {
   message: string;
+  children?: React.ReactNode;
   className?: string;
 }) {
   if (!message) return null;
 
   return (
     <View
-      className={`bg-rose-50 border border-rose-200 rounded-xl p-4 ${className}`}
+      className={`bg-rose-50 border border-rose-200 rounded-xl p-4 ${
+        children ? "gap-3 " : ""
+      }${className}`}
     >
       <Text className="text-sm font-medium text-rose-800">{message}</Text>
+      {children}
     </View>
   );
 }

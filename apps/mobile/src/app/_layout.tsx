@@ -5,6 +5,7 @@ import { Redirect, Stack, useSegments } from "expo-router";
 import { SessionProvider, useSession } from "../lib/session";
 import { UserSwitcher } from "../components/user-switcher";
 import { DemoBanner } from "../components/demo-banner";
+import { VerifyBanner } from "../components/verify-banner";
 
 function RootNavigator() {
   const { user, ready } = useSession();
@@ -20,7 +21,10 @@ function RootNavigator() {
 
   const firstSegment: string | undefined = segments[0];
   const isLoginRoute = firstSegment === "login";
-  const isAuthRoute = isLoginRoute || firstSegment === "signup";
+  const isAuthRoute =
+    isLoginRoute ||
+    firstSegment === "signup" ||
+    firstSegment === "verify-email";
 
   return (
     <Stack
@@ -34,6 +38,7 @@ function RootNavigator() {
         return (
           <View style={{ flex: 1 }}>
             <UserSwitcher />
+            <VerifyBanner />
             <DemoBanner />
             {children}
           </View>
@@ -91,6 +96,18 @@ function RootNavigator() {
         name="invites"
         options={{
           title: "My invites",
+        }}
+      />
+      <Stack.Screen
+        name="inbox"
+        options={{
+          title: "Demo inbox",
+        }}
+      />
+      <Stack.Screen
+        name="verify-email"
+        options={{
+          title: "Verify email",
         }}
       />
     </Stack>

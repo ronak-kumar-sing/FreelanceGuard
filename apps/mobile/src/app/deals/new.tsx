@@ -89,6 +89,7 @@ export default function NewDealScreen() {
   // Step 4: create deal state
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [createNeedsVerify, setCreateNeedsVerify] = useState(false);
 
   if (!user) {
     return null;
@@ -147,6 +148,7 @@ export default function NewDealScreen() {
       setCheckedSignature(null);
       setClarityError(null);
       setCreateError(null);
+      setCreateNeedsVerify(false);
     } catch (err: unknown) {
       if (err instanceof ApiError) {
         setDraftError(err.message);
@@ -295,6 +297,7 @@ export default function NewDealScreen() {
     if (!canCreateDeal || country === null || currency === null) return;
     setCreating(true);
     setCreateError(null);
+    setCreateNeedsVerify(false);
 
     const kenjiFromConfig = config?.demo_users?.find(
       (u) => u.role_label === "Freelancer"
@@ -331,6 +334,10 @@ export default function NewDealScreen() {
     } catch (err: unknown) {
       if (err instanceof ApiError) {
         setCreateError(err.message);
+        setCreateNeedsVerify(
+          err.status === 403 &&
+            err.message.toLowerCase().includes("verify your email")
+        );
       } else if (err instanceof Error) {
         setCreateError(err.message);
       } else {
@@ -683,7 +690,19 @@ export default function NewDealScreen() {
       <Card className="mb-6">
         <H2 className="mb-2">Step 4: Create</H2>
 
-        {createError && <ErrorBox message={createError} className="mb-3" />}
+        {createError && (
+          <ErrorBox message={createError} className="mb-3">
+            {createNeedsVerify ? (
+              <View className="flex-row">
+                <Button
+                  variant="secondary"
+                  onPress={() => router.push("/inbox")}
+                  title="Open demo inbox"
+                />
+              </View>
+            ) : null}
+          </ErrorBox>
+        )}
 
         <Button
           variant="primary"

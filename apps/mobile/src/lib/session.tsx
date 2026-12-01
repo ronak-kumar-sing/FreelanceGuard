@@ -13,6 +13,8 @@ export interface SessionUser {
   id: string;
   name: string;
   roleLabel: string;
+  emailVerified: boolean;
+  isAdmin: boolean;
 }
 
 export interface SessionContextType {
@@ -24,7 +26,8 @@ export interface SessionContextType {
   signup: (email: string, displayName: string, password: string) => Promise<void>;
   demoLogin: (userId: string, name: string, roleLabel: string) => Promise<void>;
   logout: () => Promise<void>;
-  actAs: (user: SessionUser) => Promise<void>;
+  actAs: (user: Pick<SessionUser, "id" | "name" | "roleLabel">) => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const SessionContext = createContext<SessionContextType | null>(null);
@@ -41,6 +44,23 @@ function resolveRoleLabel(
     return demoMatch.role_label;
   }
   return "Freelancer";
+}
+
+function toSessionUser(
+  authUser: UserOut,
+  authConfig: AuthConfigOut | null,
+  overrideName?: string,
+  overrideRoleLabel?: string
+): SessionUser {
+  return {
+    id: authUser.id,
+    name: overrideName || authUser.display_name,
+    roleLabel: authUser.is_admin
+      ? "Admin"
+      : overrideRoleLabel || resolveRoleLabel(authUser, authConfig),
+    emailVerified: authUser.email_verified,
+    isAdmin: authUser.is_admin,
+  };
 }
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
@@ -92,11 +112,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       try {
         const me = await api<UserOut>("/auth/me");
         if (!cancelled) {
-          setUser({
-            id: me.id,
-            name: me.display_name,
-            roleLabel: resolveRoleLabel(me, loadedConfig),
-          });
+          setUser(toSessionUser(me, loadedConfig));
         }
       } catch {
         if (!cancelled) {
@@ -123,15 +139,22 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       overrideRoleLabel?: string
     ) => {
       setInMemoryToken(res.access_token);
-      setUser({
-        id: res.user.id,
-        name: overrideName || res.user.display_name,
-        roleLabel:
-          overrideRoleLabel || resolveRoleLabel(res.user, configRef.current),
-      });
+      setUser(
+        toSessionUser(
+          res.user,
+          configRef.current,
+          overrideName,
+          overrideRoleLabel
+        )
+      );
     },
     [setInMemoryToken]
   );
+
+  const refreshUser = useCallback(async () => {
+    const me = await api<UserOut>("/auth/me");
+    setUser(toSessionUser(me, configRef.current));
+  }, []);
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -181,7 +204,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, [clearSession]);
 
   const actAs = useCallback(
-    async (targetUser: SessionUser) => {
+    async (targetUser: Pick<SessionUser, "id" | "name" | "roleLabel">) => {
       await demoLogin(targetUser.id, targetUser.name, targetUser.roleLabel);
     },
     [demoLogin]
@@ -199,6 +222,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         demoLogin,
         logout,
         actAs,
+        refreshUser,
       }}
     >
       {children}

@@ -24,6 +24,7 @@ export default function DealsListScreen() {
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsVerify, setNeedsVerify] = useState<boolean>(false);
 
   const isAsha =
     user !== null &&
@@ -40,6 +41,7 @@ export default function DealsListScreen() {
         setLoading(true);
       }
       setError(null);
+      setNeedsVerify(false);
 
       try {
         const data = await api<DealDetailOut[]>("/deals");
@@ -47,6 +49,10 @@ export default function DealsListScreen() {
       } catch (err: unknown) {
         if (err instanceof ApiError) {
           setError(err.message);
+          setNeedsVerify(
+            err.status === 403 &&
+              err.message.toLowerCase().includes("verify your email")
+          );
         } else if (err instanceof Error) {
           setError(err.message);
         } else {
@@ -96,7 +102,19 @@ export default function DealsListScreen() {
         </View>
       </View>
 
-      {error && <ErrorBox message={error} className="mb-4" />}
+      {error && (
+        <ErrorBox message={error} className="mb-4">
+          {needsVerify ? (
+            <View className="flex-row">
+              <Button
+                variant="secondary"
+                onPress={() => router.push("/inbox")}
+                title="Open demo inbox"
+              />
+            </View>
+          ) : null}
+        </ErrorBox>
+      )}
 
       {loading && !deals ? (
         <Loading message="Loading deals..." />

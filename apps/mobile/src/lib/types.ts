@@ -773,7 +773,18 @@ export interface UserOut {
   email: string;
   display_name: string;
   email_verified: boolean;
-  is_admin?: boolean;
+  is_admin: boolean;
+}
+
+export interface OutboxEmailOut {
+  id: string;
+  subject: string;
+  body: string;
+  created_at: string;
+}
+
+export interface VerifyEmailIn {
+  token: string;
 }
 
 export interface LoginOut {
