@@ -117,6 +117,26 @@ def current_user_id(
 CurrentUserId = Annotated[UUID, Depends(current_user_id, scope="function")]
 
 
+def verified_user_id(
+    request: Request,
+    session: DbSession,
+    user_id: CurrentUserId,
+) -> UUID:
+    """Require a verified email address for protected actions in JWT auth mode."""
+    settings = request.app.state.settings
+    if settings.auth_mode == "jwt":
+        user = session.get(User, user_id)
+        if user is None or not user.email_verified:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Verify your email first",
+            )
+    return user_id
+
+
+VerifiedUserId = Annotated[UUID, Depends(verified_user_id, scope="function")]
+
+
 def get_llm_client(request: Request) -> LLMClient:
     """Provide the application LLM client, instantiating it lazily if not provided."""
     client = getattr(request.app.state, "llm_client", None)

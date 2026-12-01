@@ -10,6 +10,7 @@ import jwt
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
+from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.ai.testing import FakeEmbeddingClient
@@ -321,6 +322,9 @@ def test_csrf_guard_for_cookie_vs_bearer_posts(
 ) -> None:
     """Cookie POST requires X-FreelanceGuard-CSRF: 1; Bearer POST does not."""
     _signup_user(jwt_client)
+    alice = db_session.execute(select(User).where(User.email == "alice@example.test")).scalar_one()
+    alice.email_verified = True
+    db_session.flush()
     login_res = jwt_client.post(
         "/auth/login",
         json={"email": "alice@example.test", "password": "correct-horse-battery-99"},

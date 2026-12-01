@@ -14,6 +14,7 @@ from app.db.models import (
     AssistantRunRow,
     ChangeRequestRow,
     DealVersion,
+    EmailOutboxRow,
     EventRow,
     FreelancerProfileRow,
     McpTokenRow,
@@ -829,6 +830,7 @@ class UserOut(BaseModel):
     email: str
     display_name: str
     email_verified: bool
+    is_admin: bool
 
     @classmethod
     def from_row(cls, row: User) -> "UserOut":
@@ -838,6 +840,32 @@ class UserOut(BaseModel):
             email=row.email,
             display_name=row.display_name,
             email_verified=row.email_verified,
+            is_admin=row.is_admin,
+        )
+
+
+class VerifyEmailIn(BaseModel):
+    """Schema for verifying an email address with a signed token."""
+
+    token: str
+
+
+class OutboxEmailOut(BaseModel):
+    """Public representation of a queued email in the demo outbox."""
+
+    id: UUID
+    subject: str
+    body: str
+    created_at: datetime
+
+    @classmethod
+    def from_row(cls, row: EmailOutboxRow) -> "OutboxEmailOut":
+        """Build OutboxEmailOut from an EmailOutboxRow database model."""
+        return cls(
+            id=row.id,
+            subject=row.subject,
+            body=row.body,
+            created_at=row.created_at,
         )
 
 

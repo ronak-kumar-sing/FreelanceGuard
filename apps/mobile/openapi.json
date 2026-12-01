@@ -33,7 +33,7 @@
      "auth"
     ],
     "summary": "Auth Signup",
-    "description": "Register a new user account.",
+    "description": "Register a new user account and queue an email verification message.",
     "operationId": "auth_signup_auth_signup_post",
     "requestBody": {
      "content": {
@@ -201,6 +201,145 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/verify-email": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Auth Verify Email",
+    "description": "Verify a user's email address using a signed verification token.",
+    "operationId": "auth_verify_email_auth_verify_email_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifyEmailIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/resend-verification": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Auth Resend Verification",
+    "description": "Queue a fresh verification email if the current user is not yet verified.",
+    "operationId": "auth_resend_verification_auth_resend_verification_post",
+    "parameters": [
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/outbox": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Auth Outbox",
+    "description": "Return the current user's last 20 queued outbox emails outside production.",
+    "operationId": "auth_outbox_auth_outbox_get",
+    "parameters": [
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/OutboxEmailOut"
+         },
+         "title": "Response Auth Outbox Auth Outbox Get"
         }
        }
       }
@@ -5080,6 +5219,37 @@
     "title": "MyRescueInviteOut",
     "description": "Freelancer view of a rescue invite."
    },
+   "OutboxEmailOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "subject": {
+      "type": "string",
+      "title": "Subject"
+     },
+     "body": {
+      "type": "string",
+      "title": "Body"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "subject",
+     "body",
+     "created_at"
+    ],
+    "title": "OutboxEmailOut",
+    "description": "Public representation of a queued email in the demo outbox."
+   },
    "ProfileIn": {
     "properties": {
      "headline": {
@@ -5874,6 +6044,10 @@
      "email_verified": {
       "type": "boolean",
       "title": "Email Verified"
+     },
+     "is_admin": {
+      "type": "boolean",
+      "title": "Is Admin"
      }
     },
     "type": "object",
@@ -5881,7 +6055,8 @@
      "id",
      "email",
      "display_name",
-     "email_verified"
+     "email_verified",
+     "is_admin"
     ],
     "title": "UserOut",
     "description": "Public user account representation."
@@ -5925,6 +6100,20 @@
      "type"
     ],
     "title": "ValidationError"
+   },
+   "VerifyEmailIn": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "title": "Token"
+     }
+    },
+    "type": "object",
+    "required": [
+     "token"
+    ],
+    "title": "VerifyEmailIn",
+    "description": "Schema for verifying an email address with a signed token."
    },
    "VersionOut": {
     "properties": {

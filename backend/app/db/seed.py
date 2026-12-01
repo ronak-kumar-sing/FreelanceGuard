@@ -17,28 +17,34 @@ ADMIN_ID = UUID("00000000-0000-0000-0000-000000000003")
 
 
 def seed_users(session: Session) -> None:
-    """Insert the three fixed seed users if they do not already exist."""
+    """Insert the three fixed seed users if missing and ensure they are email-verified."""
     users = (
         User(
             id=CLIENT_ID,
             email="client@example.test",
             display_name="Asha Client",
+            email_verified=True,
         ),
         User(
             id=FREELANCER_ID,
             email="freelancer@example.test",
             display_name="Kenji Freelancer",
+            email_verified=True,
         ),
         User(
             id=ADMIN_ID,
             email="admin@example.test",
             display_name="Admin",
             is_admin=True,
+            email_verified=True,
         ),
     )
     for user in users:
-        if session.get(User, user.id) is None:
+        existing = session.get(User, user.id)
+        if existing is None:
             session.add(user)
+        elif not existing.email_verified:
+            existing.email_verified = True
     session.flush()
 
 

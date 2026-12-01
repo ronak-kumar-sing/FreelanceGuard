@@ -117,3 +117,12 @@ Run in this order:
 4. The test-name comparison.
 
 Do not restart the running API. Do not commit.
+
+## Follow-up 1 (Claude, after the first run)
+
+`tests/integration/test_auth.py::test_csrf_guard_for_cookie_vs_bearer_posts` signs up an
+unverified user in jwt mode and then creates a deal, which D26 now blocks. That test is about the
+CSRF guard, not about verification. Decision: change only its **setup**, so the user is verified
+right after signup (set `email_verified = True` through the test's DB session, or verify with the
+token from her outbox row). All CSRF assertions stay exactly the same. No other existing test may
+change.

@@ -6,7 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Request, status
 from sqlalchemy import or_, select
 
-from app.api.deps import CurrentUserId, DbSession, Now
+from app.api.deps import CurrentUserId, DbSession, Now, VerifiedUserId
 from app.db.models import Deal as DealRow
 from app.db.models import DealVersion, EventRow
 from app.domain.contract import deal_from_content
@@ -49,7 +49,7 @@ def create_new_deal(
     body: CreateDealIn,
     session: DbSession,
     now: Now,
-    current_user: CurrentUserId,
+    current_user: VerifiedUserId,
     request: Request,
 ) -> DealDetailOut:
     """Create a new deal with the caller as client."""
@@ -142,7 +142,7 @@ def accept_deal_version(
     body: AcceptIn,
     session: DbSession,
     now: Now,
-    current_user: CurrentUserId,
+    current_user: VerifiedUserId,
 ) -> DealDetailOut:
     """Accept a proposed version of a deal."""
     accept_version(

@@ -407,3 +407,13 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 - **Trade-off:** a web page reload logs the user out when the API is on another site. That is
   acceptable for the prototype; serving the API under the web app's domain (`/api`) is the clean
   fix for M14.
+
+## D26 — Email verification through a local outbox (2026-12-01)
+
+- **Context:** Golden rule 3 allows email verification only (no ID documents). Golden rule 4 (₹0)
+  rules out a paid email service for now.
+- **Decision:** verification is real (a signed 24-hour `email_verify` token), but every message is
+  written to an `email_outbox` table instead of being sent. Outside production the app has a "Demo
+  inbox" that shows the user's own messages, so the link can be clicked in a demo. In real-login
+  mode an unverified user can browse, but cannot create a deal or accept a contract. Seeded demo
+  users are verified. A real email provider can later read the same outbox.

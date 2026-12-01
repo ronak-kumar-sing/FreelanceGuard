@@ -4,10 +4,11 @@ import logging
 from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
+from sqlalchemy import select
 
 from app.api.deps import CurrentUserId, DbSession, Now
 from app.config import Settings
-from app.db.models import User
+from app.db.models import EmailOutboxRow, User
 from app.db.seed import ADMIN_ID, CLIENT_ID, FREELANCER_ID
 from app.schemas.api import (
     AuthConfigOut,
@@ -15,14 +16,21 @@ from app.schemas.api import (
     DemoUserOut,
     LoginIn,
     LoginOut,
+    OutboxEmailOut,
     SignupIn,
     UserOut,
+    VerifyEmailIn,
 )
 from app.services.auth import (
+    AuthError,
     DuplicateEmailError,
     authenticate,
     create_access_token,
     signup,
+)
+from app.services.email_verification import (
+    queue_verification_email,
+    verify_email_token,
 )
 
 logger = logging.getLogger(__name__)
@@ -79,10 +87,11 @@ def auth_config(request: Request) -> AuthConfigOut:
 @router.post("/signup", status_code=status.HTTP_201_CREATED, response_model=UserOut)
 def auth_signup(
     body: SignupIn,
+    request: Request,
     session: DbSession,
     now: Now,
 ) -> UserOut:
-    """Register a new user account."""
+    """Register a new user account and queue an email verification message."""
     try:
         user = signup(
             session,
@@ -96,6 +105,8 @@ def auth_signup(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
+    settings = request.app.state.settings
+    queue_verification_email(session, user, settings, now, settings.app_url)
     return UserOut.from_row(user)
 
 
@@ -168,3 +179,64 @@ def auth_me(
             detail="Log in first",
         )
     return UserOut.from_row(user)
+
+
+@router.post("/verify-email", response_model=UserOut)
+def auth_verify_email(
+    body: VerifyEmailIn,
+    request: Request,
+    session: DbSession,
+) -> UserOut:
+    """Verify a user's email address using a signed verification token."""
+    settings = request.app.state.settings
+    try:
+        user = verify_email_token(session, body.token, settings)
+    except AuthError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+    return UserOut.from_row(user)
+
+
+@router.post("/resend-verification", status_code=status.HTTP_204_NO_CONTENT)
+def auth_resend_verification(
+    request: Request,
+    session: DbSession,
+    current_user: CurrentUserId,
+    now: Now,
+) -> None:
+    """Queue a fresh verification email if the current user is not yet verified."""
+    user = session.get(User, current_user)
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Log in first",
+        )
+    if user.email_verified:
+        return
+    settings = request.app.state.settings
+    queue_verification_email(session, user, settings, now, settings.app_url)
+
+
+@router.get("/outbox", response_model=list[OutboxEmailOut])
+def auth_outbox(
+    request: Request,
+    session: DbSession,
+    current_user: CurrentUserId,
+) -> list[OutboxEmailOut]:
+    """Return the current user's last 20 queued outbox emails outside production."""
+    settings = request.app.state.settings
+    if settings.app_env == "prod":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Not found",
+        )
+    stmt = (
+        select(EmailOutboxRow)
+        .where(EmailOutboxRow.user_id == current_user)
+        .order_by(EmailOutboxRow.created_at.desc())
+        .limit(20)
+    )
+    rows = session.execute(stmt).scalars().all()
+    return [OutboxEmailOut.from_row(row) for row in rows]
