@@ -40,6 +40,7 @@ def _build_jwt_client(
         jwt_secret=SecretStr(TEST_JWT_SECRET),
         cookie_secure=cookie_secure,
         clarity_gate_required=False,
+        rate_limit_auth_per_minute=100,
     )
     app = create_app(settings=settings, session_factory=session_factory)
 

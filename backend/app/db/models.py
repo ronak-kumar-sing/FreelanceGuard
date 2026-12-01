@@ -663,3 +663,14 @@ class EmailOutboxRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         sa.DateTime(timezone=True), server_default=sa.func.now()
     )
+
+
+class AiBudgetUsageRow(Base):
+    """Daily AI request budget usage counter per user and UTC day."""
+
+    __tablename__ = "ai_budget_usage"
+    __table_args__ = (sa.CheckConstraint("count >= 0", name="count_non_negative"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(sa.ForeignKey("users.id"), primary_key=True)
+    day: Mapped[date] = mapped_column(sa.Date, primary_key=True)
+    count: Mapped[int] = mapped_column(sa.Integer, default=0, server_default=sa.text("0"))

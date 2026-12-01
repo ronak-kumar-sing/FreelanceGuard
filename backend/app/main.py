@@ -1,6 +1,7 @@
 """FreelanceGuard API application entry point."""
 
 import logging
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any, Literal
@@ -36,6 +37,7 @@ from app.domain.ledger import InsufficientFundsError, LedgerError
 from app.domain.state_machine import TransitionError
 from app.mcp_server.server import build_mcp_server
 from app.services.contracts import AccessDenied, ContractError
+from app.services.rate_limit import SlidingWindowLimiter
 
 logger = logging.getLogger(__name__)
 
@@ -98,6 +100,15 @@ def create_app(
     application.state.agent_app = agent_app
     application.state.agent_pool = None
     application.state.mcp_server = None
+    application.state.auth_limiter = SlidingWindowLimiter(
+        limit=settings.rate_limit_auth_per_minute,
+        window_seconds=60.0,
+    )
+    application.state.ai_limiter = SlidingWindowLimiter(
+        limit=settings.rate_limit_ai_per_minute,
+        window_seconds=60.0,
+    )
+    application.state.monotonic = time.monotonic
 
     if mcp_server is not None:
         application.state.mcp_server = mcp_server

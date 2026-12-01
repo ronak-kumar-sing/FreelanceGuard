@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from app.ai.features.chat_to_deal import chat_to_deal
 from app.ai.features.clarity_gate import Goal, check_goals
 from app.ai.llm_client import LLMInputTooLong, LLMOutputInvalid, LLMUnavailable
-from app.api.deps import LLM, CurrentUserId, DbSession, Now
+from app.api.deps import LLM, AiAllowed, CurrentUserId, DbSession, Now
 from app.schemas.api import (
     ChatDraftMilestoneOut,
     ChatDraftOut,
@@ -37,6 +37,7 @@ def draft_deal_from_chat(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    _ai: AiAllowed,
     llm: LLM,
 ) -> ChatDraftOut | Response:
     """Generate a draft contract deal from freelance chat export text."""
@@ -101,6 +102,7 @@ def run_clarity_check(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    _ai: AiAllowed,
     llm: LLM,
 ) -> list[ClarityOut] | Response:
     """Evaluate checkability for a list of contract milestone goals."""

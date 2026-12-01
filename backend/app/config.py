@@ -45,6 +45,11 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     demo_login_enabled: bool = True
 
+    rate_limit_auth_per_minute: int = 10
+    rate_limit_ai_per_minute: int = 6
+    ai_daily_limit_per_user: int = 50
+    trust_proxy_headers: bool = False
+
     @field_validator("jwt_secret", mode="before")
     @classmethod
     def _empty_jwt_secret_to_none(cls, v: object) -> object:

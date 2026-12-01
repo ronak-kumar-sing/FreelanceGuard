@@ -18,7 +18,7 @@ from app.ai.llm_client import (
     LLMOutputInvalid,
     LLMUnavailable,
 )
-from app.api.deps import LLM, CurrentUserId, DbSession, Embedder, Now
+from app.api.deps import LLM, AiAllowed, CurrentUserId, DbSession, Embedder, Now
 from app.db.models import AiDocumentRow
 from app.db.models import Deal as DealRow
 from app.schemas.api import AiDocumentOut, EvidencePackIn, SubmissionCheckIn
@@ -44,6 +44,7 @@ def run_rulebook_check(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    _ai: AiAllowed,
     llm: LLM,
     embedder: Embedder,
 ) -> AiDocumentOut:
@@ -76,6 +77,7 @@ def generate_evidence_pack(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    _ai: AiAllowed,
     llm: LLM,
 ) -> AiDocumentOut | Response:
     """Generate an evidence pack for a deal dispute."""
@@ -137,6 +139,7 @@ def run_submission_check(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    _ai: AiAllowed,
     llm: LLM,
 ) -> AiDocumentOut:
     """Check delivered work for a milestone against its checklist."""
@@ -198,6 +201,7 @@ def generate_breach_notice(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    _ai: AiAllowed,
     llm: LLM,
 ) -> AiDocumentOut | Response:
     """Draft a breach notice for an abandoned milestone."""
@@ -278,6 +282,7 @@ def generate_handover_pack(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    _ai: AiAllowed,
     llm: LLM,
 ) -> AiDocumentOut:
     """Generate a handover pack for unfinished work in a deal."""

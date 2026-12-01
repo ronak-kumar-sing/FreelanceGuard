@@ -7,7 +7,7 @@ from fastapi import APIRouter, status
 from sqlalchemy import select
 
 from app.ai.agent.runner import start_run
-from app.api.deps import LLM, AgentApp, CurrentUserId, DbSession, Now
+from app.api.deps import LLM, AgentApp, AiAllowed, CurrentUserId, DbSession, Now
 from app.db.models import AssistantRunRow
 from app.db.models import Deal as DealRow
 from app.schemas.api import AssistantRunOut
@@ -28,6 +28,7 @@ def create_assistant_run(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    _ai: AiAllowed,
     llm: LLM,
     agent_app: AgentApp,
 ) -> AssistantRunOut:

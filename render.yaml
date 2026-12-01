@@ -37,6 +37,8 @@ services:
       # JSON list with the web app's URL, for example ["https://freelanceguard-web.onrender.com"].
       - key: CORS_ORIGINS
         sync: false
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
 
   # --- Web app: Expo web export as a static single-page site -------------------------------
   - type: web

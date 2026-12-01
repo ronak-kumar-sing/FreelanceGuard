@@ -1,7 +1,9 @@
 """Dependencies for FreelanceGuard API endpoints."""
 
+import math
+import time
 from collections.abc import Generator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -13,7 +15,9 @@ from app.ai.factory import make_embedding_client, make_llm_client
 from app.ai.llm_client import LLMClient
 from app.ai.providers.ollama import OllamaClient
 from app.db.models import User
+from app.services.ai_budget import AiBudgetExceeded, use_ai_budget
 from app.services.auth import AuthError, decode_access_token
+from app.services.rate_limit import SlidingWindowLimiter
 
 
 def get_db(request: Request) -> Generator[Session, None, None]:
@@ -193,3 +197,72 @@ def get_agent_app(request: Request) -> Any:
 
 
 AgentApp = Annotated[Any, Depends(get_agent_app)]
+
+
+def get_client_ip(request: Request) -> str:
+    """Extract client IP, using the right-most X-Forwarded-For entry when trusted."""
+    settings = request.app.state.settings
+    if settings.trust_proxy_headers:
+        forwarded_for = request.headers.get("X-Forwarded-For")
+        if forwarded_for:
+            parts = [part.strip() for part in forwarded_for.split(",") if part.strip()]
+            if parts:
+                return parts[-1]
+    if request.client is not None and request.client.host:
+        return request.client.host
+    return "unknown"
+
+
+def require_auth_rate_limit(request: Request) -> None:
+    """Enforce per-IP sliding-window rate limit on login-type auth endpoints."""
+    monotonic = getattr(request.app.state, "monotonic", time.monotonic)
+    limiter: SlidingWindowLimiter = request.app.state.auth_limiter
+    retry_after = limiter.hit(get_client_ip(request), monotonic())
+    if retry_after is not None:
+        wait_seconds = max(1, math.ceil(retry_after))
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many attempts. Wait a minute and try again.",
+            headers={"Retry-After": str(wait_seconds)},
+        )
+
+
+AuthRateLimited = Annotated[None, Depends(require_auth_rate_limit)]
+
+
+def require_ai_allowed(
+    request: Request,
+    session: DbSession,
+    now: Now,
+    user_id: CurrentUserId,
+) -> UUID:
+    """Enforce per-user AI per-minute rate limit and daily UTC AI request budget."""
+    monotonic = getattr(request.app.state, "monotonic", time.monotonic)
+    limiter: SlidingWindowLimiter = request.app.state.ai_limiter
+    retry_after = limiter.hit(str(user_id), monotonic())
+    if retry_after is not None:
+        wait_seconds = max(1, math.ceil(retry_after))
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many AI requests. Wait a minute.",
+            headers={"Retry-After": str(wait_seconds)},
+        )
+
+    settings = request.app.state.settings
+    now_utc = now.astimezone(UTC) if now.tzinfo is not None else now.replace(tzinfo=UTC)
+    today = now_utc.date()
+    try:
+        use_ai_budget(session, user_id, today, settings.ai_daily_limit_per_user)
+    except AiBudgetExceeded:
+        next_midnight = datetime(today.year, today.month, today.day, tzinfo=UTC) + timedelta(days=1)
+        seconds_until_midnight = max(1, math.ceil((next_midnight - now_utc).total_seconds()))
+        limit = settings.ai_daily_limit_per_user
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Daily AI limit reached ({limit} requests). Try again tomorrow.",
+            headers={"Retry-After": str(seconds_until_midnight)},
+        ) from None
+    return user_id
+
+
+AiAllowed = Annotated[UUID, Depends(require_ai_allowed)]

@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, status
 
-from app.api.deps import CurrentUserId, DbSession, Now, PrivateLLM
+from app.api.deps import AiAllowed, CurrentUserId, DbSession, Now, PrivateLLM
 from app.schemas.api import InviteRanksIn, MyRescueInviteOut, RescueInviteOut
 from app.services.rescue_invites import (
     answer_invite,
@@ -32,6 +32,7 @@ def invite_candidates(
     session: DbSession,
     current_user: CurrentUserId,
     now: Now,
+    _ai: AiAllowed,
     private_llm: PrivateLLM,
 ) -> list[RescueInviteOut]:
     """Invite matched candidate freelancers by rank."""

@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, status
 
-from app.api.deps import LLM, CurrentUserId, DbSession, Embedder, Now
+from app.api.deps import LLM, AiAllowed, CurrentUserId, DbSession, Embedder, Now
 from app.schemas.api import (
     RescueConfirmIn,
     RescueRequestOut,
@@ -31,6 +31,7 @@ def create_rescue(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    _ai: AiAllowed,
     llm: LLM,
 ) -> RescueRequestOut:
     """Start an AI rescue for unfinished work in a deal."""
@@ -96,6 +97,7 @@ def match_rescue(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    _ai: AiAllowed,
     llm: LLM,
     embedder: Embedder,
 ) -> RescueRequestOut:
@@ -124,6 +126,7 @@ def confirm_rescue_endpoint(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    _ai: AiAllowed,
     llm: LLM,
 ) -> RescueRequestOut:
     """Confirm a matched rescue by selecting an accepted candidate invite."""

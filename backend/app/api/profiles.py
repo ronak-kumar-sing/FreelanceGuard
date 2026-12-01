@@ -4,7 +4,7 @@ import logging
 
 from fastapi import APIRouter, HTTPException, status
 
-from app.api.deps import CurrentUserId, DbSession, Embedder, Now
+from app.api.deps import AiAllowed, CurrentUserId, DbSession, Embedder, Now
 from app.domain.profile import ProfileIn
 from app.schemas.api import ProfileOut
 from app.services.profiles import get_profile, trust_facts, upsert_profile
@@ -35,6 +35,7 @@ def update_my_profile(
     body: ProfileIn,
     session: DbSession,
     current_user: CurrentUserId,
+    _ai: AiAllowed,
     embedder: Embedder,
     now: Now,
 ) -> ProfileOut:

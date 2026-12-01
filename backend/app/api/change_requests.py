@@ -13,7 +13,7 @@ from app.ai.llm_client import (
     LLMOutputInvalid,
     LLMUnavailable,
 )
-from app.api.deps import LLM, CurrentUserId, DbSession, Now
+from app.api.deps import LLM, AiAllowed, CurrentUserId, DbSession, Now
 from app.db.models import ChangeRequestRow
 from app.db.models import Deal as DealRow
 from app.schemas.api import ChangeRequestIn, ChangeRequestOut, DecisionIn
@@ -36,6 +36,7 @@ def submit_change_request(
     session: DbSession,
     now: Now,
     current_user: CurrentUserId,
+    _ai: AiAllowed,
     llm: LLM,
 ) -> ChangeRequestOut:
     """Submit a change request on a locked milestone and run AI classification."""

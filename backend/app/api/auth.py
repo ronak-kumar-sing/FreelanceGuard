@@ -6,7 +6,7 @@ from datetime import datetime
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from sqlalchemy import select
 
-from app.api.deps import CurrentUserId, DbSession, Now
+from app.api.deps import AuthRateLimited, CurrentUserId, DbSession, Now
 from app.config import Settings
 from app.db.models import EmailOutboxRow, User
 from app.db.seed import ADMIN_ID, CLIENT_ID, FREELANCER_ID
@@ -90,6 +90,7 @@ def auth_signup(
     request: Request,
     session: DbSession,
     now: Now,
+    _rate_limit: AuthRateLimited,
 ) -> UserOut:
     """Register a new user account and queue an email verification message."""
     try:
@@ -117,6 +118,7 @@ def auth_login(
     request: Request,
     session: DbSession,
     now: Now,
+    _rate_limit: AuthRateLimited,
 ) -> LoginOut:
     """Authenticate a user and set the httpOnly session cookie."""
     user = authenticate(session, email=body.email, password=body.password)
@@ -135,6 +137,7 @@ def auth_demo_login(
     request: Request,
     session: DbSession,
     now: Now,
+    _rate_limit: AuthRateLimited,
 ) -> LoginOut:
     """Log in as an existing user without a password when demo login is active."""
     settings = request.app.state.settings
@@ -186,6 +189,7 @@ def auth_verify_email(
     body: VerifyEmailIn,
     request: Request,
     session: DbSession,
+    _rate_limit: AuthRateLimited,
 ) -> UserOut:
     """Verify a user's email address using a signed verification token."""
     settings = request.app.state.settings
@@ -203,6 +207,7 @@ def auth_verify_email(
 def auth_resend_verification(
     request: Request,
     session: DbSession,
+    _rate_limit: AuthRateLimited,
     current_user: CurrentUserId,
     now: Now,
 ) -> None:

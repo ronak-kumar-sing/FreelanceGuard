@@ -114,3 +114,16 @@ Run in this order:
 4. Compare the list of AI endpoints against `grep -rn "LLM\|PrivateLLM\|Embedder\|AgentApp" app/api/`.
 
 Do not restart the running API. Do not commit.
+
+## Follow-up 1 (Claude, after the first run)
+
+1. `tests/integration/test_auth.py::test_signup_validation_and_duplicate` makes 14 signups from one
+   client and now hits the new 10/min limit. That test builds its own settings in
+   `_build_jwt_client()`, not through the conftest. Decision: add `rate_limit_auth_per_minute=100`
+   to that builder's `Settings(...)` only, the same kind of exception as the conftest settings. No
+   assertion changes.
+2. Remove the autouse `Base.metadata.create_all(...)` fixture from `test_rate_limits_api.py`. The
+   test database is migrated, so a missing migration must make the tests fail.
+3. Security: with `trust_proxy_headers` on, use the **right-most** `X-Forwarded-For` address (the
+   one the trusted proxy appended), not the first one, which the client can fake. Add a test: the
+   header `"1.1.1.1, 2.2.2.2"` gives `2.2.2.2`.
