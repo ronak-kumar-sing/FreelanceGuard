@@ -1,4 +1,4 @@
-"""Rulebook domain models and contract compliance checks for DealGuard."""
+"""Rulebook domain models and contract compliance checks for FreelanceGuard."""
 
 from dataclasses import dataclass
 from enum import StrEnum
@@ -14,7 +14,7 @@ JP_MAX_PAYMENT_DAYS: Final = 60
 class CheckStatus(StrEnum):
     PASS = "pass"
     MISSING = "missing"  # a required term is absent or breaks the rule
-    WARNING = "warning"  # DealGuard cannot fully check this
+    WARNING = "warning"  # FreelanceGuard cannot fully check this
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,7 +81,8 @@ def _run_jp_checks(deal: Deal) -> list[RuleCheck]:
         title="Payment method",
         status=CheckStatus.PASS,
         detail=(
-            "Paid through DealGuard's held payment (clause 2): money is held before work starts."
+            "Paid through FreelanceGuard's held payment (clause 2): "
+            "money is held before work starts."
         ),
         query="date of payment and other matters indicated in writing",
         expected_heading=r"^(Article 3\b|第3条)",
@@ -141,7 +142,7 @@ def _run_jp_checks(deal: Deal) -> list[RuleCheck]:
         status=CheckStatus.WARNING,
         detail=(
             "Article 3 also requires 'other matters' set by the Rules of the Fair Trade "
-            "Commission. DealGuard has not loaded those Rules yet, so check them yourself."
+            "Commission. FreelanceGuard has not loaded those Rules yet, so check them yourself."
         ),
         query="other matters pursuant to the Rules of the Fair Trade Commission",
         expected_heading=r"^(Article 3\b|第3条)",
@@ -231,7 +232,8 @@ def _run_in_checks(deal: Deal) -> list[RuleCheck]:
         title="Agreed remedies for a breach",
         status=CheckStatus.PASS,
         detail=(
-            "Remedies for abandonment are agreed in clause 6; DealGuard adds no penalty amounts."
+            "Remedies for abandonment are agreed in clause 6; "
+            "FreelanceGuard adds no penalty amounts."
         ),
         query="compensation for breach of contract penalty",
         expected_heading=r"^IN-5 ",

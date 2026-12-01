@@ -1,4 +1,4 @@
-"""Dependencies for DealGuard API endpoints."""
+"""Dependencies for FreelanceGuard API endpoints."""
 
 from collections.abc import Generator
 from datetime import UTC, datetime

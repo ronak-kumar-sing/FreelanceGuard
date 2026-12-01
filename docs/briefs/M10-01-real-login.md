@@ -77,9 +77,9 @@ DUMMY_HASH: Final                            # a hash computed once at import, u
   - on success, if `needs_rehash`, store a new hash.
 - **`create_access_token(user_id, settings, now) -> str`:** HS256 with claims `sub` (the
   user id as a string), `iat`, `exp` (now + `access_token_minutes`), `jti`
-  (`uuid4().hex`), `typ: "access"`, `iss: "dealguard"`.
+  (`uuid4().hex`), `typ: "access"`, `iss: "freelanceguard"`.
 - **`decode_access_token(token, settings) -> UUID`:** `jwt.decode(token, secret,
-  algorithms=["HS256"], issuer="dealguard", options={"require": ["exp", "iat", "sub", "jti"]})`,
+  algorithms=["HS256"], issuer="freelanceguard", options={"require": ["exp", "iat", "sub", "jti"]})`,
   and `typ` must be `"access"`. Any error → `AuthError("Log in first")`.
 
 ### 4. API (`app/api/auth.py`, register in `app/main.py`)
@@ -87,7 +87,7 @@ DUMMY_HASH: Final                            # a hash computed once at import, u
 | Endpoint | Behaviour |
 | --- | --- |
 | `POST /auth/signup` | Body `{email, display_name, password}` → 201 `{id, email, display_name, email_verified}`. Duplicate → 409. |
-| `POST /auth/login` | Body `{email, password}` → 200 `{"access_token", "token_type": "bearer", "user": {...}}` **and** sets the cookie `dg_session` (httpOnly, `SameSite=Lax`, `Secure=settings.cookie_secure`, `Path=/`, `Max-Age` = the token lifetime). Wrong email or password → 401 `"Wrong email or password"` (the same text for both). |
+| `POST /auth/login` | Body `{email, password}` → 200 `{"access_token", "token_type": "bearer", "user": {...}}` **and** sets the cookie `fg_session` (httpOnly, `SameSite=Lax`, `Secure=settings.cookie_secure`, `Path=/`, `Max-Age` = the token lifetime). Wrong email or password → 401 `"Wrong email or password"` (the same text for both). |
 | `POST /auth/logout` | Clears the cookie → 204. |
 | `GET /auth/me` | The current user → 200, or 401. |
 
@@ -96,17 +96,17 @@ In `fake` mode, `/auth/login` still works, so the frontend can be tested later.
 ### 5. Who is calling (`app/api/deps.py`, `current_user_id`)
 
 - **`auth_mode == "fake"`:** exactly the current behaviour.
-- **`auth_mode == "jwt"`:** read `Authorization: Bearer <token>` first, else the `dg_session`
+- **`auth_mode == "jwt"`:** read `Authorization: Bearer <token>` first, else the `fg_session`
   cookie. Decode it, and the user must still exist. Otherwise 401 `"Log in first"`.
   **`X-User-Id` is ignored completely** in jwt mode.
 - **CSRF guard (cookie only):** when the token came from the **cookie** and the method is not
-  GET, HEAD or OPTIONS, the request must have the header `X-DealGuard-CSRF: 1`. Otherwise 403
+  GET, HEAD or OPTIONS, the request must have the header `X-FreelanceGuard-CSRF: 1`. Otherwise 403
   `"Missing CSRF header"`. A browser on another site cannot add custom headers without CORS
   permission. Bearer requests do not need it.
 
 ## Prompt for the worker (send exactly this, with the D18 and Design sections pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. **Use only your file tools. Never try to run a shell command: it will be denied
 and your run will stop.** The working directory is the repo root; `app/...` means
 `backend/app/...`. Use only the standard library (`hashlib`, `hmac`, `secrets`, `base64`) and
@@ -167,8 +167,8 @@ Do not write the migration. Never log a password, a hash, a token or the secret.
 uv add pyjwt          # already in uv.lock through mcp; must not download anything new
 uv run alembic revision --autogenerate -m "m10 user password hash"
 uv run alembic upgrade head
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic downgrade -1
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic upgrade head
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic downgrade -1
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic upgrade head
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest

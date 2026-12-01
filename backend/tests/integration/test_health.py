@@ -1,4 +1,4 @@
-"""Integration tests for DealGuard health endpoint and settings."""
+"""Integration tests for FreelanceGuard health endpoint and settings."""
 
 import pytest
 from fastapi.testclient import TestClient

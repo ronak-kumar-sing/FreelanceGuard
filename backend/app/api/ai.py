@@ -1,4 +1,4 @@
-"""AI endpoints for DealGuard chat conversion and Clarity Gate checks."""
+"""AI endpoints for FreelanceGuard chat conversion and Clarity Gate checks."""
 
 import logging
 

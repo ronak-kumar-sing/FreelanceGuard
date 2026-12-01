@@ -1,4 +1,4 @@
-"""Deal and milestone request and response schemas for the DealGuard API."""
+"""Deal and milestone request and response schemas for the FreelanceGuard API."""
 
 from datetime import date
 from typing import Annotated

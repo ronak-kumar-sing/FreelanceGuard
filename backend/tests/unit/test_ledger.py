@@ -1,4 +1,4 @@
-"""Unit tests for the DealGuard double-entry ledger domain models."""
+"""Unit tests for the FreelanceGuard double-entry ledger domain models."""
 
 from uuid import UUID
 

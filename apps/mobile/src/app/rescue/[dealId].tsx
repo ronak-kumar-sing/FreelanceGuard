@@ -400,7 +400,7 @@ export default function RescueScreen() {
         <Card className="mb-4">
           <H2 className="mb-2">Find a replacement freelancer</H2>
           <Text className="text-sm text-slate-700 leading-relaxed mb-4">
-            DealGuard finds a replacement freelancer from an opt-in pool. You choose who is
+            FreelanceGuard finds a replacement freelancer from an opt-in pool. You choose who is
             invited. Each person reads a private brief with no names, contacts or files.
           </Text>
           <Button

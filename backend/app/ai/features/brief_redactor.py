@@ -1,4 +1,4 @@
-"""Brief redactor AI feature for DealGuard private rescue briefs."""
+"""Brief redactor AI feature for FreelanceGuard private rescue briefs."""
 
 import logging
 import secrets

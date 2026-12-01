@@ -15,7 +15,7 @@
 ### Step A (supervisor runs, in the worktree root)
 
 ```bash
-uv init backend --app --no-package --python 3.12 --vcs none --no-readme --name dealguard-backend
+uv init backend --app --no-package --python 3.12 --vcs none --no-readme --name freelanceguard-backend
 rm backend/main.py
 cd backend && uv add --dev ruff pytest
 ```
@@ -30,7 +30,7 @@ Then give the worker the generated `backend/pyproject.toml` to edit.
 
 ## Prompt for the worker (send exactly this)
 
-You are writing code for DealGuard, a Python 3.12 backend project managed with uv. You can
+You are writing code for FreelanceGuard, a Python 3.12 backend project managed with uv. You can
 read and edit files only. You cannot run commands. Do not try to.
 
 **Goal:** finish the M0 setup so that `uv run ruff check .`, `uv run ruff format --check .`
@@ -46,7 +46,7 @@ and `uv run pytest` all pass inside `backend/`.
    - A `[tool.pytest.ini_options]` table: `testpaths = ["tests"]`, `pythonpath = ["."]`,
      `addopts = "-ra"`.
    - Above each new table, a one-line `#` comment in simple English saying what it is for.
-2. `backend/app/__init__.py` — a one-line module docstring: `"""DealGuard backend."""`
+2. `backend/app/__init__.py` — a one-line module docstring: `"""FreelanceGuard backend."""`
    and `__version__ = "0.1.0"`.
 3. `backend/tests/__init__.py` — empty file.
 4. `backend/tests/unit/__init__.py` — empty file.
@@ -61,12 +61,12 @@ and `uv run pytest` all pass inside `backend/`.
    ```
 7. `README.md` (repository root) — keep the first line (the `<img ...>` icon line) exactly as
    it is. Replace the rest with:
-   - `# DealGuard`
-   - One sentence: DealGuard turns a chat deal into a clear, checkable contract, holds the
+   - `# FreelanceGuard`
+   - One sentence: FreelanceGuard turns a chat deal into a clear, checkable contract, holds the
      money per milestone (simulated), and uses AI to check the work.
    - A `## Run the checks` section with a bash block: `cd backend`, `uv sync`,
      `uv run ruff check .`, `uv run ruff format --check .`, `uv run pytest`.
-   - One line: "Design: `docs/dealguard-prototype.md`. Progress: `docs/PROGRESS.md`."
+   - One line: "Design: `docs/freelanceguard-prototype.md`. Progress: `docs/PROGRESS.md`."
 
 **Rules:**
 - Do not edit any other file. Do not touch `CLAUDE.md`, `docs/`, `.gitignore` or `uv.lock`.

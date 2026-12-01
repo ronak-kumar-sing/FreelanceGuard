@@ -105,7 +105,7 @@ frozen dataclass), plus a thin `main()`, so tests can pass a fake embedder.
 
 ## Prompt for the worker (send exactly this, with the Why and Design sections pasted in)
 
-You are writing code for DealGuard: a Python 3.12 FastAPI backend in `backend/` and an Expo app in
+You are writing code for FreelanceGuard: a Python 3.12 FastAPI backend in `backend/` and an Expo app in
 `apps/mobile/`. You can read and edit files only. **Use only your file tools. Never try to run a
 shell command: it will be denied and your run will stop.** The working directory is the repo root.
 **No new dependencies.** All data is fake. Never log or print an API key, a database URL with a
@@ -142,8 +142,8 @@ in app code. TypeScript strict, no `any`. When done, list every file and one lin
    `uv run pytest -m live tests/integration/test_gemini_embeddings_live.py -q`. If the top-level
    body form is rejected, have the worker switch to `embedContentConfig` and run it again.
 4. **Cloud rehearsal on a fresh local database** (fake data, Gemini free tier):
-   - `createdb dealguard_cloudtest`;
-   - then, with `DATABASE_URL=postgresql:///dealguard_cloudtest APP_ENV=demo LLM_PROVIDER=gemini EMBEDDING_PROVIDER=gemini` in front of each command:
+   - `createdb freelanceguard_cloudtest`;
+   - then, with `DATABASE_URL=postgresql:///freelanceguard_cloudtest APP_ENV=demo LLM_PROVIDER=gemini EMBEDDING_PROVIDER=gemini` in front of each command:
      - `uv run alembic upgrade head`;
      - `uv run python -m app.services.cloud_seed` (twice: the second run must create nothing);
    - start a second API on port 8010 with the same variables (`uv run uvicorn app.main:app --port 8010`), and with curl as Asha:
@@ -151,5 +151,5 @@ in app code. TypeScript strict, no `any`. When done, list every file and one lin
      - `POST /deals/{demo_deal}/rescue`;
      - `POST .../match`.
    - Report the status codes, the time each took, the suggested skills and the top 3 candidates.
-   - Stop the port 8010 API afterwards. Leave the `dealguard_cloudtest` database (Claude decides).
+   - Stop the port 8010 API afterwards. Leave the `freelanceguard_cloudtest` database (Claude decides).
 5. Do not touch ports 8000 and 8081. Do not commit.

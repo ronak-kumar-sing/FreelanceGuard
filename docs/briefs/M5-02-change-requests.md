@@ -61,7 +61,7 @@ Service `app/services/change_requests.py` (normal code; lock the deal row first,
 
 ## Prompt for the worker (send exactly this, with the Design section pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. SQLAlchemy 2.x; do not invent functions.
 
 **Read first and reuse (do not copy):** `app/db/models.py`, `app/db/base.py`,
@@ -104,7 +104,7 @@ data only. Ruff must pass. When done, list every file and one line each.
 ```bash
 uv run alembic revision --autogenerate -m "m5 change_requests"
 uv run alembic upgrade head
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic upgrade head
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic upgrade head
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest

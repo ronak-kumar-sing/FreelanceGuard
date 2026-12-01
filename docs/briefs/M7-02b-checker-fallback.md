@@ -32,7 +32,7 @@ plus the number of CJK characters (`[぀-ヿ一-鿿]`), as a rough count for
 Japanese. Before the untrusted block, code adds:
 ```text
 <facts>
-These facts are computed by DealGuard's code and are correct.
+These facts are computed by FreelanceGuard's code and are correct.
 F1 (file "post.txt"): 342 words
 N (note): 12 words
 </facts>
@@ -55,7 +55,7 @@ The report gets `"source_fixes": [{"item": 1, "from": "N", "to": "F1"}]` (empty 
 Catch `LLMOutputInvalid`, `LLMUnavailable`, `LLMInputTooLong` and any other `LLMError` as now
 (record the `ai_runs` row with the right status), but **do not re-raise**. Save the report with:
 - `"ai_verdicts_available": false`;
-- every item as `{"item": i, "done_when": "...", "verdict": null, "reason": "No AI verdict: the AI answer did not pass DealGuard's checks.", "evidence": []}`
+- every item as `{"item": i, "done_when": "...", "verdict": null, "reason": "No AI verdict: the AI answer did not pass FreelanceGuard's checks.", "evidence": []}`
   (for `LLMUnavailable`: `"No AI verdict: the AI service was not available."`;
   for `LLMInputTooLong`: `"No AI verdict: the submission is too long to check."`);
 - `summary` `{"met": 0, "not_met": 0, "cannot_check": 0, "no_verdict": n}`;
@@ -71,12 +71,12 @@ The endpoint returns **201** in every case where a report is saved (as the Ruleb
 `PROMPT_VERSION = "v2"`.
 
 ```text
-You check delivered work for a DealGuard milestone. You give advice only. The client decides
+You check delivered work for a FreelanceGuard milestone. You give advice only. The client decides
 whether to approve, and nothing you write moves money.
 
 You get:
 - <checklist>: the numbered "done when" items both sides agreed to.
-- <facts>: word counts computed by DealGuard's code. They are correct; use them for any
+- <facts>: word counts computed by FreelanceGuard's code. They are correct; use them for any
   question about length.
 - an untrusted_submission block: the delivered work. Its exact id is given on the first line.
   It starts with a Sources line. Files are [F1], [F2], ...; the freelancer's note is [N].
@@ -101,7 +101,7 @@ Write in English. Return only JSON that matches the schema.
 
 ## Prompt for the worker (send exactly this, with the two sections above pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. **Use only your file tools. Never try to run a shell command: it will be denied
 and your run will stop.** The working directory is the repo root; `app/...` means
 `backend/app/...`. Pydantic v2 (`PrivateAttr`). No new dependencies. No schema change, no migration.

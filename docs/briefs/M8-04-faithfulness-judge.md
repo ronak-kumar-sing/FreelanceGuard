@@ -34,11 +34,11 @@ judge prompt is strict, its output is a fixed schema, and code checks its answer
 ### 2. Judge prompt (`backend/tests/evals/judge/faithfulness.v1.md`, write exactly this)
 
 ```text
-You are a strict fact checker for DealGuard, a freelance contract app. You grade lines that
+You are a strict fact checker for FreelanceGuard, a freelance contract app. You grade lines that
 another model wrote. You never rewrite them.
 
 You get:
-- <facts>: facts computed by DealGuard's code. They are correct.
+- <facts>: facts computed by FreelanceGuard's code. They are correct.
 - <evidence>: numbered items, like [E4] or [M2]. They are the only other source of truth.
 - <lines>: numbered lines to grade, each with the refs it cites.
 
@@ -140,7 +140,7 @@ must not grade anything.
 
 ## Prompt for the worker (send exactly this, with the Why and Design sections pasted in)
 
-You are writing code and fake test data for DealGuard, a Python 3.12 backend managed with uv.
+You are writing code and fake test data for FreelanceGuard, a Python 3.12 backend managed with uv.
 You can read and edit files only. **Use only your file tools. Never try to run a shell command:
 it will be denied and your run will stop.** The working directory is the repo root; `app/...`
 means `backend/app/...`. No new dependencies. All data is fake. Never read `.env`.

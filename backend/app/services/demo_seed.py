@@ -1,4 +1,4 @@
-"""Seed an abandoned deal for the DealGuard live demo."""
+"""Seed an abandoned deal for the FreelanceGuard live demo."""
 
 import logging
 from datetime import UTC, datetime, timedelta

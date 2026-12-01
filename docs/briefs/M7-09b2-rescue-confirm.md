@@ -117,7 +117,7 @@ the deal status to `cancelled` and calls it.
 
 ## Prompt for the worker (send exactly this, with the Why and Design sections pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. **Use only your file tools. Never try to run a shell command: it will be denied
 and your run will stop.** The working directory is the repo root; `app/...` means
 `backend/app/...`. No new dependencies. No schema change, no migration (M7-09b1 added everything).
@@ -187,7 +187,7 @@ Also:
 - show every existing assertion that changed;
 - grep the app code: `ledger.transfer(` may only be called in `rescue_confirm.py`.
 
-**Live end-to-end (scratchpad, rolled back on `dealguard_test`)**, using the real services and
+**Live end-to-end (scratchpad, rolled back on `freelanceguard_test`)**, using the real services and
 APIs where they exist:
 1. A fake client and a fake freelancer; fund 3 milestones; approve M1; the freelancer goes
    silent; M2 is ghosted and M3 is past its grace period.

@@ -1,4 +1,4 @@
-"""Integration tests for DealGuard deals API endpoints."""
+"""Integration tests for FreelanceGuard deals API endpoints."""
 
 from uuid import uuid4
 

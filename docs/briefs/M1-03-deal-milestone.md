@@ -18,10 +18,10 @@
 
 ## Prompt for the worker (send exactly this)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to.
 
-**Context:** a DealGuard deal is a contract between a client and a freelancer. It has one
+**Context:** a FreelanceGuard deal is a contract between a client and a freelancer. It has one
 currency, follows one country's rules, and is split into milestones. Each milestone has a
 goal, a "done when" checklist that a stranger could check with yes or no, a price and a due
 date. Read these existing files first and reuse them, do not copy their code:

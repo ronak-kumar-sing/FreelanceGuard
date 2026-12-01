@@ -1,4 +1,4 @@
-"""API request and response schemas for DealGuard."""
+"""API request and response schemas for FreelanceGuard."""
 
 from datetime import date, datetime
 from typing import Any, Literal

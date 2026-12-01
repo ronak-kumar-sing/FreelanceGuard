@@ -1,4 +1,4 @@
-"""Money and currency domain models for DealGuard.
+"""Money and currency domain models for FreelanceGuard.
 
 Handles exact monetary amounts in minor units (paise and yen).
 """

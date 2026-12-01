@@ -23,11 +23,11 @@ def seed(db_session: Session) -> None:
 
 
 def test_plain_token_prefix_and_not_stored_in_row(db_session: Session) -> None:
-    """Plain token starts with dgp_ and is not stored in the database row."""
+    """Plain token starts with fgp_ and is not stored in the database row."""
     row, token = create_token(db_session, user_id=CLIENT_ID, name="Laptop", now=NOW)
 
-    assert token.startswith("dgp_")
-    # Verify prefix is the 8 characters after dgp_
+    assert token.startswith("fgp_")
+    # Verify prefix is the 8 characters after fgp_
     assert row.prefix == token[4:12]
     assert len(row.prefix) == 8
 
@@ -57,15 +57,15 @@ def test_resolve_token_returns_none_for_invalid_cases(db_session: Session) -> No
     row, token = create_token(db_session, user_id=CLIENT_ID, name="Phone", now=NOW)
 
     # 1. Wrong token
-    wrong_token = "dgp_" + "x" * 32
+    wrong_token = "fgp_" + "x" * 32
     assert resolve_token(db_session, wrong_token, now=NOW) is None
 
-    # 2. Missing dgp_ prefix
-    no_prefix = token.removeprefix("dgp_")
+    # 2. Missing fgp_ prefix
+    no_prefix = token.removeprefix("fgp_")
     assert resolve_token(db_session, no_prefix, now=NOW) is None
 
     # 3. 500-character string
-    long_token = "dgp_" + "y" * 500
+    long_token = "fgp_" + "y" * 500
     assert resolve_token(db_session, long_token, now=NOW) is None
 
     # 4. Expired token (expires_at <= now)

@@ -1,6 +1,6 @@
 # Brief M4-05 — AI endpoints, Clarity Gate enforcement, live test
 
-- **Milestone:** M4 (last brief). Design doc: "What makes DealGuard unique" point 2 ("A deal
+- **Milestone:** M4 (last brief). Design doc: "What makes FreelanceGuard unique" point 2 ("A deal
   cannot be sent until every goal passes"), AI features 1 and 2, golden rule 1. Decision D7.
 - **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-3.8-flash-high`, effort high.
 - **Runs after:** M4-03 and M4-04.
@@ -57,7 +57,7 @@
 
 ## Prompt for the worker (send exactly this, with the Design section pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. No new dependencies.
 
 **Read first and reuse (do not copy):** `app/main.py`, `app/config.py`, `app/api/deps.py`,
@@ -136,7 +136,7 @@ done, list every file and one line each.
 ```bash
 uv run alembic revision --autogenerate -m "m4 clarity_checks"
 uv run alembic upgrade head
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic upgrade head
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic upgrade head
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest

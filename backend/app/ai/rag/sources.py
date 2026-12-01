@@ -1,4 +1,4 @@
-"""Law and reference source definitions for DealGuard RAG rulebook ingestion."""
+"""Law and reference source definitions for FreelanceGuard RAG rulebook ingestion."""
 
 import hashlib
 from dataclasses import dataclass
@@ -69,11 +69,11 @@ JP_FREELANCE_ACT = LawSource(
 
 IN_GOOD_PRACTICE = MarkdownSource(
     key="in-good-practice",
-    title="India freelance good practice (DealGuard summary of the Indian Contract Act, 1872)",
+    title="India freelance good practice (FreelanceGuard summary of the Indian Contract Act, 1872)",
     jurisdiction=Country.IN,
     source_url="https://www.indiacode.nic.in/handle/123456789/2187",
     source_note=(
-        "DealGuard's own summary with short quotes from the Indian Contract Act, 1872 "
+        "FreelanceGuard's own summary with short quotes from the Indian Contract Act, 1872 "
         "(India Code). Not legal advice."
     ),
     path=REPO_ROOT / "docs/rulebook/india-good-practice.md",

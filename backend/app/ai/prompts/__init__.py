@@ -1,4 +1,4 @@
-"""Prompt loading utilities for DealGuard AI features."""
+"""Prompt loading utilities for FreelanceGuard AI features."""
 
 from pathlib import Path
 

@@ -41,8 +41,8 @@ then on, the milestones table holds the live state.
 
 ```bash
 uv add sqlalchemy alembic "psycopg[binary]"
-/opt/homebrew/opt/postgresql@18/bin/createdb dealguard
-/opt/homebrew/opt/postgresql@18/bin/createdb dealguard_test
+/opt/homebrew/opt/postgresql@18/bin/createdb freelanceguard
+/opt/homebrew/opt/postgresql@18/bin/createdb freelanceguard_test
 uv run alembic init app/db/migrations
 ```
 
@@ -54,7 +54,7 @@ Move the generated `alembic.ini` so it stays in `backend/` and its `script_locat
 ```bash
 uv run alembic revision --autogenerate -m "m3 core tables"
 uv run alembic upgrade head
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic upgrade head
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic upgrade head
 ```
 
 Review the generated migration against the table above (every column, FK, unique, check and
@@ -66,12 +66,12 @@ through the worker and regenerate. Run Ruff on the migration file (format it wit
 
 ## Prompt for the worker (send exactly this, plus the installed versions)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. Use the SQLAlchemy 2.x typed ORM
 style (`DeclarativeBase`, `Mapped`, `mapped_column`) and the Alembic API for the versions you
 are told are installed. Do not invent functions.
 
-**Context:** we now store DealGuard data in PostgreSQL. Read the data model table below and the
+**Context:** we now store FreelanceGuard data in PostgreSQL. Read the data model table below and the
 existing enums: `MilestoneStatus` (`app/domain/deal.py`), `Country` (`app/domain/country.py`),
 `Currency` (`app/domain/money.py`), `TransactionKind`, `AccountKind` (`app/domain/ledger.py`).
 
@@ -81,9 +81,9 @@ existing enums: `MilestoneStatus` (`app/domain/deal.py`), `Country` (`app/domain
 
 1. `backend/app/domain/deal.py` — add `class DealStatus(StrEnum)` (members in the data model
    section, with a one-line docstring) after `MilestoneStatus`. Change nothing else.
-2. `backend/app/config.py` — add `database_url: str = "postgresql+psycopg:///dealguard"` to
+2. `backend/app/config.py` — add `database_url: str = "postgresql+psycopg:///freelanceguard"` to
    `Settings` (three slashes: local socket, your Mac user, no password). Change nothing else.
-3. `.env.example` (repository root) — add `DATABASE_URL=postgresql+psycopg:///dealguard`.
+3. `.env.example` (repository root) — add `DATABASE_URL=postgresql+psycopg:///freelanceguard`.
 4. `backend/app/db/__init__.py` — one-line docstring.
 5. `backend/app/db/base.py` — `class Base(DeclarativeBase)` with a `MetaData` naming convention
    for `ix`, `uq`, `ck`, `fk`, `pk` (the standard SQLAlchemy convention), and a helper
@@ -105,7 +105,7 @@ existing enums: `MilestoneStatus` (`app/domain/deal.py`), `Country` (`app/domain
    `app.db.models` so all tables register, and set `target_metadata = Base.metadata`. Keep the
    offline and online functions. Add `compare_type=True`.
 9. `backend/tests/conftest.py` — session-scoped fixture `db_engine` that creates an engine for
-   `postgresql+psycopg:///dealguard_test` (read `TEST_DATABASE_URL` from the environment if
+   `postgresql+psycopg:///freelanceguard_test` (read `TEST_DATABASE_URL` from the environment if
    set), and a function-scoped fixture `db_session` that opens a connection, begins a
    transaction, yields a `Session` bound to it with
    `join_transaction_mode="create_savepoint"`, and rolls back afterwards, so tests never keep

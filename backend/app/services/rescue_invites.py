@@ -1,4 +1,4 @@
-"""Rescue invites service for DealGuard candidates."""
+"""Rescue invites service for FreelanceGuard candidates."""
 
 import logging
 import uuid

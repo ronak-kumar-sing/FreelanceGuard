@@ -1,4 +1,4 @@
-"""Brief privacy checks and line validation for DealGuard private rescue briefs."""
+"""Brief privacy checks and line validation for FreelanceGuard private rescue briefs."""
 
 import re
 from collections.abc import Sequence

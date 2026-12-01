@@ -106,7 +106,7 @@ The failures list the case, the check id and why: the cited headings against the
 
 ## Prompt for the worker (send exactly this, with the Why and Design sections pasted in)
 
-You are writing code and fake test data for DealGuard, a Python 3.12 backend managed with uv.
+You are writing code and fake test data for FreelanceGuard, a Python 3.12 backend managed with uv.
 You can read and edit files only. **Use only your file tools. Never try to run a shell command:
 it will be denied and your run will stop.** The working directory is the repo root; `app/...`
 means `backend/app/...`. No new dependencies. All data is fake.

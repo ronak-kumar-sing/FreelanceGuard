@@ -1,4 +1,4 @@
-"""Deal and milestone domain models for DealGuard contracts."""
+"""Deal and milestone domain models for FreelanceGuard contracts."""
 
 from dataclasses import dataclass, field
 from datetime import date

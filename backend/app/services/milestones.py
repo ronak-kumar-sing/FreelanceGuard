@@ -1,4 +1,4 @@
-"""Milestone execution and lifecycle service for DealGuard deals."""
+"""Milestone execution and lifecycle service for FreelanceGuard deals."""
 
 from datetime import datetime
 from uuid import UUID

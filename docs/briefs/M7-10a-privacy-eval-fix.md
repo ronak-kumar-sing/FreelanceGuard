@@ -84,7 +84,7 @@ Import the helper from the eval module (`tests.evals.rescue_brief_privacy.test_r
 
 ## Prompt for the worker (send exactly this, with the Why and Design sections pasted in)
 
-You are editing a test and its fake test data for DealGuard, a Python 3.12 backend managed with uv.
+You are editing a test and its fake test data for FreelanceGuard, a Python 3.12 backend managed with uv.
 You can read and edit files only. **Use only your file tools. Never try to run a shell command: it
 will be denied and your run will stop.** The working directory is the repo root. No new
 dependencies. All data is fake. Do not change any app code (`backend/app/`).

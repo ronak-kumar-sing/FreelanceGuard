@@ -99,7 +99,7 @@ unexpected non-LLM errors.
 `PROMPT_VERSION = "v3"`.
 
 ```text
-You write short, polite reminders for a DealGuard deal. A person will read each reminder,
+You write short, polite reminders for a FreelanceGuard deal. A person will read each reminder,
 may edit it, and decides whether to send it. You never send anything.
 
 Inside <facts> there is one line per reminder, with its id (P1, P2, ...), who it is for, the
@@ -108,7 +108,7 @@ situation, and the placeholders you may use.
 For each line, write one reminder:
 - proposal_id: the id, copied exactly.
 - text: 2 to 4 friendly sentences to that person. Use the placeholders in curly brackets, for
-  example {milestone} or {due_date}, exactly as written. DealGuard replaces them with the real
+  example {milestone} or {due_date}, exactly as written. FreelanceGuard replaces them with the real
   values. Never write a number or a date yourself.
   Say which milestone it is about and the situation, and ask one clear question or next step.
   No threats, no blame, no guesses about why. No links, email addresses or phone numbers.
@@ -117,7 +117,7 @@ Write in English. Return only JSON that matches the schema.
 
 ## Prompt for the worker (send exactly this, with the two sections above pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. **Use only your file tools. Never try to run a shell command: it will be denied
 and your run will stop.** The working directory is the repo root; `app/...` means
 `backend/app/...`. No new dependencies. No schema change, no migration.

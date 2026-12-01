@@ -1,4 +1,4 @@
-"""AI document endpoints for DealGuard (evidence packs and breach notices)."""
+"""AI document endpoints for FreelanceGuard (evidence packs and breach notices)."""
 
 import logging
 from uuid import UUID

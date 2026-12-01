@@ -22,17 +22,17 @@ def test_postgres_url_becomes_postgresql_psycopg_preserving_query() -> None:
 
 def test_postgresql_url_becomes_postgresql_psycopg_preserving_query() -> None:
     """postgresql:// scheme is converted to postgresql+psycopg:// preserving query params."""
-    raw_url = "postgresql://user:pass@host:5432/dealguard?sslmode=require&channel_binding=require"
-    settings = Settings(_env_file=None, database_url=raw_url)
-    expected = (
-        "postgresql+psycopg://user:pass@host:5432/dealguard?sslmode=require&channel_binding=require"
+    raw_url = (
+        "postgresql://user:pass@host:5432/freelanceguard?sslmode=require&channel_binding=require"
     )
+    settings = Settings(_env_file=None, database_url=raw_url)
+    expected = "postgresql+psycopg://user:pass@host:5432/freelanceguard?sslmode=require&channel_binding=require"
     assert settings.database_url == expected
 
 
 def test_postgresql_psycopg_url_unchanged() -> None:
     """postgresql+psycopg:// URLs remain unchanged including query string."""
-    url_local = "postgresql+psycopg:///dealguard"
+    url_local = "postgresql+psycopg:///freelanceguard"
     settings_local = Settings(_env_file=None, database_url=url_local)
     assert settings_local.database_url == url_local
 

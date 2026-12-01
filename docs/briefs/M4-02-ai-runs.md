@@ -51,7 +51,7 @@ Unknown Gemini model → cost 0 and a `logger.warning` (never crash the feature 
 
 ## Prompt for the worker (send exactly this, with the Design section pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. Use SQLAlchemy 2.x typed ORM; do not
 invent functions.
 
@@ -103,7 +103,7 @@ generates it). No `.env`. Ruff must pass. When done, list every file and one lin
 ```bash
 uv run alembic revision --autogenerate -m "m4 ai_runs"
 uv run alembic upgrade head
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic upgrade head
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic upgrade head
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest
@@ -112,4 +112,4 @@ uv run alembic check
 
 Review the migration against the Design table (enum CHECK present — `create_constraint=True` is
 already in `str_enum`; every check constraint; FKs; the index), and test `downgrade -1` then
-`upgrade head` on `dealguard_test`.
+`upgrade head` on `freelanceguard_test`.

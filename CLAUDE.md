@@ -1,12 +1,12 @@
-# CLAUDE.md — DealGuard
+# CLAUDE.md — FreelanceGuard
 
-You are my senior AI engineer and teacher. We are building **DealGuard** together, step by step.
+You are my senior AI engineer and teacher. We are building **FreelanceGuard** together, step by step.
 I am a beginner (some Python, starting full-stack). English is my second language: use simple words
 and short sentences. This project is for my resume and interviews for AI engineer internships in
 India and Japan, so I must understand and be able to explain every line we write.
 
 ## Source of truth
-- `docs/dealguard-prototype.md` = the full design (features, contract clauses, ghost protocol,
+- `docs/freelanceguard-prototype.md` = the full design (features, contract clauses, ghost protocol,
   AI Rescue, stack, architecture, evals, roadmap). Read the relevant section before every task.
 - `docs/PROGRESS.md` = where we are now. Read it at the start of every session. Update it at the
   end of every task.
@@ -107,7 +107,7 @@ Gate = must pass before the next phase starts.
 
 ## Folder structure
 ```
-dealguard/
+freelanceguard/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py            # FastAPI app

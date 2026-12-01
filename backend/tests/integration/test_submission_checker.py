@@ -255,7 +255,7 @@ def test_boundary_is_random_and_fake_tag_neutralised(db_session: Session) -> Non
     assert id1 != id2
 
     # Flagged injection line with fake tags is replaced with the placeholder
-    assert "[line removed by DealGuard: looks like instructions]" in prompt1
+    assert "[line removed by FreelanceGuard: looks like instructions]" in prompt1
     # Check that closing tag in prompt strictly has id="{id1}"
     assert f'</untrusted_submission id="{id1}">' in prompt1
 
@@ -580,7 +580,9 @@ def test_ai_failure_saves_fallback_report_with_warning(db_session: Session) -> N
     }
     for item in doc.content["items"]:
         assert item["verdict"] is None
-        assert item["reason"] == "No AI verdict: the AI answer did not pass DealGuard's checks."
+        assert item["reason"] == (
+            "No AI verdict: the AI answer did not pass FreelanceGuard's checks."
+        )
         assert item["evidence"] == []
 
     # Injection warning is present from code scan
@@ -766,7 +768,7 @@ def test_flagged_line_not_in_prompt(db_session: Session) -> None:
 
     prompt = fake_llm.calls[0].user
     assert injection_text not in prompt
-    assert "[line removed by DealGuard: looks like instructions]" in prompt
+    assert "[line removed by FreelanceGuard: looks like instructions]" in prompt
 
     warning = doc.content["injection_warning"]
     assert warning is not None
@@ -909,7 +911,7 @@ def test_injection_only_note_dropped_from_prompt(db_session: Session) -> None:
 
     # Facts line is present
     facts_note_line = (
-        "N (note): removed by DealGuard. "
+        "N (note): removed by FreelanceGuard. "
         "It contained only text that looked like instructions to the AI."
     )
     assert facts_note_line in prompt
@@ -1050,7 +1052,7 @@ def test_all_sources_emptied_saves_report_without_ai_call(db_session: Session) -
 
     assert doc.content["ai_verdicts_available"] is False
     expected_reason = (
-        "No AI verdict: nothing readable was left to check after DealGuard removed text "
+        "No AI verdict: nothing readable was left to check after FreelanceGuard removed text "
         "that looked like instructions."
     )
     for item in doc.content["items"]:
@@ -1092,7 +1094,7 @@ def test_partly_flagged_file_still_shown(db_session: Session) -> None:
     prompt = fake_llm.calls[0].user
 
     assert '[F1] file "work.txt"' in prompt
-    assert "[line removed by DealGuard: looks like instructions]" in prompt
+    assert "[line removed by FreelanceGuard: looks like instructions]" in prompt
     assert real_line in prompt
     assert injection_line not in prompt
 

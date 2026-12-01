@@ -1,4 +1,4 @@
-"""SQLAlchemy models for DealGuard persistence."""
+"""SQLAlchemy models for FreelanceGuard persistence."""
 
 import uuid
 from datetime import date, datetime
@@ -24,7 +24,7 @@ from app.domain.submission import TextStatus
 
 
 class User(Base):
-    """User account in DealGuard."""
+    """User account in FreelanceGuard."""
 
     __tablename__ = "users"
 

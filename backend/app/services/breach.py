@@ -1,4 +1,4 @@
-"""Breach detection, statutory remedies, and document dispatch for DealGuard."""
+"""Breach detection, statutory remedies, and document dispatch for FreelanceGuard."""
 
 import logging
 import re

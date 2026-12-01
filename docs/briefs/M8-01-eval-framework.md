@@ -70,7 +70,7 @@ The command is `uv run python -m tests.evals.build_report`, run from `backend/`.
 `docs/EVALS.md` (`REPO_ROOT / "docs/EVALS.md"`):
 
 ```text
-# DealGuard evals
+# FreelanceGuard evals
 
 Built by `tests/evals/build_report.py` from `backend/tests/evals/results/*.json`.
 Do not edit by hand. Measured on fake data only (D14).
@@ -105,7 +105,7 @@ Keep every existing assertion.
 
 ## Prompt for the worker (send exactly this, with the Why and Design sections pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. **Use only your file tools. Never try to run a shell command: it will be denied
 and your run will stop.** The working directory is the repo root; `app/...` means
 `backend/app/...`. No new dependencies. Never use `subprocess`.

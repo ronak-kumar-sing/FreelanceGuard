@@ -1,4 +1,4 @@
-"""Unit tests for DealGuard API schemas and domain conversions."""
+"""Unit tests for FreelanceGuard API schemas and domain conversions."""
 
 from datetime import date
 from uuid import uuid4

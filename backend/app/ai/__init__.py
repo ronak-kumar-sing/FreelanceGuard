@@ -1,1 +1,1 @@
-"""DealGuard AI integration layer."""
+"""FreelanceGuard AI integration layer."""

@@ -1,4 +1,4 @@
-"""Unit tests for DealGuard money and currency domain models."""
+"""Unit tests for FreelanceGuard money and currency domain models."""
 
 from dataclasses import FrozenInstanceError
 

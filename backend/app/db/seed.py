@@ -1,4 +1,4 @@
-"""Seed initial users for DealGuard development and testing."""
+"""Seed initial users for FreelanceGuard development and testing."""
 
 import logging
 from uuid import UUID

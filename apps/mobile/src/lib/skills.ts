@@ -1,5 +1,5 @@
 /**
- * Canonical pool of skills for DealGuard freelancers.
+ * Canonical pool of skills for FreelanceGuard freelancers.
  * Copied and sorted from backend/app/domain/profile.py (SKILLS).
  */
 export const SKILLS: readonly string[] = [

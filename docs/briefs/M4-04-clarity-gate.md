@@ -1,6 +1,6 @@
 # Brief M4-04 — Clarity Gate: rubric prompt v1 and feature
 
-- **Milestone:** M4. Design doc: "What makes DealGuard unique" point 2 (Clarity Gate: "Could
+- **Milestone:** M4. Design doc: "What makes FreelanceGuard unique" point 2 (Clarity Gate: "Could
   a stranger check this with yes or no?"), AI feature 2 (rubric prompting, LLM-as-judge,
   self-check retry). Decision D7.
 - **Written by:** Claude (Opus, including the rubric prompt). **Code by:** Antigravity worker
@@ -46,7 +46,7 @@ class ClarityVerdict(BaseModel):
 ### Prompt file `backend/app/ai/prompts/clarity_gate.v1.md` (write exactly this)
 
 ```text
-You are the Clarity Gate of DealGuard. You judge ONE goal of a freelance contract.
+You are the Clarity Gate of FreelanceGuard. You judge ONE goal of a freelance contract.
 
 The question is: "Could a stranger check this goal with yes or no, without asking anyone?"
 
@@ -81,7 +81,7 @@ Write in English. Return only JSON that matches the schema.
 
 ## Prompt for the worker (send exactly this, with the Design section pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. No new dependencies.
 
 **Read first and reuse (do not copy):** `app/ai/llm_client.py`, `app/ai/testing.py`,
@@ -136,6 +136,6 @@ Never log goal text. Ruff must pass. When done, list every file and one line eac
 
 `uv run ruff check .`, `uv run ruff format --check .`, `uv run pytest`, `uv run alembic check`.
 
-Manual live run (scratchpad, not in repo) with `OllamaClient` `qwen3:4b` on `dealguard_test`
+Manual live run (scratchpad, not in repo) with `OllamaClient` `qwen3:4b` on `freelanceguard_test`
 in a rolled-back transaction: the clear goal, the vague goal, and the injection goal. Report
 each score, passed, problems and suggestions, plus attempts, tokens and latency.

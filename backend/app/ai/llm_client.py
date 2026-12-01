@@ -1,4 +1,4 @@
-"""Unified LLM client interface and structured generation for DealGuard."""
+"""Unified LLM client interface and structured generation for FreelanceGuard."""
 
 import logging
 import time
@@ -33,7 +33,7 @@ class RawCompletion:
 
 
 class LLMError(Exception):
-    """Base exception for all DealGuard LLM errors."""
+    """Base exception for all FreelanceGuard LLM errors."""
 
 
 class LLMUnavailable(LLMError):

@@ -1,4 +1,4 @@
-"""Integration test fixtures and helpers for DealGuard API."""
+"""Integration test fixtures and helpers for FreelanceGuard API."""
 
 from collections.abc import Generator
 from datetime import UTC, datetime

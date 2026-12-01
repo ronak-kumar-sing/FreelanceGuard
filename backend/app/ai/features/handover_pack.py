@@ -1,4 +1,4 @@
-"""Handover pack generation for DealGuard deal succession."""
+"""Handover pack generation for FreelanceGuard deal succession."""
 
 import dataclasses
 import logging

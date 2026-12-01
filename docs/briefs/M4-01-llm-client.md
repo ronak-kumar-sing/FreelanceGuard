@@ -20,11 +20,11 @@
 
 ## Prompt for the worker (send exactly this, with `docs/references/llm-apis.md` pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. Use `httpx` (installed) and Pydantic
 v2 only. Do not add or use any LLM SDK.
 
-**Context:** every AI feature in DealGuard calls a language model through **one interface**, so
+**Context:** every AI feature in FreelanceGuard calls a language model through **one interface**, so
 we can switch between a local model (Ollama, private, default) and Google Gemini (cloud, free
 tier, fake data only) with one setting. The model must return JSON that matches a schema; our
 code validates it with Pydantic. AI only advises: nothing here moves money or changes a deal.

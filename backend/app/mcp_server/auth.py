@@ -1,4 +1,4 @@
-"""Authentication provider and token verifier for DealGuard MCP server."""
+"""Authentication provider and token verifier for FreelanceGuard MCP server."""
 
 import logging
 from collections.abc import Callable
@@ -13,7 +13,7 @@ from app.services.mcp_tokens import resolve_token
 logger = logging.getLogger(__name__)
 
 
-class DealGuardTokenVerifier(TokenVerifier):
+class FreelanceGuardTokenVerifier(TokenVerifier):
     """Implements TokenVerifier for personal access tokens."""
 
     def __init__(
@@ -27,7 +27,7 @@ class DealGuardTokenVerifier(TokenVerifier):
         self._resource = resource
 
     async def verify_token(self, token: str) -> AccessToken | None:
-        """Verify an MCP bearer access token against DealGuard tokens table."""
+        """Verify an MCP bearer access token against FreelanceGuard tokens table."""
 
         def _resolve() -> AccessToken | None:
             now = self._clock()
@@ -38,7 +38,7 @@ class DealGuardTokenVerifier(TokenVerifier):
                     return None
                 return AccessToken(
                     token=token,
-                    client_id="dealguard-pat",
+                    client_id="freelanceguard-pat",
                     scopes=list(row.scopes),
                     expires_at=int(row.expires_at.timestamp()),
                     subject=str(row.user_id),

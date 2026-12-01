@@ -16,7 +16,7 @@ from app.db.models import McpTokenRow
 
 logger = logging.getLogger(__name__)
 
-TOKEN_PREFIX: Final = "dgp_"
+TOKEN_PREFIX: Final = "fgp_"
 TOKEN_DAYS: Final = 30
 MAX_ACTIVE_TOKENS: Final = 5
 
@@ -124,7 +124,7 @@ def resolve_token(
 ) -> McpTokenRow | None:
     """Resolve an MCP token to its database row if valid and active.
 
-    Returns None if the token does not start with dgp_, exceeds 200 characters,
+    Returns None if the token does not start with fgp_, exceeds 200 characters,
     is revoked, or is expired. Never raises for a bad token.
     """
     if not isinstance(token, str):

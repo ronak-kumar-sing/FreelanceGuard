@@ -1,4 +1,4 @@
-"""Change request API endpoints for DealGuard."""
+"""Change request API endpoints for FreelanceGuard."""
 
 import logging
 from uuid import UUID

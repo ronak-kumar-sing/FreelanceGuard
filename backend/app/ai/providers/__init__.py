@@ -1,1 +1,1 @@
-"""LLM provider adapters for DealGuard."""
+"""LLM provider adapters for FreelanceGuard."""

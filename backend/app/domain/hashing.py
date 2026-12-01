@@ -1,4 +1,4 @@
-"""Cryptographic hashing and event chain verification for DealGuard.
+"""Cryptographic hashing and event chain verification for FreelanceGuard.
 
 Provides canonical JSON serialization, SHA-256 hashing, and hash-linked audit events.
 """

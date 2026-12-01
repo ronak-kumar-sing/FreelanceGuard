@@ -139,7 +139,7 @@ filters. A case whose expected key fails a filter is a broken case; fix the case
 ### Prompt file `backend/app/ai/prompts/rescue_match.v1.md` (write exactly this)
 
 ```text
-You write one short line for each candidate in a DealGuard rescue, saying why they fit the
+You write one short line for each candidate in a FreelanceGuard rescue, saying why they fit the
 unfinished work. The client reads these lines and decides whom to invite.
 
 You get:
@@ -157,7 +157,7 @@ Return only JSON that matches the schema.
 
 ## Prompt for the worker (send exactly this, with the three sections above pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. **Use only your file tools. Never try to run a shell command: it will be denied
 and your run will stop.** The working directory is the repo root; `app/...` means
 `backend/app/...`. Pydantic v2, SQLAlchemy 2.x, pgvector (`cosine_distance`), as in
@@ -230,7 +230,7 @@ a follow-up worker run.
 **Eval:** `uv run pytest -m live -s tests/evals/rescue_match/`. Report hit@3 and MRR for the
 ranked list and for vector-only, and list the cases that missed.
 
-**Live run** (scratchpad, `qwen3:4b`, rolled back on `dealguard_test`). Seed the 50 profiles,
+**Live run** (scratchpad, `qwen3:4b`, rolled back on `freelanceguard_test`). Seed the 50 profiles,
 then run the 3 M7-08a fake deals end to end (`start_rescue`, then `run_match`). Report:
 - the FastAPI deal's skills (they must now be valid);
 - the top 5 for each deal, with scores, parts and why lines;

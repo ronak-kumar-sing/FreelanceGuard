@@ -55,12 +55,12 @@ _PLACEHOLDER_MIN_PART: Final = 12
 
 
 def quotes_placeholder(norm_quote: str) -> bool:
-    """True if a normalised quote uses the text DealGuard put in place of a removed line.
+    """True if a normalised quote uses the text FreelanceGuard put in place of a removed line.
 
-    Rejected: "removed by dealguard" anywhere, a 12+ character part of the placeholder,
+    Rejected: "removed by freelanceguard" anywhere, a 12+ character part of the placeholder,
     or a quote that starts with its last 12+ characters or ends with its first 12+.
     """
-    if "removed by dealguard" in norm_quote:
+    if "removed by freelanceguard" in norm_quote:
         return True
     if len(norm_quote) >= _PLACEHOLDER_MIN_PART and norm_quote in _PLACEHOLDER_NORM:
         return True
@@ -74,7 +74,7 @@ def quotes_placeholder(norm_quote: str) -> bool:
 
 REVIEW_BANNER: Final = (
     "This submission contains text that looks like instructions to the AI. "
-    "DealGuard removed those lines before the check. "
+    "FreelanceGuard removed those lines before the check. "
     "Check every 'met' item yourself before you approve."
 )
 
@@ -137,10 +137,11 @@ class SubmissionCheckDraft(BaseModel):
             for ev in item.evidence:
                 norm_quote = normalise(ev.quote)
 
-                # Placeholder quote check: text DealGuard removed is never evidence.
+                # Placeholder quote check: text FreelanceGuard removed is never evidence.
                 if quotes_placeholder(norm_quote):
                     raise ValueError(
-                        f"item {item.item}: that text was removed by DealGuard; it is not evidence"
+                        f"item {item.item}: that text was removed by FreelanceGuard; "
+                        "it is not evidence"
                     )
 
                 # 3. sources: every quote must appear in the text of its source.
@@ -233,7 +234,7 @@ def format_check_prompt(
         fid = f"F{idx}"
         if fid in emptied:
             facts_lines.append(
-                f'{fid} (file "{file_row.filename}"): removed by DealGuard. '
+                f'{fid} (file "{file_row.filename}"): removed by FreelanceGuard. '
                 "It contained only text that looked like instructions to the AI."
             )
         elif fid in raw_sources:
@@ -241,14 +242,14 @@ def format_check_prompt(
             facts_lines.append(f'{fid} (file "{file_row.filename}"): {count} words')
     if "N" in emptied:
         facts_lines.append(
-            "N (note): removed by DealGuard. "
+            "N (note): removed by FreelanceGuard. "
             "It contained only text that looked like instructions to the AI."
         )
     elif "N" in raw_sources:
         count = word_count(raw_sources["N"])
         facts_lines.append(f"N (note): {count} words")
 
-    facts_body = ["These facts are computed by DealGuard's code and are correct."]
+    facts_body = ["These facts are computed by FreelanceGuard's code and are correct."]
     facts_body.extend(facts_lines)
     facts_block = f"<facts>\n{chr(10).join(facts_body)}\n</facts>"
 
@@ -372,7 +373,7 @@ def check_submission(
 
     if not sources and emptied:
         fallback_reason = (
-            "No AI verdict: nothing readable was left to check after DealGuard removed text "
+            "No AI verdict: nothing readable was left to check after FreelanceGuard removed text "
             "that looked like instructions."
         )
     else:
@@ -424,7 +425,7 @@ def check_submission(
                 user_id=user_id,
             )
             ai_run_id = ai_run.id
-            fallback_reason = "No AI verdict: the AI answer did not pass DealGuard's checks."
+            fallback_reason = "No AI verdict: the AI answer did not pass FreelanceGuard's checks."
         except LLMUnavailable as err:
             latency_ms = int((time.perf_counter() - start_time) * 1000)
             ai_run = record_ai_run(
@@ -553,7 +554,7 @@ def check_submission(
                     "verdict": None,
                     "reason": (
                         fallback_reason
-                        or "No AI verdict: the AI answer did not pass DealGuard's checks."
+                        or "No AI verdict: the AI answer did not pass FreelanceGuard's checks."
                     ),
                     "evidence": [],
                     "needs_review": False,

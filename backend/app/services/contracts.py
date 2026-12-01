@@ -1,4 +1,4 @@
-"""Contract lifecycle service for DealGuard deals and versions."""
+"""Contract lifecycle service for FreelanceGuard deals and versions."""
 
 import uuid
 from datetime import datetime, timedelta

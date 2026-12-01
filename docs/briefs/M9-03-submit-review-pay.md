@@ -44,7 +44,7 @@ Shown on a milestone card when its status is `submitted`, `revision` or `paid`.
   `summary`, `items[]` with `item`, `done_when`, `verdict` ("met" | "not_met" | "cannot_check" |
   null), `reason`, `evidence[]` (`filename`, `quote`), `needs_review`; and `injection_warning`,
   `review_banner`, `disclaimer`, `sources[]` with `filename` and `removed`):
-  - at the top, a rose banner if `injection_warning` is set: its text plus "DealGuard removed lines
+  - at the top, a rose banner if `injection_warning` is set: its text plus "FreelanceGuard removed lines
     that looked like instructions to the AI.";
   - an amber banner with `review_banner` if it is set;
   - one row per item: the done_when text, a verdict badge (met emerald, not met rose, cannot
@@ -71,7 +71,7 @@ event includes the hash of the one before)".
 
 ## Prompt for the worker (send exactly this, with the Design section pasted in)
 
-You are writing code for the DealGuard Expo app (React Native + web) in `apps/mobile/`. You can
+You are writing code for the FreelanceGuard Expo app (React Native + web) in `apps/mobile/`. You can
 read and edit files only. **Use only your file tools. Never try to run a shell command: it will
 be denied and your run will stop.** The working directory is the repo root. **No new npm
 packages.** All data is fake. Strict TypeScript (no `any`; use `unknown` and narrow). No

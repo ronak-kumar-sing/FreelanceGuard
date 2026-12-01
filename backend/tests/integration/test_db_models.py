@@ -1,4 +1,4 @@
-"""Integration tests for DealGuard database models and constraints."""
+"""Integration tests for FreelanceGuard database models and constraints."""
 
 from datetime import date
 

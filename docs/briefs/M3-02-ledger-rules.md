@@ -10,17 +10,17 @@
 
 ## Prompt for the worker (send exactly this)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to.
 
-**Context:** DealGuard simulates escrow with a double-entry ledger, like real accounting. Every
+**Context:** FreelanceGuard simulates escrow with a double-entry ledger, like real accounting. Every
 money move is one transaction with two or more postings. A posting adds a signed amount to one
 account. The amounts of a transaction always add up to zero, so money is never created or lost.
 Amounts are `int` in the smallest unit (paise or yen). Read and reuse `Currency` and `Money`
 from `backend/app/domain/money.py`. Do not edit that file.
 
 Accounts:
-- `world`: money outside DealGuard. Only it may go below zero (a simulated top-up takes money
+- `world`: money outside FreelanceGuard. Only it may go below zero (a simulated top-up takes money
   from the world).
 - `client_wallet` and `freelancer_wallet`: one per user (`owner_id`).
 - `escrow`: one per milestone (`milestone_id`).

@@ -1,4 +1,4 @@
-"""Bilingual law markdown parser and section chunker for DealGuard RAG."""
+"""Bilingual law markdown parser and section chunker for FreelanceGuard RAG."""
 
 import re
 from collections.abc import Sequence

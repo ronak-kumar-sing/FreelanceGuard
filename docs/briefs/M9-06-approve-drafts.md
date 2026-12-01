@@ -49,7 +49,7 @@ work." It has a link button "Go to the deal" → `/deals/{dealId}`.
 
 ## Prompt for the worker (send exactly this, with the Why line and the Design section pasted in)
 
-You are writing code for the DealGuard Expo app (React Native + web) in `apps/mobile/`. You can
+You are writing code for the FreelanceGuard Expo app (React Native + web) in `apps/mobile/`. You can
 read and edit files only. **Use only your file tools. Never try to run a shell command: it will
 be denied and your run will stop.** The working directory is the repo root. **No new npm
 packages.** All data is fake. Strict TypeScript (no `any`; use `unknown` and narrow). No

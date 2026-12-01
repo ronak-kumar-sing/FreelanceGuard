@@ -1,4 +1,4 @@
-# Deploy the DealGuard demo (Render + Neon, free, fake data only)
+# Deploy the FreelanceGuard demo (Render + Neon, free, fake data only)
 
 Decision D22. Cost: **₹0**. If any site asks for a card or a payment, **stop** and tell Claude.
 
@@ -18,7 +18,7 @@ users (real login is M10), so never put anything real in it.
 ## Step 2 — Neon database
 
 1. Sign up at <https://neon.tech> (free plan).
-2. Create a project named `dealguard`, in the region **Asia Pacific (Singapore)**.
+2. Create a project named `freelanceguard`, in the region **Asia Pacific (Singapore)**.
 3. On the dashboard, open **Connect**. Turn **Connection pooling off**, because the app and
    migrations need a direct connection. Then copy the connection string. It looks like
    `postgresql://USER:PASSWORD@HOST/neondb?sslmode=require`. It contains a password, so treat it
@@ -65,15 +65,15 @@ run adds nothing. Close this terminal when you are done.
 
 1. Sign up at <https://render.com> **with GitHub** (free plan).
 2. **New → Blueprint**. Pick the repo `ronak-kumar-sing/DealGuard`. Render reads `render.yaml`
-   and shows 2 services: `dealguard-api` and `dealguard-web`.
+   and shows 2 services: `freelanceguard-api` and `freelanceguard-web`.
 3. It asks for the values marked `sync: false`:
 
    | Service | Key | Value |
    | --- | --- | --- |
-   | dealguard-api | `DATABASE_URL` | the Neon connection string from Step 2 |
-   | dealguard-api | `GEMINI_API_KEY` | the key from Step 1 |
-   | dealguard-api | `CORS_ORIGINS` | `["https://dealguard-web.onrender.com"]` |
-   | dealguard-web | `EXPO_PUBLIC_API_URL` | `https://dealguard-api.onrender.com` |
+   | freelanceguard-api | `DATABASE_URL` | the Neon connection string from Step 2 |
+   | freelanceguard-api | `GEMINI_API_KEY` | the key from Step 1 |
+   | freelanceguard-api | `CORS_ORIGINS` | `["https://freelanceguard-web.onrender.com"]` |
+   | freelanceguard-web | `EXPO_PUBLIC_API_URL` | `https://freelanceguard-api.onrender.com` |
 
 4. Click **Apply**. The first build takes a few minutes.
 5. **If Render gives a service a different URL** (because the name is taken), open that service →
@@ -86,9 +86,9 @@ run adds nothing. Close this terminal when you are done.
 
 ## Step 5 — Check it
 
-1. Open `https://dealguard-api.onrender.com/health`. The first request can take about 1 minute,
+1. Open `https://freelanceguard-api.onrender.com/health`. The first request can take about 1 minute,
    because free services sleep after 15 minutes. You should see `{"status":"ok"}` or similar.
-2. Open `https://dealguard-web.onrender.com`. You should see the amber banner and the deals list.
+2. Open `https://freelanceguard-web.onrender.com`. You should see the amber banner and the deals list.
 3. Send Claude the two URLs. They are public and not secret. Claude will click through the demo
    in the built-in browser.
 

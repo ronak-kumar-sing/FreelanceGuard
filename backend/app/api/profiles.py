@@ -1,4 +1,4 @@
-"""Freelancer profile API endpoints for DealGuard."""
+"""Freelancer profile API endpoints for FreelanceGuard."""
 
 import logging
 

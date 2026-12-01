@@ -1,4 +1,4 @@
-"""Breach notice generation for DealGuard abandonment disputes."""
+"""Breach notice generation for FreelanceGuard abandonment disputes."""
 
 import logging
 import time

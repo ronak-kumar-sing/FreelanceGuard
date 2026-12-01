@@ -1,4 +1,4 @@
-"""Unit tests for DealGuard contract terms and default clauses."""
+"""Unit tests for FreelanceGuard contract terms and default clauses."""
 
 import dataclasses
 

@@ -1,4 +1,4 @@
-# DealGuard — Decisions
+# FreelanceGuard — Decisions
 
 Every change to the design doc or to `CLAUDE.md` is written here first, with the reason.
 Newest at the bottom. Never edit an old decision; add a new one that replaces it.
@@ -36,7 +36,7 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   7. Jyoti still must be able to explain every line: Opus explains each slice and quizzes her.
      The golden rules in `CLAUDE.md` do not change.
 
-## D3 — The branch `feat/dealguard-mvp` is kept but not used (2026-11-23)
+## D3 — The branch `feat/freelanceguard-mvp` is kept but not used (2026-11-23)
 
 - **Decision:** this branch (one commit, an Expo SDK 58 shell with Clerk, Supabase and Vitest)
   is not merged. We build on `main` from the design doc.
@@ -44,7 +44,7 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   has no backend or AI code.
 - **Reuse later:** its Expo config ideas and brand images (`apps/mobile/assets/brand/`) can
   be copied in M9. The leftover untracked files from it were moved to
-  `~/.Trash/DealGuard-leftovers-2026-11-23`.
+  `~/.Trash/FreelanceGuard-leftovers-2026-11-23`.
 
 ## D4 — Domain model basics for M1 (2026-11-23)
 
@@ -84,7 +84,7 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 ## D6 — M3 core: database, state machine, ledger, contract lock, event log (2026-11-23)
 
 - **Database for development:** Postgres 18.7 from Homebrew on Jyoti's Mac, with pgvector
-  0.8.7 (for M6). Tests use a separate `dealguard_test` database. Neon comes in M14.
+  0.8.7 (for M6). Tests use a separate `freelanceguard_test` database. Neon comes in M14.
 - **New dependencies (approved by Jyoti):** `SQLAlchemy` 2.1.x, `alembic` 1.20.x,
   `psycopg[binary]` 3.3.x.
 - **Order:** pure logic first (state machine, ledger rules, hashing), then the database, then
@@ -297,7 +297,7 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 
 ## D19 — Demo today: Expo web app with the demo user switcher (2026-11-27)
 
-- **Context:** Jyoti needs to show DealGuard today, on her laptop. She approved the npm downloads
+- **Context:** Jyoti needs to show FreelanceGuard today, on her laptop. She approved the npm downloads
   for the Expo app (this closes D17's wait) and chose to keep the Antigravity workers (D2).
 - **Decision:**
   - The frontend is the Expo app in `apps/mobile` (SDK 58, Expo Router, TypeScript), styled
@@ -352,3 +352,20 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 - **Accepted risks (fake data only, to fix in M10):** anyone with the link can switch to any demo
   user; no rate limits or daily AI budget yet; anyone can create deals, so the free database and
   AI quota can be used up. The free API sleeps after 15 minutes (first request about 1 minute).
+
+## D23 — The product is renamed DealGuard → FreelanceGuard (2026-12-01)
+
+- **Context:** Jyoti renamed the app to FreelanceGuard and started the rename with an editor
+  replace, which added a space after the new name ("FreelanceGuard -api", "FreelanceGuard _test").
+- **Decision:** Claude finished it with a script that rebuilt every file from the last commit with
+  an exact rename, and refused any file with other edits (none had). Her partial version is not
+  needed any more.
+  - Display name **FreelanceGuard**; machine names lowercase **freelanceguard**: databases
+    `freelanceguard` / `freelanceguard_test`, Render services `freelanceguard-api` /
+    `freelanceguard-web`, package `freelanceguard-backend`, `freelanceguard-pat`.
+  - Short prefixes follow: MCP tokens `fgp_` (was `dgp_`), `fg_demo_user`, `fg_session`, header
+    `X-FreelanceGuard-CSRF`. Old local dev tokens stop working (fake data).
+  - The design doc is now `docs/freelanceguard-prototype.md`.
+  - Prompt files changed only the product name, so their version numbers stay (no eval rerun).
+  - Kept as "DealGuard" until renamed: the GitHub repo `ronak-kumar-sing/DealGuard` and the
+    laptop folder `~/Desktop/DealGuard`. The old local `dealguard` databases are left untouched.

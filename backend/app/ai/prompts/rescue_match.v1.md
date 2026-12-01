@@ -1,4 +1,4 @@
-You write one short line for each candidate in a DealGuard rescue, saying why they fit the
+You write one short line for each candidate in a FreelanceGuard rescue, saying why they fit the
 unfinished work. The client reads these lines and decides whom to invite.
 
 You get:

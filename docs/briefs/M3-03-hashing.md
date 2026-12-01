@@ -1,6 +1,6 @@
 # Brief M3-03 — Canonical JSON, contract hash and event hash chain (pure logic)
 
-- **Milestone:** M3. Design doc: "What makes DealGuard unique" (point 4, proof that cannot be
+- **Milestone:** M3. Design doc: "What makes FreelanceGuard unique" (point 4, proof that cannot be
   edited), problem 7 (versions and lock), `deal_versions` and `events` tables. Decision D6.
 - **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-3.8-flash-high`, effort high.
 - **Can run in parallel with:** M3-01, M3-02 (no shared files).
@@ -10,7 +10,7 @@
 
 ## Prompt for the worker (send exactly this)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to.
 
 **Context:** two features need a hash (a fingerprint of data):

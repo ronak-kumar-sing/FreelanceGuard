@@ -1,4 +1,4 @@
-"""Integration tests for DealGuard CORS middleware."""
+"""Integration tests for FreelanceGuard CORS middleware."""
 
 from fastapi.testclient import TestClient
 

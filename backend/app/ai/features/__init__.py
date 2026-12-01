@@ -1,1 +1,1 @@
-"""AI features for DealGuard."""
+"""AI features for FreelanceGuard."""

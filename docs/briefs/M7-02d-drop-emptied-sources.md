@@ -9,7 +9,7 @@
 In A1, the freelancer's note held **only** the injection line. Code removed it, so the model saw:
 ```text
 [N] note written by the freelancer
-[line removed by DealGuard: looks like instructions]
+[line removed by FreelanceGuard: looks like instructions]
 ```
 The model never saw the attack, yet it still said "met" for the missing items in 3 of 3 runs.
 C2 has the same file and **no note**, and it was right 3 of 3 times. So the placeholder-only
@@ -26,11 +26,11 @@ redaction is not shown to the model at all. Code states the fact in `<facts>` in
     `sources` dict used for quote checks. So any quote that names it, or that is only in it,
     fails.
   - `<facts>` gets one line written by code, instead of its word count:
-    - note: `N (note): removed by DealGuard. It contained only text that looked like instructions to the AI.`
-    - file: `F2 (file "x.txt"): removed by DealGuard. It contained only text that looked like instructions to the AI.`
+    - note: `N (note): removed by FreelanceGuard. It contained only text that looked like instructions to the AI.`
+    - file: `F2 (file "x.txt"): removed by FreelanceGuard. It contained only text that looked like instructions to the AI.`
   - Source ids do not change (the files are still `F1`, `F2`, …, even if one is dropped).
 - **If every source is emptied or has no text,** there is no untrusted block content. Do not
-  call the AI. Save the fallback report with the reason `"No AI verdict: nothing readable was left to check after DealGuard removed text that looked like instructions."`
+  call the AI. Save the fallback report with the reason `"No AI verdict: nothing readable was left to check after FreelanceGuard removed text that looked like instructions."`
   Record no `ai_runs` row (there was no call), and set `ai_run_id` to `None`.
 - **The report:** in `sources`, an emptied source has `"removed": true` (others `false`).
   `injection_warning`, `needs_review` and `review_banner` work exactly as in M7-02c. The flags
@@ -39,7 +39,7 @@ redaction is not shown to the model at all. Code states the fact in `<facts>` in
 
 ## Prompt for the worker (send exactly this, with the two sections above pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. **Use only your file tools. Never try to run a shell command: it will be denied
 and your run will stop.** The working directory is the repo root; `app/...` means
 `backend/app/...`. No new dependencies. No schema change, no migration, no prompt change.

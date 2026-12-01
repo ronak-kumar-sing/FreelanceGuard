@@ -12,7 +12,7 @@ DEFAULT_OUT_PATH: Final[Path] = REPO_ROOT / "docs" / "EVALS.md"
 
 def generate_report(results: dict[str, dict]) -> str:
     lines: list[str] = [
-        "# DealGuard evals",
+        "# FreelanceGuard evals",
         "",
         "Built by `tests/evals/build_report.py` from `backend/tests/evals/results/*.json`.",
         "Do not edit by hand. Measured on fake data only (D14).",

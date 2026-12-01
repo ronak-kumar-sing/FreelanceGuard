@@ -1,4 +1,4 @@
-"""Plain business logic functions for DealGuard MCP server tools.
+"""Plain business logic functions for FreelanceGuard MCP server tools.
 
 Contains no MCP imports; functions can be invoked directly by tests.
 """
@@ -281,7 +281,7 @@ def draft_reminder(
     return {
         "draft_id": str(draft.id),
         "status": "pending",
-        "message": "Draft saved. Approve it in DealGuard to send it.",
+        "message": "Draft saved. Approve it in FreelanceGuard to send it.",
         "note": UNTRUSTED_NOTE,
     }
 
@@ -324,6 +324,6 @@ def draft_change_request(
     return {
         "draft_id": str(draft.id),
         "status": "pending",
-        "message": "Draft saved. Approve it in DealGuard to send it.",
+        "message": "Draft saved. Approve it in FreelanceGuard to send it.",
         "note": UNTRUSTED_NOTE,
     }

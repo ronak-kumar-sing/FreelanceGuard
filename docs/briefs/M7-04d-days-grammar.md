@@ -32,7 +32,7 @@ draft said "due in 1 day days" or "3 days days late". The facts were right; the 
 
 ## Prompt for the worker (send exactly this, with the two sections above pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. **Use only your file tools. Never try to run a shell command: it will be denied
 and your run will stop.** The working directory is the repo root; `app/...` means
 `backend/app/...`. No new dependencies, no schema change, no prompt file change.

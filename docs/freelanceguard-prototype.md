@@ -1,10 +1,10 @@
-# DealGuard — Prototype Documentation
+# FreelanceGuard — Prototype Documentation
 
 Nov 12, 2026 · @Jyoti
 
 ## One-line pitch
 
-**DealGuard turns a messy chat deal into a clear, checkable contract, holds the money per milestone (simulated), and uses AI to check the work and build evidence when something goes wrong.**
+**FreelanceGuard turns a messy chat deal into a clear, checkable contract, holds the money per milestone (simulated), and uses AI to check the work and build evidence when something goes wrong.**
 
 **The problem.** Much freelance work in India and Japan is agreed in WhatsApp, Instagram or LINE chats, outside any platform. Two things go wrong: the freelancer takes an advance and disappears, or the client takes the work and never pays. The root causes are vague goals, no written record, and nobody neutral holding the money.
 
@@ -17,9 +17,9 @@ Nov 12, 2026 · @Jyoti
 
 ## What the research found
 
-**Holding money is already solved, but making terms clear and checkable is not.** Escrow tools hold money "until the terms are met." In chat deals the terms are vague, so nobody can prove whether they were met. In our search we found no tool that turns a chat into checkable terms, so DealGuard focuses there.
+**Holding money is already solved, but making terms clear and checkable is not.** Escrow tools hold money "until the terms are met." In chat deals the terms are vague, so nobody can prove whether they were met. In our search we found no tool that turns a chat into checkable terms, so FreelanceGuard focuses there.
 
-| Finding | What it means for DealGuard | Source |
+| Finding | What it means for FreelanceGuard | Source |
 | --- | --- | --- |
 | India's gig workforce was 7.7 million in 2020-21 and is projected to reach 23.5 million by 2029-30 (NITI Aayog). | A large and growing user base in India. | [PIB](https://pib.gov.in/PressReleasePage.aspx?PRID=1837277) |
 | Escrow already exists: Upwork Direct Contracts brings off-platform clients into its escrow. Indian services like Castler and Escrowpay offer digital escrow. | Holding money is not our unique part. We should not compete on it. | [Upwork](https://www.upwork.com/agency-direct-contracts), [YourStory](https://yourstory.com/2021/08/escrow-as-a-service-this-startup-castler-facilitates-safe-transaction) |
@@ -39,7 +39,7 @@ Nov 12, 2026 · @Jyoti
 | 2 | A client can take the work and go silent. | Each milestone is funded before work starts. If the client does not review within 7 days, the payment is released automatically. |
 | 3 | AI could wrongly decide that work is "done". | AI only advises. Money moves only on the client's click or the 7-day timer. |
 | 4 | Storing Aadhaar or ID documents is risky and tightly regulated. | No ID documents. Trust comes from email verification and deal history. |
-| 5 | Escrow already exists (Upwork, Castler). | DealGuard competes on making terms clear and checkable, not on holding money. |
+| 5 | Escrow already exists (Upwork, Castler). | FreelanceGuard competes on making terms clear and checkable, not on holding money. |
 | 6 | A "market price" would be made up, because we have no data. | Removed from the prototype. The client sets the budget. |
 | 7 | Endless negotiation, and confusion about which version was agreed. | Numbered versions, a view of what changed, and a lock when both sides accept the same version. A proposal expires after 7 days. |
 | 8 | Scope creep: new work disguised as a "small change". | Every change is a change request, and AI labels it a revision or new work. |
@@ -53,9 +53,9 @@ Nov 12, 2026 · @Jyoti
 | 16 | Japan's Freelance Act requires specific written terms. | The Rulebook Check flags any required term that is missing, with a citation. |
 | 17 | The freelancer goes silent after the work starts. | Ghost protocol, written into the contract: reminders, a 3-day grace period, then the client extends, finds a replacement with AI Rescue, cancels with a refund, or opens a dispute. See "If the freelancer ghosts". |
 
-## What makes DealGuard unique
+## What makes FreelanceGuard unique
 
-**Escrow tools hold money until the terms are met. DealGuard makes the terms checkable and the proof undeniable.** Use this line in interviews.
+**Escrow tools hold money until the terms are met. FreelanceGuard makes the terms checkable and the proof undeniable.** Use this line in interviews.
 
 1. **Chat-first.** Deals start where they really happen: a WhatsApp chat export, with LINE support planned for Japan. AI turns it into a draft deal.
 2. **Clarity Gate.** AI scores every goal on one question: "Could a stranger check this with yes or no?" A deal cannot be sent until every goal passes.
@@ -83,10 +83,10 @@ Steps 3 and 9 use AI, but only to advise. The client's choice moves the money, a
 | 5. Deadlines | A due date for each milestone. Extensions only through a new accepted version. | Both |
 | 6. Abandonment | No work and no reply 3 days after a due date counts as abandonment. The client may then extend, replace the freelancer through AI Rescue, or cancel and get the held money back. "Deal abandoned" goes on the freelancer's file. | Client |
 | 7. Handover | Work from paid milestones belongs to the client and may be shared with a replacement. Unpaid work is shared only if the freelancer agrees or an admin decides. | Both |
-| 8. Disputes | Either side can open a dispute. The money freezes and an admin decides inside DealGuard. Both keep their legal rights outside DealGuard. | Both |
+| 8. Disputes | Either side can open a dispute. The money freezes and an admin decides inside FreelanceGuard. Both keep their legal rights outside FreelanceGuard. | Both |
 | 9. Required terms (Japan) | Scope, fee, payment method, and a payment date within 60 days of receiving the work. | Freelancer |
 
-**When a clause is broken, AI drafts a Breach Notice to both sides.** It quotes the clause, lists the facts from the event log with citations, and states the remedy both sides already agreed to. Because the remedy was agreed in advance, DealGuard can apply it without an argument about what was meant.
+**When a clause is broken, AI drafts a Breach Notice to both sides.** It quotes the clause, lists the facts from the event log with citations, and states the remedy both sides already agreed to. Because the remedy was agreed in advance, FreelanceGuard can apply it without an argument about what was meant.
 
 The numbers are defaults. Both sides can change them before the contract is locked, and the Clarity Gate and Rulebook Check run again after any change.
 
@@ -108,13 +108,13 @@ The numbers are defaults. Both sides can change them before the contract is lock
 
 ## AI Rescue: replacing a ghosted freelancer
 
-**When a freelancer ghosts, AI finds replacement candidates on DealGuard. The client chooses who is invited, and each freelancer reads a private brief before deciding.**
+**When a freelancer ghosts, AI finds replacement candidates on FreelanceGuard. The client chooses who is invited, and each freelancer reads a private brief before deciding.**
 
 &#91;embedded content: AI Rescue · 7 steps, 1 freelancer decision\]
 
 **What each step does**
 
-1. **Breach Notice.** The contract's abandonment clause (clause 6) was triggered, so AI drafts a notice to both sides. It quotes the clause, lists the facts from the event log with citations, and states the remedies both sides already agreed to. It applies the contract inside DealGuard; it is not a court ruling.
+1. **Breach Notice.** The contract's abandonment clause (clause 6) was triggered, so AI drafts a notice to both sides. It quotes the clause, lists the facts from the event log with citations, and states the remedies both sides already agreed to. It applies the contract inside FreelanceGuard; it is not a court ruling.
 2. **Role profile.** AI turns the unfinished milestones into a short profile: skills needed, work left, budget left and a suggested new deadline.
 3. **Rescue Match.** A search over freelancer profiles stored as embeddings in pgvector, filtered by skills, availability and budget. Results are ranked by fit plus trust facts (on-time %, no abandoned deals). AI writes one line on why each person fits.
 4. **Client picks.** The client sees the top 5 and chooses who gets an invite. Nothing is sent without that click.
@@ -124,7 +124,7 @@ The numbers are defaults. Both sides can change them before the contract is lock
 
 **Rules that keep it fair**
 
-- **Opt-in pool only.** Only freelancers who switch on "open to rescue projects" are matched, so DealGuard does not become an open job marketplace.
+- **Opt-in pool only.** Only freelancers who switch on "open to rescue projects" are matched, so FreelanceGuard does not become an open job marketplace.
 - **No personal traits in matching.** Matching uses skills, availability, budget and track record only, never gender, religion or age.
 - **New freelancers get a chance.** A freelancer with no history is shown as "new", not given a low score.
 - **Work ownership.** The new freelancer receives only work from milestones that were approved and paid. Unpaid work from the ghosted freelancer is shared only if they agree or an admin decides in a dispute.
@@ -142,7 +142,7 @@ The numbers are defaults. Both sides can change them before the contract is lock
 | 4. Rulebook Check | Checks a deal against Japan's Freelance Act and Indian good-practice terms, and lists missing terms with citations. | **RAG**: parsing, chunking, embeddings in pgvector, hybrid search (keyword + vector, merged with RRF), citations | M6 |
 | 5. Dispute Evidence Pack + Breach Notice | Builds a timeline of the deal (versions, messages, submissions, payments) where every line cites a logged event. | **RAG** over the deal's own records, grounded answers only | M6 |
 | 6. Submission Checker | Compares the delivered work (text, PDF, images, links) with each "done when" item and reports met or not met, with evidence. Advice only. | Multimodal LLM, **guardrails** and prompt-injection defence, strict output schema | M7 |
-| 7. Deal Assistant + MCP server | Watches deadlines and check-ins, drafts reminders, change requests and the Handover Pack, and waits for human approval before anything is sent. The MCP server lets any MCP client use DealGuard's tools. | **Agent** loop in LangGraph, human-in-the-loop, **MCP** server (Streamable HTTP) | M7 |
+| 7. Deal Assistant + MCP server | Watches deadlines and check-ins, drafts reminders, change requests and the Handover Pack, and waits for human approval before anything is sent. The MCP server lets any MCP client use FreelanceGuard's tools. | **Agent** loop in LangGraph, human-in-the-loop, **MCP** server (Streamable HTTP) | M7 |
 | 8. AI Rescue Match | When a freelancer ghosts, finds replacement freelancers from an opt-in pool and writes a private, redacted brief for each invite. | Embeddings + filtered vector search (pgvector), ranking with trust facts, LLM explanations, AI redaction of private details | M6, M7 |
 
 Every feature gets a small golden test set in M8. The before and after scores go into the README.
@@ -162,7 +162,7 @@ Every feature gets a small golden test set in M8. The before and after scores go
 | LLM wrapper | Our own `LLMClient` interface | Switch between Gemini and Ollama with one setting. You learn the raw API before any framework. |
 | Document parsing | Docling (offline) + pypdfium2 (in the app) | Docling turns the law PDFs into clean text on the developer's machine; the deployed app reads submitted PDFs with pypdfium2 (D11). |
 | Agent | LangGraph | Built-in pauses for human approval and saved state. Common in job posts. |
-| Tool protocol | MCP Python SDK (Streamable HTTP) | Exposes DealGuard tools to any MCP client. |
+| Tool protocol | MCP Python SDK (Streamable HTTP) | Exposes FreelanceGuard tools to any MCP client. |
 | Evals | pytest + JSON golden sets + LLM-as-judge | Measures quality before and after every change. |
 | Observability | Langfuse | Traces every AI call with its cost and latency. |
 | Frontend | Expo (React Native + TypeScript) + NativeWind, exported for the web too | One codebase for iOS, Android and the browser. Tailwind-style classes through NativeWind. (Decision D1, 23 Nov 2026) |
@@ -244,7 +244,7 @@ The phases are drawn equal, not to scale. The build plan expects 3–5 months pa
 
 **Resume bullets (draft)**
 
-- Built DealGuard, a full-stack AI platform (FastAPI, React, PostgreSQL + pgvector) that turns chat-based freelance deals into checkable milestone contracts with simulated escrow.
+- Built FreelanceGuard, a full-stack AI platform (FastAPI, React, PostgreSQL + pgvector) that turns chat-based freelance deals into checkable milestone contracts with simulated escrow.
 - Designed a Clarity Gate (LLM-as-judge) that agreed with human labels on \[X\]% of 50 test goals.
 - Built hybrid-search RAG (BM25-style + vector, RRF) over Japan's Freelance Act with cited answers; retrieval recall@5 = \[X\].
 - Built a LangGraph agent with human approval and an MCP server; defended against prompt injection (0 of \[X\] attacks followed).
@@ -253,7 +253,7 @@ The phases are drawn equal, not to scale. The build plan expects 3–5 months pa
 
 **30-second pitch**
 
-"Freelancers and clients in India and Japan often agree on work in WhatsApp. Then one side disappears. Escrow tools hold money until the terms are met, but chat terms are too vague to check. I built DealGuard: AI turns the chat into goals a stranger can check, checks the delivered work, builds a cited evidence pack if there is a dispute, and finds a replacement if a freelancer ghosts. Humans make every money decision. It has RAG, an agent, an MCP server and an eval suite that runs in CI."
+"Freelancers and clients in India and Japan often agree on work in WhatsApp. Then one side disappears. Escrow tools hold money until the terms are met, but chat terms are too vague to check. I built FreelanceGuard: AI turns the chat into goals a stranger can check, checks the delivered work, builds a cited evidence pack if there is a dispute, and finds a replacement if a freelancer ghosts. Humans make every money decision. It has RAG, an agent, an MCP server and an eval suite that runs in CI."
 
 ## Sources
 

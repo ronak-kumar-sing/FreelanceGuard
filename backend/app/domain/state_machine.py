@@ -1,4 +1,4 @@
-"""Milestone state machine for DealGuard contracts.
+"""Milestone state machine for FreelanceGuard contracts.
 
 Rules dictate allowed transitions and permitted actors for each milestone action.
 """

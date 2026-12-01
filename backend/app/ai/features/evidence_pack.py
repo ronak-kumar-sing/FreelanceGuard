@@ -1,4 +1,4 @@
-"""Evidence pack generation for DealGuard dispute resolution."""
+"""Evidence pack generation for FreelanceGuard dispute resolution."""
 
 import logging
 import re

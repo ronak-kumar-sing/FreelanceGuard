@@ -1,4 +1,4 @@
-"""Idempotent cloud database seed for DealGuard."""
+"""Idempotent cloud database seed for FreelanceGuard."""
 
 import logging
 from dataclasses import dataclass

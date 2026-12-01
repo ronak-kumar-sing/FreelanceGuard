@@ -34,7 +34,7 @@ first name alone was neither replaced nor caught. The pack was saved with "Ravi"
 
 ## Prompt for the worker (send exactly this, with the two sections above pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. **Use only your file tools. Never try to run a shell command: it will be denied
 and your run will stop.** The working directory is the repo root; `app/...` means
 `backend/app/...`. No new dependencies, no schema change, no migration, no prompt change.
@@ -72,7 +72,7 @@ list every file and one line each.
 `uv run ruff check .`, `uv run ruff format --check .`, `uv run pytest`, `uv run alembic check`.
 
 **Live:** run `m705b_live.py` once more. It is in the **old** session scratchpad: copy it from
-`/private/tmp/claude-501/-Users-ronakkumarsingh-Desktop-DealGuard/5a8f4edd-e04c-4d80-8fe6-bdc24d938d02/scratchpad/m705b_live.py`.
+`/private/tmp/claude-501/-Users-ronakkumarsingh-Desktop-FreelanceGuard/5a8f4edd-e04c-4d80-8fe6-bdc24d938d02/scratchpad/m705b_live.py`.
 Run it from `backend/` with `PYTHONPATH=. uv run python <script>` (`qwen3:4b`, rolled back).
 Report:
 - any name word ("mira", "tanabe", "ravi", "okafor") in the prompt (must be none);

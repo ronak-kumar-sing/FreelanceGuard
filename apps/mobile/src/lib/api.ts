@@ -49,7 +49,7 @@ export async function api<T>(
   } catch {
     throw new ApiError(
       0,
-      `Cannot reach the DealGuard API at ${API_URL}. Is it running?`
+      `Cannot reach the FreelanceGuard API at ${API_URL}. Is it running?`
     );
   }
 

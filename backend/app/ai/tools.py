@@ -1,4 +1,4 @@
-"""Tool calling support and execution loop for DealGuard."""
+"""Tool calling support and execution loop for FreelanceGuard."""
 
 import logging
 import re

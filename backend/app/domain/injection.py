@@ -47,7 +47,7 @@ _COMPILED_PATTERNS: Final = tuple(
 )
 _WORD_PATTERN: Final = re.compile(r"[A-Za-z0-9']+")
 _CJK_PATTERN: Final = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff]")
-REDACTED_LINE: Final = "[line removed by DealGuard: looks like instructions]"
+REDACTED_LINE: Final = "[line removed by FreelanceGuard: looks like instructions]"
 
 
 @dataclass(frozen=True, slots=True)

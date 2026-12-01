@@ -1,4 +1,4 @@
-"""Text embedding client interface, Ollama, and Gemini providers for DealGuard."""
+"""Text embedding client interface, Ollama, and Gemini providers for FreelanceGuard."""
 
 import logging
 import math

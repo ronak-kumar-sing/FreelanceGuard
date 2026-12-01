@@ -21,8 +21,8 @@ def test_nickname_like_examples() -> None:
 
 def test_line_problems_email() -> None:
     """Test line_problems flags private email addresses."""
-    text = "Send credentials to support@dealguard.test before launch"
-    orig = "Send credentials to support@dealguard.test before launch"
+    text = "Send credentials to support@freelanceguard.test before launch"
+    orig = "Send credentials to support@freelanceguard.test before launch"
     assert line_problems(text, original=orig, name_parts=[]) == ["email"]
 
 
@@ -39,8 +39,8 @@ def test_line_problems_url() -> None:
     orig1 = "Check documentation at https://api.example.com/v1"
     assert line_problems(text1, original=orig1, name_parts=[]) == ["url"]
 
-    text2 = "Refer to www.dealguard.test for guidelines"
-    orig2 = "Refer to www.dealguard.test for guidelines"
+    text2 = "Refer to www.freelanceguard.test for guidelines"
+    orig2 = "Refer to www.freelanceguard.test for guidelines"
     assert line_problems(text2, original=orig2, name_parts=[]) == ["url"]
 
 

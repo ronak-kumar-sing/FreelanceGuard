@@ -1,4 +1,4 @@
-"""Evidence collection, citation verification, and plain text rendering for DealGuard."""
+"""Evidence collection, citation verification, and plain text rendering for FreelanceGuard."""
 
 import re
 from collections.abc import Mapping, Sequence

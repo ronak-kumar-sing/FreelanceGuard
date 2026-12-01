@@ -1,1 +1,1 @@
-"""Database package for DealGuard."""
+"""Database package for FreelanceGuard."""

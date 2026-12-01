@@ -126,7 +126,7 @@ The bios are 1–3 plain sentences about the work, with **no** personal traits.
 
 ## Prompt for the worker (send exactly this, with the Why and Design sections pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. **Use only your file tools. Never try to run a shell command: it will be denied
 and your run will stop.** The working directory is the repo root; `app/...` means
 `backend/app/...`. Pydantic v2, SQLAlchemy 2.x, pgvector (`Vector(1024)`, as in `ChunkRow`). No
@@ -197,8 +197,8 @@ line each.
 ```bash
 uv run alembic revision --autogenerate -m "m7 freelancer profiles"
 uv run alembic upgrade head
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic downgrade -1
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic upgrade head
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic downgrade -1
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic upgrade head
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest

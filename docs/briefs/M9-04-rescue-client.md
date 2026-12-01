@@ -1,7 +1,7 @@
 # Brief M9-04 — Rescue in the app (client side) and a demo seed with an abandoned deal
 
 - **Milestone:** M9 Frontend, on top of the M7 AI Rescue backend. Design doc: "AI Rescue Match:
-  when a freelancer ghosts, AI finds replacement candidates on DealGuard. The client chooses who
+  when a freelancer ghosts, AI finds replacement candidates on FreelanceGuard. The client chooses who
   is invited, and each freelancer reads a private brief before deciding." Golden rule 1 (the
   client chooses; AI only suggests). Decisions D1, D19.
 - **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-3.8-flash-high`, effort high.
@@ -80,7 +80,7 @@ Add the route to the Stack in `_layout.tsx` (title "Rescue"). Only the client ma
 "Only the client can manage a rescue." Load the deal and `GET /deals/{id}/rescue`.
 
 **A. No rescue yet:**
-- A card explaining: "DealGuard finds a replacement freelancer from an opt-in pool. You choose
+- A card explaining: "FreelanceGuard finds a replacement freelancer from an opt-in pool. You choose
   who is invited. Each person reads a private brief with no names, contacts or files."
 - A primary button "Start the rescue" → `POST /deals/{id}/rescue`. Wait text: "The local AI is
   reading the unfinished work to suggest skills (about 30 seconds)." Backend errors show in
@@ -129,7 +129,7 @@ runs.
 
 ## Prompt for the worker (send exactly this, with the Why and Design sections pasted in)
 
-You are writing code for DealGuard: a Python 3.12 FastAPI backend in `backend/` and an Expo
+You are writing code for FreelanceGuard: a Python 3.12 FastAPI backend in `backend/` and an Expo
 (React Native + web) app in `apps/mobile/`. You can read and edit files only. **Use only your file
 tools. Never try to run a shell command: it will be denied and your run will stop.** The working
 directory is the repo root. **No new dependencies** (Python or npm). All data is fake. Never log

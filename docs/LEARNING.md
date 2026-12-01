@@ -1,4 +1,4 @@
-# DealGuard learning notes
+# FreelanceGuard learning notes
 
 Short notes for Jyoti: what each slice taught, in simple words, with quiz questions. Read one
 section, then answer its questions without looking. Start at the top.
@@ -10,7 +10,7 @@ section, then answer its questions without looking. Start at the top.
 - **Untrusted text goes in a box with a random id.** `<untrusted_submission id="a1b2c3d4">`.
   The attacker cannot guess the id, so a fake closing tag in the file cannot end the box.
 - **Code removes what it can detect, before the AI reads it.** Lines that look like orders to the
-  AI ("ignore the rules…") are replaced with `[line removed by DealGuard …]`, and a source with
+  AI ("ignore the rules…") are replaced with `[line removed by FreelanceGuard …]`, and a source with
   nothing left is dropped.
 - **Every "met" needs a real quote.** Code checks that the quote is really in the delivered text
   and not from a removed line. If the AI fails, code still saves a report with the warning.

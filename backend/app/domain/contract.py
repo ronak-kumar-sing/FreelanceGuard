@@ -1,4 +1,4 @@
-"""Contract content representation and cryptographic hashing for DealGuard deals.
+"""Contract content representation and cryptographic hashing for FreelanceGuard deals.
 
 Provides deterministic serialization and hashing for mutual contract acceptance.
 """

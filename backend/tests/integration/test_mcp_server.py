@@ -1,4 +1,4 @@
-"""Integration tests for in-memory DealGuard MCPServer without HTTP."""
+"""Integration tests for in-memory FreelanceGuard MCPServer without HTTP."""
 
 import asyncio
 

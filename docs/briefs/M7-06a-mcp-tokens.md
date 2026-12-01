@@ -9,7 +9,7 @@
 
 The MCP SDK says request headers are client input and must never be treated as identity. So
 the MCP server cannot use our fake `X-User-Id` login. Each user creates a **personal access
-token** in DealGuard; their MCP client sends it as `Authorization: Bearer <token>`. This slice
+token** in FreelanceGuard; their MCP client sends it as `Authorization: Bearer <token>`. This slice
 builds the tokens and the verifier. It is normal code, with no AI.
 
 ## Facts checked by Opus in the installed SDK (mcp 2.3.0, 2026-11-26)
@@ -31,7 +31,7 @@ from mcp.server.auth.provider import TokenVerifier, AccessToken
 | `user_id` | FK users |
 | `name` | varchar(60), what the user calls it, e.g. "My laptop" |
 | `token_hash` | varchar(64), unique: the SHA-256 hex of the full token. **The token itself is never stored.** |
-| `prefix` | varchar(12): the first 8 characters after `dgp_`, to show in lists |
+| `prefix` | varchar(12): the first 8 characters after `fgp_`, to show in lists |
 | `scopes` | jsonb list, default `["deals:read", "drafts:write"]` |
 | `created_at` | default now() |
 | `expires_at` | not null |
@@ -42,7 +42,7 @@ Index on `user_id`.
 ### Service (`app/services/mcp_tokens.py`)
 
 ```python
-TOKEN_PREFIX: Final = "dgp_"
+TOKEN_PREFIX: Final = "fgp_"
 TOKEN_DAYS: Final = 30
 MAX_ACTIVE_TOKENS: Final = 5
 
@@ -54,7 +54,7 @@ def resolve_token(session, token: str, now) -> McpTokenRow | None
 ```
 
 **`create_token`:**
-- The token is `"dgp_" + secrets.token_urlsafe(32)`.
+- The token is `"fgp_" + secrets.token_urlsafe(32)`.
 - `expires_at` is `now + 30 days`.
 - `name` must be 1–60 characters after `strip()`.
 - A user may have at most **5 active** tokens (not revoked and not expired). Otherwise
@@ -67,7 +67,7 @@ def resolve_token(session, token: str, now) -> McpTokenRow | None
 - Revoking twice is fine: it returns the row unchanged.
 
 **`resolve_token`:**
-- Returns `None` if the text does not start with `dgp_`, or is longer than 200 characters.
+- Returns `None` if the text does not start with `fgp_`, or is longer than 200 characters.
 - Looks up by `hash_token(token)`.
 - Returns `None` if the token is revoked or expired (`expires_at <= now`).
 - Never raises for a bad token.
@@ -75,7 +75,7 @@ def resolve_token(session, token: str, now) -> McpTokenRow | None
 ### Verifier (`app/mcp_server/auth.py`; `app/mcp_server/__init__.py` empty)
 
 ```python
-class DealGuardTokenVerifier:   # implements TokenVerifier
+class FreelanceGuardTokenVerifier:   # implements TokenVerifier
     def __init__(self, session_factory, clock: Callable[[], datetime] = lambda: datetime.now(UTC)) -> None
     async def verify_token(self, token: str) -> AccessToken | None
 ```
@@ -84,7 +84,7 @@ class DealGuardTokenVerifier:   # implements TokenVerifier
 `anyio` already comes with Starlette) with its own short session, closed after use. It
 returns:
 ```python
-AccessToken(token=token, client_id="dealguard-pat", scopes=row.scopes,
+AccessToken(token=token, client_id="freelanceguard-pat", scopes=row.scopes,
             expires_at=int(row.expires_at.timestamp()), subject=str(row.user_id))
 ```
 or `None`. It never logs the token.
@@ -100,7 +100,7 @@ These use the existing fake login (`CurrentUserId`) until M10.
 
 ## Prompt for the worker (send exactly this, with the Why, Facts and Design sections pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. **Use only your file tools. Never try to run a shell command: it will be denied
 and your run will stop.** The working directory is the repo root; `app/...` means
 `backend/app/...`. Pydantic v2, SQLAlchemy 2.x. `mcp` 2.3.0 is installed: use only the two names
@@ -121,14 +121,14 @@ listed in "Facts checked by Opus". No new dependencies. Do not write the migrati
 5. `backend/app/schemas/api.py`: add `McpTokenIn`, `McpTokenCreatedOut`, `McpTokenOut`.
 6. Tests (fake data only):
    - `backend/tests/integration/test_mcp_tokens.py` (`db_session`):
-     - the plain token starts with `dgp_` and is **not** stored anywhere in the row;
+     - the plain token starts with `fgp_` and is **not** stored anywhere in the row;
      - `resolve_token` works for a fresh token;
-     - `None` for a wrong token, a revoked token, an expired token, a missing `dgp_` prefix,
+     - `None` for a wrong token, a revoked token, an expired token, a missing `fgp_` prefix,
        and a 500-character string;
      - the max of 5 active tokens, and a 6th after revoking one works;
      - another user's revoke → `LookupError`;
      - revoking twice is fine.
-   - `backend/tests/integration/test_mcp_token_verifier.py`: `DealGuardTokenVerifier` with a
+   - `backend/tests/integration/test_mcp_token_verifier.py`: `FreelanceGuardTokenVerifier` with a
      session factory bound to the test connection (as `tests/integration/conftest.py` builds
      the app). Run `verify_token` with `asyncio.run` or `anyio.run`. Check:
      - a good token gives `subject == str(user_id)` and the scopes;
@@ -150,8 +150,8 @@ code. Ruff must pass (lines at most 100 characters). When done, list every file 
 ```bash
 uv run alembic revision --autogenerate -m "m7 mcp tokens"
 uv run alembic upgrade head
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic downgrade -1
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic upgrade head
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic downgrade -1
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic upgrade head
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest

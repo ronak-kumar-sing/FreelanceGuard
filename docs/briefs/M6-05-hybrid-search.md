@@ -65,7 +65,7 @@ starting with `## ` and the heading:
 
 ## Prompt for the worker (send exactly this, with the Design and Fixture sections pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. SQLAlchemy 2.x, pgvector
 (`ChunkRow.embedding.cosine_distance(vec)`), Postgres functions through `sqlalchemy.func`
 (`func.websearch_to_tsquery`, `func.ts_rank_cd`) and the `@@` operator via

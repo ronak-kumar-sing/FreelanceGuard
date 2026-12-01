@@ -13,7 +13,7 @@ from app.db.session import make_engine
 @pytest.fixture(scope="session")
 def db_engine() -> Generator[Engine, None, None]:
     """Create a session-scoped database engine for testing."""
-    url = os.getenv("TEST_DATABASE_URL", "postgresql+psycopg:///dealguard_test")
+    url = os.getenv("TEST_DATABASE_URL", "postgresql+psycopg:///freelanceguard_test")
     engine = make_engine(url)
     yield engine
     engine.dispose()

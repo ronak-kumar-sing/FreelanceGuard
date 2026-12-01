@@ -1,4 +1,4 @@
-"""Ingest law and reference documents into the DealGuard rulebook store."""
+"""Ingest law and reference documents into the FreelanceGuard rulebook store."""
 
 import logging
 import sys

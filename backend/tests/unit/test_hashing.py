@@ -1,4 +1,4 @@
-"""Unit tests for DealGuard canonical hashing and event chain verification."""
+"""Unit tests for FreelanceGuard canonical hashing and event chain verification."""
 
 import dataclasses
 from datetime import date

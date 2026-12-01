@@ -1,4 +1,4 @@
-"""Unit tests for DealGuard deal and milestone domain models."""
+"""Unit tests for FreelanceGuard deal and milestone domain models."""
 
 import dataclasses
 from datetime import date, datetime

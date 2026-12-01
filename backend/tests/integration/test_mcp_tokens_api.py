@@ -32,7 +32,7 @@ def test_create_token_201_with_token(client: TestClient) -> None:
     assert "prefix" in data
     assert "expires_at" in data
     assert "token" in data
-    assert data["token"].startswith("dgp_")
+    assert data["token"].startswith("fgp_")
     assert data["token"][4:12] == data["prefix"]
 
 

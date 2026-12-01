@@ -17,10 +17,10 @@
 
 ## Prompt for the worker (send exactly this)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to.
 
-**Context:** every DealGuard deal is a contract with standard clauses that both sides accept
+**Context:** every FreelanceGuard deal is a contract with standard clauses that both sides accept
 before work starts. The numbers in the clauses (days, counts) must be exact, so they live in
 normal typed code, never in AI output. A deal follows the rules of one country: India (`IN`)
 or Japan (`JP`). Clause 9 (Japan's required terms under the Freelance Act) exists only for
@@ -71,7 +71,7 @@ Japan deals.
        7. Handover — work from paid milestones belongs to the client; unpaid work is shared
           only if the freelancer agrees or an admin decides.
        8. Disputes — either side can open a dispute; the money freezes and an admin decides;
-          both keep their legal rights outside DealGuard.
+          both keep their legal rights outside FreelanceGuard.
        9. Required terms (Japan) — the deal states scope, fee, payment method and a payment
           date within `payment_due_max_days` days of receiving the work.
 

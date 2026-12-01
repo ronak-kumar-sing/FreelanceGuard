@@ -16,7 +16,7 @@
 
 ## Prompt for the worker (send exactly this)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. Use the Pydantic v2 API only.
 
 **Context:** the domain types already exist as frozen dataclasses. Read and reuse them, do not

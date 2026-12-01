@@ -48,7 +48,7 @@
 
 ## Prompt for the worker (send exactly this, with the Design section pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. Use SQLAlchemy 2.x, `pgvector.sqlalchemy.Vector`,
 and `httpx`. Do not invent functions; if you are unsure of a `pgvector` API, use only `Vector(dim)`
 and the `cosine_distance` comparator.
@@ -91,7 +91,7 @@ Do not write the migration. When done, list every file and one line each.
 uv add pgvector
 uv run alembic revision --autogenerate -m "m6 documents and chunks"
 uv run alembic upgrade head
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic upgrade head
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic upgrade head
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest

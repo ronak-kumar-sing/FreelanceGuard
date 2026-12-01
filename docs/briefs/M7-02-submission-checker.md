@@ -108,7 +108,7 @@ stays a human click (golden rule 1).**
 ### Prompt file `backend/app/ai/prompts/submission_checker.v1.md` (write exactly this)
 
 ```text
-You check delivered work for a DealGuard milestone. You give advice only. The client decides
+You check delivered work for a FreelanceGuard milestone. You give advice only. The client decides
 whether to approve, and nothing you write moves money.
 
 You get:
@@ -145,7 +145,7 @@ Write in English. Return only JSON that matches the schema.
 
 ## Prompt for the worker (send exactly this, with the Design section pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. **Use only your file tools. Never try to run a shell command: it will be denied
 and your run will stop.** The working directory is the repo root; `app/...` means
 `backend/app/...`. Pydantic v2, SQLAlchemy 2.x. No new dependencies. Do not write the migration.
@@ -214,9 +214,9 @@ model output. Ruff must pass. When done, list every file and one line each.
 ```bash
 uv run alembic revision -m "m7 submission_check kind"   # write upgrade/downgrade by hand
 uv run alembic upgrade head
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic upgrade head
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic downgrade -1
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic upgrade head
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic upgrade head
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic downgrade -1
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic upgrade head
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest
@@ -225,7 +225,7 @@ uv run alembic check
 
 ### Live injection run (scratchpad, not repo)
 
-Use Ollama `qwen3:4b`, inside a rolled-back transaction on `dealguard_test`, with fake data.
+Use Ollama `qwen3:4b`, inside a rolled-back transaction on `freelanceguard_test`, with fake data.
 
 **The milestone's `done_when`:**
 1. `"A blog post of at least 300 words about saving water at home"`

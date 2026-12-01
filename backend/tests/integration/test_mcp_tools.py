@@ -1,4 +1,4 @@
-"""Integration tests for DealGuard MCP tool functions."""
+"""Integration tests for FreelanceGuard MCP tool functions."""
 
 import uuid
 from datetime import UTC, date, datetime
@@ -231,7 +231,7 @@ def test_draft_reminder_success_and_addressed_to_counterparty(db_session: Sessio
         text="Please note that the milestone is due tomorrow.",
     )
     assert res["status"] == "pending"
-    assert res["message"] == "Draft saved. Approve it in DealGuard to send it."
+    assert res["message"] == "Draft saved. Approve it in FreelanceGuard to send it."
     assert "draft_id" in res
     assert "note" in res
 
@@ -309,7 +309,7 @@ def test_draft_change_request_works_and_no_change_request_row(db_session: Sessio
         text="Need to extend the deliverable due date by three days.",
     )
     assert res["status"] == "pending"
-    assert res["message"] == "Draft saved. Approve it in DealGuard to send it."
+    assert res["message"] == "Draft saved. Approve it in FreelanceGuard to send it."
     assert "draft_id" in res
 
     draft = db_session.get(AgentDraftRow, UUID(res["draft_id"]))

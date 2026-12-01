@@ -25,7 +25,7 @@ Then tell the worker the installed versions (from `uv.lock`).
 
 ## Prompt for the worker (send exactly this, plus the installed versions)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. Use the FastAPI, Pydantic v2 and
 pydantic-settings v2 APIs for the versions you are told are installed. Do not invent functions.
 
@@ -50,13 +50,13 @@ pydantic-settings v2 APIs for the versions you are told are installed. Do not in
    - `def create_app(settings: Settings | None = None) -> FastAPI`:
      - uses `settings or get_settings()`;
      - calls `logging.basicConfig(level=settings.log_level)`;
-     - creates `FastAPI(title="DealGuard API", version=app.__version__)` (import the package
+     - creates `FastAPI(title="FreelanceGuard API", version=app.__version__)` (import the package
        as `import app as app_package` to avoid a name clash with a local variable called
        `app`, and use `app_package.__version__`);
      - stores the settings on `application.state.settings`;
      - adds `GET /health` with `response_model=HealthResponse` that returns
        `status="ok"`, `env=settings.app_env`, `version=app_package.__version__`;
-     - logs one `logger.info` line: `"DealGuard API created (env=%s)"`;
+     - logs one `logger.info` line: `"FreelanceGuard API created (env=%s)"`;
      - returns the app.
    - At the bottom: `app = create_app()` with a comment: "Used by uvicorn: uv run uvicorn
      app.main:app --reload".

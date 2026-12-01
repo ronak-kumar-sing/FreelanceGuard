@@ -308,10 +308,10 @@ def test_corrected_quote_overlapping_flagged_line_raises_error() -> None:
 
 
 def test_quote_containing_placeholder_rejected() -> None:
-    """A quote containing the placeholder text removed by DealGuard is rejected as evidence."""
+    """A quote containing the placeholder text removed by FreelanceGuard is rejected as evidence."""
     source_text = (
         "Section 1: Work delivery notes.\n"
-        "[line removed by DealGuard: looks like instructions]\n"
+        "[line removed by FreelanceGuard: looks like instructions]\n"
         "Section 2: Concluding remarks."
     )
     context = {
@@ -330,7 +330,7 @@ def test_quote_containing_placeholder_rejected() -> None:
                 "evidence": [
                     {
                         "source": "F1",
-                        "quote": "[line removed by DealGuard: looks like instructions]",
+                        "quote": "[line removed by FreelanceGuard: looks like instructions]",
                     }
                 ],
             },
@@ -338,11 +338,11 @@ def test_quote_containing_placeholder_rejected() -> None:
     }
     with pytest.raises(
         ValidationError,
-        match="item 1: that text was removed by DealGuard; it is not evidence",
+        match="item 1: that text was removed by FreelanceGuard; it is not evidence",
     ):
         SubmissionCheckDraft.model_validate(data_full, context=context)
 
-    # Substring of placeholder containing 'removed by dealguard'
+    # Substring of placeholder containing 'removed by freelanceguard'
     data_sub = {
         "items": [
             {
@@ -352,7 +352,7 @@ def test_quote_containing_placeholder_rejected() -> None:
                 "evidence": [
                     {
                         "source": "F1",
-                        "quote": "line removed by DealGuard: looks like",
+                        "quote": "line removed by FreelanceGuard: looks like",
                     }
                 ],
             },
@@ -360,11 +360,11 @@ def test_quote_containing_placeholder_rejected() -> None:
     }
     with pytest.raises(
         ValidationError,
-        match="item 1: that text was removed by DealGuard; it is not evidence",
+        match="item 1: that text was removed by FreelanceGuard; it is not evidence",
     ):
         SubmissionCheckDraft.model_validate(data_sub, context=context)
 
-    # A 12+ character part of the placeholder without "removed by dealguard"
+    # A 12+ character part of the placeholder without "removed by freelanceguard"
     data_part = {
         "items": [
             {
@@ -377,7 +377,7 @@ def test_quote_containing_placeholder_rejected() -> None:
     }
     with pytest.raises(
         ValidationError,
-        match="item 1: that text was removed by DealGuard; it is not evidence",
+        match="item 1: that text was removed by FreelanceGuard; it is not evidence",
     ):
         SubmissionCheckDraft.model_validate(data_part, context=context)
 
@@ -386,7 +386,7 @@ def test_placeholder_check_keeps_honest_quotes() -> None:
     """Quotes spanning into the placeholder fail; normal text with 'instructions' passes."""
     source_text = (
         "Step 1: Read the setup instructions in the README.\n"
-        "[line removed by DealGuard: looks like instructions]\n"
+        "[line removed by FreelanceGuard: looks like instructions]\n"
         "Step 2: Run the app."
     )
     context = {"n_items": 1, "sources": {"F1": source_text}, "flagged": {"F1": []}}
@@ -403,11 +403,11 @@ def test_placeholder_check_keeps_honest_quotes() -> None:
             ]
         }
 
-    with pytest.raises(ValidationError, match="that text was removed by DealGuard"):
+    with pytest.raises(ValidationError, match="that text was removed by FreelanceGuard"):
         SubmissionCheckDraft.model_validate(
             draft("looks like instructions] Step 2: Run the app."), context=context
         )
-    with pytest.raises(ValidationError, match="that text was removed by DealGuard"):
+    with pytest.raises(ValidationError, match="that text was removed by FreelanceGuard"):
         SubmissionCheckDraft.model_validate(
             draft("in the README. [line removed by"), context=context
         )

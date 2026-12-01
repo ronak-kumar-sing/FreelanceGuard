@@ -1,4 +1,4 @@
-"""Rescue confirm service for DealGuard replacement contracts and money transfer."""
+"""Rescue confirm service for FreelanceGuard replacement contracts and money transfer."""
 
 import logging
 from collections.abc import Sequence

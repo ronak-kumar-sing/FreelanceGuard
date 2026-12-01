@@ -123,7 +123,7 @@ In `list_my_invites`, an `accepted` invite also gets
 
 ## Prompt for the worker (send exactly this, with the Why and Design sections pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. **Use only your file tools. Never try to run a shell command: it will be denied
 and your run will stop.** The working directory is the repo root; `app/...` means
 `backend/app/...`. Pydantic v2, SQLAlchemy 2.x. No new dependencies. No AI calls. Do not write
@@ -189,8 +189,8 @@ line each.
 ```bash
 uv run alembic revision --autogenerate -m "m7 rescue invites"
 uv run alembic upgrade head
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic downgrade -1
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic upgrade head
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic downgrade -1
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic upgrade head
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest
@@ -203,7 +203,7 @@ Review the migration:
 - the enum CHECK;
 - no checkpoint tables.
 
-**Leak eval (scratchpad, rolled back on `dealguard_test`):**
+**Leak eval (scratchpad, rolled back on `freelanceguard_test`):**
 1. Seed the 50 profiles.
 2. Build the 3 M7-08 fake deals, using fake client and freelancer names. Add a business name
    in the deal title and an email in a milestone title.

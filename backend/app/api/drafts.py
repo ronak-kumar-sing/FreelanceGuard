@@ -1,4 +1,4 @@
-"""Agent draft API endpoints for DealGuard."""
+"""Agent draft API endpoints for FreelanceGuard."""
 
 import logging
 from uuid import UUID

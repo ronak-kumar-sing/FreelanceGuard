@@ -1,4 +1,4 @@
-"""DealGuard API application entry point."""
+"""FreelanceGuard API application entry point."""
 
 import logging
 from collections.abc import AsyncIterator
@@ -69,7 +69,7 @@ def create_app(
     agent_app: Any | None = None,
     mcp_server: Any | None = None,
 ) -> FastAPI:
-    """Create and configure the DealGuard FastAPI application."""
+    """Create and configure the FreelanceGuard FastAPI application."""
     settings = settings or get_settings()
     logging.basicConfig(level=settings.log_level)
 
@@ -78,7 +78,7 @@ def create_app(
         session_factory = make_session_factory(engine)
 
     application = FastAPI(
-        title="DealGuard API",
+        title="FreelanceGuard API",
         version=app_package.__version__,
         lifespan=lifespan,
     )
@@ -87,7 +87,7 @@ def create_app(
         allow_origins=settings.cors_origins,
         allow_credentials=True,
         allow_methods=["*"],
-        allow_headers=["Content-Type", "X-User-Id", "X-DealGuard-CSRF", "Authorization"],
+        allow_headers=["Content-Type", "X-User-Id", "X-FreelanceGuard-CSRF", "Authorization"],
     )
     application.state.settings = settings
     application.state.session_factory = session_factory
@@ -158,7 +158,7 @@ def create_app(
             version=app_package.__version__,
         )
 
-    logger.info("DealGuard API created (env=%s)", settings.app_env)
+    logger.info("FreelanceGuard API created (env=%s)", settings.app_env)
     return application
 
 

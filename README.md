@@ -1,8 +1,8 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# DealGuard
+# FreelanceGuard
 
-DealGuard turns a chat deal into a clear, checkable contract, holds the money per milestone (simulated), and uses AI to check the work.
+FreelanceGuard turns a chat deal into a clear, checkable contract, holds the money per milestone (simulated), and uses AI to check the work.
 
 ## Run the checks
 
@@ -14,4 +14,4 @@ uv run ruff format --check .
 uv run pytest
 ```
 
-Design: `docs/dealguard-prototype.md`. Progress: `docs/PROGRESS.md`.
+Design: `docs/freelanceguard-prototype.md`. Progress: `docs/PROGRESS.md`.

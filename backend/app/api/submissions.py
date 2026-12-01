@@ -1,4 +1,4 @@
-"""Submission API endpoints for DealGuard milestones."""
+"""Submission API endpoints for FreelanceGuard milestones."""
 
 import logging
 from typing import Annotated

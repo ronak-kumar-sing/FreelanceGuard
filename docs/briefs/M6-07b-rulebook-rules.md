@@ -13,7 +13,7 @@
   `d756d45a58c4cd8440e70a0189ea1fda9d7c5dfcdd6ef31a5f2ecd9cb209c59d`) and checked the text of
   sections 10, 29, 55, 62, 73 and 74.
 - Wrote **our own** checklist `docs/rulebook/india-good-practice.md` (5 sections `IN-1` … `IN-5`,
-  short quotes from those sections). It is a DealGuard summary, not law.
+  short quotes from those sections). It is a FreelanceGuard summary, not law.
 - **Not included:** MSMED Act s.15 (45-day payment for micro and small suppliers). India Code
   returned 504 errors, so the text is not verified. Add it later, only after reading it.
 
@@ -28,7 +28,7 @@
 class CheckStatus(StrEnum):
     PASS = "pass"
     MISSING = "missing"   # a required term is absent or breaks the rule
-    WARNING = "warning"   # DealGuard cannot fully check this
+    WARNING = "warning"   # FreelanceGuard cannot fully check this
 
 @dataclass(frozen=True, slots=True)
 class RuleCheck:
@@ -50,10 +50,10 @@ def run_rule_checks(deal: Deal) -> list[RuleCheck]   # by deal.country; order as
 | --- | --- | --- | --- | --- | --- |
 | `JP-SCOPE` | Details of the work in writing | pass if every milestone has ≥1 `done_when` item | "3 milestones, each with a 'done when' checklist." | `clearly indicate the details of the work to be performed in writing` | `^(Article 3\b\|第3条)` |
 | `JP-FEE` | Remuneration amount | pass if every milestone price > 0 | "Total ¥120,000 over 3 milestones." (use `Money` formatting if it exists, else the integer and currency) | `remuneration amount clearly indicated` | `^(Article 3\b\|第3条)` |
-| `JP-PAYMENT-METHOD` | Payment method | always pass | "Paid through DealGuard's held payment (clause 2): money is held before work starts." | `date of payment and other matters indicated in writing` | `^(Article 3\b\|第3条)` |
+| `JP-PAYMENT-METHOD` | Payment method | always pass | "Paid through FreelanceGuard's held payment (clause 2): money is held before work starts." | `date of payment and other matters indicated in writing` | `^(Article 3\b\|第3条)` |
 | `JP-PAYMENT-DATE` | Payment date within 60 days | pass if `terms.payment_due_max_days <= 60` **and** `terms.auto_release_days <= terms.payment_due_max_days`; else missing | pass: "Paid on approval, or automatically 7 days after submission; the contract limit is 60 days." missing: "The contract allows 90 days to pay; the Act allows at most 60 days after receiving the work." | `date of remuneration payment no later than 60 days from receiving the work` | `^(Article 4\b\|第4条)` |
 | `JP-DELIVERY-DATE` | Delivery date | pass if every milestone has a `due_date` | "Due dates: 2026-12-15, 2027-01-10." | `date of delivery of the work` | `^(Article 3\b\|第3条)` |
-| `JP-FTC-RULES` | Other matters in the Fair Trade Commission Rules | always warning | "Article 3 also requires 'other matters' set by the Rules of the Fair Trade Commission. DealGuard has not loaded those Rules yet, so check them yourself." | `other matters pursuant to the Rules of the Fair Trade Commission` | `^(Article 3\b\|第3条)` |
+| `JP-FTC-RULES` | Other matters in the Fair Trade Commission Rules | always warning | "Article 3 also requires 'other matters' set by the Rules of the Fair Trade Commission. FreelanceGuard has not loaded those Rules yet, so check them yourself." | `other matters pursuant to the Rules of the Fair Trade Commission` | `^(Article 3\b\|第3条)` |
 
 **India (`Country.IN`), 5 checks:**
 
@@ -63,7 +63,7 @@ def run_rule_checks(deal: Deal) -> list[RuleCheck]   # by deal.country; order as
 | `IN-FEE` | Agreed fee | pass if every price > 0 | `lawful consideration fee for the work` | `^IN-2 ` |
 | `IN-DUE-DATES` | Due dates and missed deadlines | pass if every milestone has a `due_date` and `terms.abandonment_grace_days >= 1` | `failure to perform at the specified time time of the essence` | `^IN-3 ` |
 | `IN-CHANGES` | Changes only by agreement | always pass ("A locked contract changes only through a new accepted version.") | `alter the contract by agreement new contract` | `^IN-4 ` |
-| `IN-REMEDIES` | Agreed remedies for a breach | always pass ("Remedies for abandonment are agreed in clause 6; DealGuard adds no penalty amounts.") | `compensation for breach of contract penalty` | `^IN-5 ` |
+| `IN-REMEDIES` | Agreed remedies for a breach | always pass ("Remedies for abandonment are agreed in clause 6; FreelanceGuard adds no penalty amounts.") | `compensation for breach of contract penalty` | `^IN-5 ` |
 
 In the tables, `\|` is only Markdown escaping: the real regex is `^(Article 3\b|第3条)`.
 Write each `detail` from the deal's real numbers (the examples show the style). Never raise
@@ -78,10 +78,10 @@ class MarkdownSource:
 
 IN_GOOD_PRACTICE = MarkdownSource(
     key="in-good-practice",
-    title="India freelance good practice (DealGuard summary of the Indian Contract Act, 1872)",
+    title="India freelance good practice (FreelanceGuard summary of the Indian Contract Act, 1872)",
     jurisdiction=Country.IN,
     source_url="https://www.indiacode.nic.in/handle/123456789/2187",
-    source_note="DealGuard's own summary with short quotes from the Indian Contract Act, 1872 (India Code). Not legal advice.",
+    source_note="FreelanceGuard's own summary with short quotes from the Indian Contract Act, 1872 (India Code). Not legal advice.",
     path=REPO_ROOT / "docs/rulebook/india-good-practice.md",
 )
 ```
@@ -109,7 +109,7 @@ Code **does not** pick the "right" hit. The top `k` hits go to the AI in M6-07c 
 
 ## Prompt for the worker (send exactly this, with the two sections above pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. No new dependencies, no schema change,
 no AI calls. The working directory is the repo root; `app/...` means `backend/app/...`.
 
@@ -160,5 +160,5 @@ uv run pytest -m live -s tests/live/test_live_rulebook_retrieval.py
 uv run python -m app.ai.rag.ingest in-good-practice
 ```
 
-The last command uses the **dev** database `dealguard` (default `.env` URL); do not ingest into
-`dealguard_test`. Report the per-check top-3 headings and the hit rate.
+The last command uses the **dev** database `freelanceguard` (default `.env` URL); do not ingest into
+`freelanceguard_test`. Report the per-check top-3 headings and the hit rate.

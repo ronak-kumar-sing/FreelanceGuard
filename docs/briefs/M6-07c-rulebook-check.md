@@ -51,7 +51,7 @@ AI fails, the report is still saved, with the code results and no explanations.*
                 "citations": [{"ref": "L3", "citation_id": "jp-freelance-act-en#7",
                                "document_title": "...", "heading": "Article 4 (...)",
                                "source_note": "...", "binding_ja": "第4条 ..." | null}]}],
-    "disclaimer": "DealGuard checks a few required terms. It is not legal advice."}
+    "disclaimer": "FreelanceGuard checks a few required terms. It is not legal advice."}
    ```
    `citations` = all 3 hits of that check (so a human can see what the AI could choose from);
    `refs` = the ones the AI cited. `binding_ja` = `binding_ja_text(...)` for hits from
@@ -99,9 +99,9 @@ ref letters; keep every existing test passing).
 ### Prompt file `backend/app/ai/prompts/rulebook_check.v1.md` (write exactly this)
 
 ```text
-You explain the results of a DealGuard Rulebook Check to a client and a freelancer.
+You explain the results of a FreelanceGuard Rulebook Check to a client and a freelancer.
 
-DealGuard's code has already checked each rule. The status and detail of every check inside
+FreelanceGuard's code has already checked each rule. The status and detail of every check inside
 <checks> are correct. Do not change them, and do not decide anything yourself.
 
 For each check, write one explanation:
@@ -142,7 +142,7 @@ constraint.
 
 ## Prompt for the worker (send exactly this, with the Design section pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. Pydantic v2, SQLAlchemy 2.x. No new
 dependencies. Do not write the migration. The working directory is the repo root; `app/...`
 means `backend/app/...`.
@@ -199,8 +199,8 @@ prompt or model output. Ruff must pass. When done, list every file and one line 
 ```bash
 uv run alembic revision -m "m6 rulebook_check kind"   # then write upgrade/downgrade by hand
 uv run alembic upgrade head
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic downgrade -1
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run alembic upgrade head
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic downgrade -1
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run alembic upgrade head
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest
@@ -208,7 +208,7 @@ uv run alembic check
 ```
 
 Live run (scratchpad, not repo), Ollama `qwen3:4b`, inside a rolled-back transaction on
-`dealguard_test` (ingest the real JP law and the India file inside the same transaction):
+`freelanceguard_test` (ingest the real JP law and the India file inside the same transaction):
 a default JP deal, a JP deal with `payment_due_max_days=90`, and a default IN deal. Report
 each check's status, explanation and refs; whether each cited ref is `matches_expected`;
 attempts, tokens and latency.

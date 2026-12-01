@@ -9,7 +9,7 @@ export interface SessionContextType {
   clearCustomUser?: () => void;
 }
 
-const STORAGE_KEY = "dg_demo_user";
+const STORAGE_KEY = "fg_demo_user";
 
 const SessionContext = createContext<SessionContextType | null>(null);
 

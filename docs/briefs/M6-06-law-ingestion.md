@@ -169,7 +169,7 @@ empty tsquery: keyword list empty, vector hits still returned.
 
 ## Prompt for the worker (send exactly this, with the three sections above pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. No new dependencies, no schema change,
 no AI calls. Do not import `docling` at module level anywhere.
 
@@ -238,7 +238,7 @@ uv run ruff format --check .
 uv run pytest
 uv run alembic check
 uv run pytest -m live -s tests/live/test_live_law_retrieval.py
-DATABASE_URL=postgresql+psycopg:///dealguard_test uv run python -m app.ai.rag.ingest jp-freelance-act
+DATABASE_URL=postgresql+psycopg:///freelanceguard_test uv run python -m app.ai.rag.ingest jp-freelance-act
 ```
 
 Report: section and chunk counts (EN and JA), recall@5 and MRR on the real law, and the

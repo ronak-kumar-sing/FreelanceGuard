@@ -1,4 +1,4 @@
-"""Evaluation framework for DealGuard golden-set evaluations and result records."""
+"""Evaluation framework for FreelanceGuard golden-set evaluations and result records."""
 
 import json
 import math

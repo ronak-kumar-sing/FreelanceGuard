@@ -1,4 +1,4 @@
-"""Country codes supported by DealGuard."""
+"""Country codes supported by FreelanceGuard."""
 
 from enum import StrEnum
 

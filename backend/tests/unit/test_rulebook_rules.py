@@ -1,4 +1,4 @@
-"""Unit tests for DealGuard rulebook compliance domain checks."""
+"""Unit tests for FreelanceGuard rulebook compliance domain checks."""
 
 import dataclasses
 import re

@@ -1,4 +1,4 @@
-"""Unit tests for DealGuard milestone state machine."""
+"""Unit tests for FreelanceGuard milestone state machine."""
 
 import dataclasses
 

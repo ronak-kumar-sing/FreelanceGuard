@@ -1,4 +1,4 @@
-"""Standard contract clauses and configurable terms for DealGuard deals."""
+"""Standard contract clauses and configurable terms for FreelanceGuard deals."""
 
 from dataclasses import dataclass, fields
 from enum import StrEnum
@@ -112,7 +112,7 @@ def default_clauses(country: Country, terms: ContractTerms | None = None) -> tup
             title="Disputes",
             text=(
                 "Either side can open a dispute; the money freezes and an admin decides; both keep "
-                "their legal rights outside DealGuard."
+                "their legal rights outside FreelanceGuard."
             ),
         ),
     ]

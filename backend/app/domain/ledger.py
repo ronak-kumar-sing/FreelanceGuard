@@ -1,4 +1,4 @@
-"""Double-entry ledger simulating DealGuard escrow operations.
+"""Double-entry ledger simulating FreelanceGuard escrow operations.
 
 Postings in one transaction always add up to zero. Balances are tracked across
 wallets, escrow milestones, and the external world.

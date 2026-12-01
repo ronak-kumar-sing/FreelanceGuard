@@ -1,4 +1,4 @@
-"""Change request management service for live DealGuard contracts."""
+"""Change request management service for live FreelanceGuard contracts."""
 
 import uuid
 from datetime import datetime

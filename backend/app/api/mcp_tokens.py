@@ -1,4 +1,4 @@
-"""Personal access token API endpoints for DealGuard MCP authentication."""
+"""Personal access token API endpoints for FreelanceGuard MCP authentication."""
 
 import logging
 from uuid import UUID

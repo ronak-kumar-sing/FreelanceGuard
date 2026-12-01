@@ -1,4 +1,4 @@
-"""Integration tests for DealGuard events and ledger services."""
+"""Integration tests for FreelanceGuard events and ledger services."""
 
 import uuid
 from datetime import date

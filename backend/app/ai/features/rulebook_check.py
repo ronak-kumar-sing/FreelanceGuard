@@ -1,4 +1,4 @@
-"""Rulebook compliance check generation for DealGuard contracts."""
+"""Rulebook compliance check generation for FreelanceGuard contracts."""
 
 import logging
 import re
@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 
 FEATURE: Final = "rulebook_check"
 PROMPT_VERSION: Final = "v1"
-DISCLAIMER: Final = "DealGuard checks a few required terms. It is not legal advice."
+DISCLAIMER: Final = "FreelanceGuard checks a few required terms. It is not legal advice."
 L_REF: Final = r"^L[1-9][0-9]*$"
 
 

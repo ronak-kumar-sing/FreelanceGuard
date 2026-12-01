@@ -18,10 +18,10 @@ No new dependencies. No shell step before the worker.
 
 ## Prompt for the worker (send exactly this)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to.
 
-**Context:** DealGuard holds money for freelance deals in India (INR) and Japan (JPY). The
+**Context:** FreelanceGuard holds money for freelance deals in India (INR) and Japan (JPY). The
 money is simulated, but it must be exact. So money is always an `int` in the smallest unit:
 paise for INR (100 paise = 1 rupee) and yen for JPY (yen has no smaller unit). Never use
 `float` for money.
@@ -29,9 +29,9 @@ paise for INR (100 paise = 1 rupee) and yen for JPY (yen has no smaller unit). N
 **Create or edit only these files:**
 
 1. `backend/pyproject.toml` — change only the `description` line to:
-   `description = "DealGuard backend: chat deals to checkable contracts, with a simulated escrow ledger."`
+   `description = "FreelanceGuard backend: chat deals to checkable contracts, with a simulated escrow ledger."`
 2. `backend/app/domain/__init__.py` — a one-line docstring:
-   `"""Domain types for DealGuard. Plain Python: no web or database code."""`
+   `"""Domain types for FreelanceGuard. Plain Python: no web or database code."""`
 3. `backend/app/domain/money.py` with:
    - A module docstring (one or two simple sentences).
    - `class Currency(StrEnum)` with `INR = "INR"` and `JPY = "JPY"`, and a property

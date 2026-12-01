@@ -135,8 +135,8 @@ def test_word_count_english() -> None:
 def test_word_count_japanese() -> None:
     """word_count counts CJK characters for Japanese text."""
     assert word_count("こんにちは世界") == 7
-    # Mixed English and Japanese: 'DealGuard' (1) + 'のテスト' (4) = 5
-    assert word_count("DealGuardのテスト") == 5
+    # Mixed English and Japanese: 'FreelanceGuard' (1) + 'のテスト' (4) = 5
+    assert word_count("FreelanceGuardのテスト") == 5
 
 
 def test_word_count_empty() -> None:

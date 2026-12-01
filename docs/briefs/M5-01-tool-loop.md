@@ -46,7 +46,7 @@
 
 ## Prompt for the worker (send exactly this, with the Design section and the "Function calling" API facts pasted in)
 
-You are writing code for DealGuard, a Python 3.12 backend managed with uv. You can read and
+You are writing code for FreelanceGuard, a Python 3.12 backend managed with uv. You can read and
 edit files only. You cannot run commands. Do not try to. Use `httpx` and Pydantic v2 only.
 
 **Read first and reuse (do not copy):** `app/ai/llm_client.py`, `app/ai/providers/ollama.py`,

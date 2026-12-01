@@ -257,7 +257,7 @@ export function SubmissionReport({
                 </Text>
               ) : null}
               <Text className="text-xs text-rose-800">
-                DealGuard removed lines that looked like instructions to the AI.
+                FreelanceGuard removed lines that looked like instructions to the AI.
               </Text>
             </View>
           ) : null}

@@ -30,7 +30,7 @@ change is needed except CORS.
 - `app/config.py`: `cors_origins: list[str] = ["http://localhost:8081", "http://127.0.0.1:8081"]`.
 - `app/main.py` (`create_app`): add Starlette's `CORSMiddleware` with
   `allow_origins=settings.cors_origins`, `allow_credentials=True`, `allow_methods=["*"]`,
-  `allow_headers=["Content-Type", "X-User-Id", "X-DealGuard-CSRF", "Authorization"]`.
+  `allow_headers=["Content-Type", "X-User-Id", "X-FreelanceGuard-CSRF", "Authorization"]`.
 - `.env.example`: `CORS_ORIGINS=["http://localhost:8081"]` with the comment
   `# Browser origins allowed to call the API (the Expo web dev server)`.
 - `backend/tests/integration/test_cors.py`: a preflight `OPTIONS /deals` from
@@ -51,7 +51,7 @@ Calm, clean look: white cards on `bg-slate-50`, `slate-900` text, one accent col
    - `00000000-0000-0000-0000-000000000002` "Kenji", role label "Freelancer";
    - `00000000-0000-0000-0000-000000000003` "Admin", role label "Admin".
 3. **`lib/session.tsx`**: `SessionProvider` and `useSession()` → `{ user, setUser, users }`.
-   The default is Asha. On web, remember the choice in `localStorage` under `dg_demo_user`
+   The default is Asha. On web, remember the choice in `localStorage` under `fg_demo_user`
    (guard with `typeof window !== "undefined"`).
 4. **`lib/api.ts`**:
    - `class ApiError extends Error { status: number }`;
@@ -59,7 +59,7 @@ Calm, clean look: white cards on `bg-slate-50`, `slate-900` text, one accent col
      `FormData`, and parses JSON. A response that is not ok throws `ApiError` whose message is
      FastAPI's `detail`: if it is a string, use it; if it is a list, join the `msg` fields with "; ".
    - A 204 response returns `undefined`.
-   - A network failure throws `ApiError(0, "Cannot reach the DealGuard API at {API_URL}. Is it running?")`.
+   - A network failure throws `ApiError(0, "Cannot reach the FreelanceGuard API at {API_URL}. Is it running?")`.
 5. **`lib/types.ts`**: TypeScript types copied from `openapi.json` for: `DealDetailOut`,
    `MilestoneOut`, `VersionOut`, `BalancesOut`, `EventOut`, and the enums `DealStatus`,
    `MilestoneStatus`, `Currency`, `Country`, `Action` as string unions.
@@ -75,7 +75,7 @@ Calm, clean look: white cards on `bg-slate-50`, `slate-900` text, one accent col
 8. **`components/user-switcher.tsx`**: a row of 3 pills ("Asha · Client", "Kenji · Freelancer",
    "Admin"). The active pill is filled indigo. Small text "Demo login" before it.
 9. **`app/_layout.tsx`**: `import "../tailwind.css";` on the first line; `SessionProvider`;
-   a `Stack` with the header title "DealGuard" and `headerRight` = the user switcher. Routes:
+   a `Stack` with the header title "FreelanceGuard" and `headerRight` = the user switcher. Routes:
    `index` (title "Deals"), `deals/[id]` (title "Deal"), `deals/new` (title "New deal").
 10. **`app/index.tsx`** (the deals list):
     - `GET /deals` as the current user. Reload when the user changes and when the screen
@@ -101,7 +101,7 @@ Calm, clean look: white cards on `bg-slate-50`, `slate-900` text, one accent col
 
 ## Prompt for the worker (send exactly this, with the D19 and Design sections pasted in)
 
-You are writing code for DealGuard: a Python 3.12 FastAPI backend in `backend/` and an Expo
+You are writing code for FreelanceGuard: a Python 3.12 FastAPI backend in `backend/` and an Expo
 (React Native + web) app in `apps/mobile/`. You can read and edit files only. **Use only your
 file tools. Never try to run a shell command: it will be denied and your run will stop.** The
 working directory is the repo root. **No new dependencies** (Python or npm). All data is fake.

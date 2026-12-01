@@ -1,4 +1,4 @@
-"""Rescue invite endpoints for DealGuard."""
+"""Rescue invite endpoints for FreelanceGuard."""
 
 import logging
 from uuid import UUID

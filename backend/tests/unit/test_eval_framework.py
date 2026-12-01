@@ -222,5 +222,5 @@ def test_report_builder_lists_all_12_features_and_counts_measured(tmp_path: Path
 def test_generate_report_directly() -> None:
     results: dict[str, dict] = {}
     content = generate_report(results)
-    assert content.startswith("# DealGuard evals\n")
+    assert content.startswith("# FreelanceGuard evals\n")
     assert "Gate 2: 0 of 12 features measured.\n" in content

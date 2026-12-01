@@ -17,7 +17,7 @@ export default function RootLayout() {
           </View>
         )}
         screenOptions={{
-          headerTitle: "DealGuard",
+          headerTitle: "FreelanceGuard",
           headerTitleStyle: {
             fontWeight: "bold",
             color: "#0f172a",

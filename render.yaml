@@ -1,4 +1,4 @@
-# Render Blueprint for the DealGuard public demo (decision D22).
+# Render Blueprint for the FreelanceGuard public demo (decision D22).
 # Free plans only (₹0). Fake data only: the AI online is Gemini free tier (golden rule 5).
 # Secrets are never written here: every `sync: false` value is typed into the Render Dashboard
 # once, when the Blueprint is created. See docs/DEPLOY.md for the steps.
@@ -6,7 +6,7 @@
 services:
   # --- API: FastAPI on the native Python runtime -------------------------------------------
   - type: web
-    name: dealguard-api
+    name: freelanceguard-api
     runtime: python
     plan: free
     region: singapore
@@ -34,13 +34,13 @@ services:
       # From a Google project with billing OFF, so abuse can only use up the free quota.
       - key: GEMINI_API_KEY
         sync: false
-      # JSON list with the web app's URL, for example ["https://dealguard-web.onrender.com"].
+      # JSON list with the web app's URL, for example ["https://freelanceguard-web.onrender.com"].
       - key: CORS_ORIGINS
         sync: false
 
   # --- Web app: Expo web export as a static single-page site -------------------------------
   - type: web
-    name: dealguard-web
+    name: freelanceguard-web
     runtime: static
     rootDir: apps/mobile
     buildCommand: npm ci && npx expo export --platform web
@@ -53,6 +53,6 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      # The API's public URL, for example https://dealguard-api.onrender.com (read at build time).
+      # The API's public URL, for example https://freelanceguard-api.onrender.com (read at build time).
       - key: EXPO_PUBLIC_API_URL
         sync: false

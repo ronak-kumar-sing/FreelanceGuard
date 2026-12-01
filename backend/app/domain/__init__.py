@@ -1,1 +1,1 @@
-"""Domain types for DealGuard. Plain Python: no web or database code."""
+"""Domain types for FreelanceGuard. Plain Python: no web or database code."""
