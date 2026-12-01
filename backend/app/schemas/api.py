@@ -847,3 +847,25 @@ class LoginOut(BaseModel):
     access_token: str
     token_type: Literal["bearer"] = "bearer"
     user: UserOut
+
+
+class DemoUserOut(BaseModel):
+    """Public summary of a seeded demo user for one-click demo login."""
+
+    id: UUID
+    display_name: str
+    role_label: str
+
+
+class AuthConfigOut(BaseModel):
+    """Public authentication configuration returned by GET /auth/config."""
+
+    auth_mode: Literal["jwt", "fake"]
+    demo_login: bool
+    demo_users: list[DemoUserOut] = Field(default_factory=list)
+
+
+class DemoLoginIn(BaseModel):
+    """Schema for one-click demo login as an existing user."""
+
+    user_id: UUID

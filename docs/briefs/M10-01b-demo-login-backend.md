@@ -76,3 +76,11 @@ file and one line each.
 
 `uv run ruff check .`, `uv run ruff format --check .`, `uv run pytest`, `uv run alembic check`,
 and the test-name comparison. Do not restart the running API. Do not commit.
+
+## Follow-up 1 (Claude, after the first run)
+
+The brief contradicted itself: "prod must switch demo login off" vs "no existing test changes".
+Decision: the two existing prod-settings tests in `backend/tests/unit/test_security_settings.py`
+describe a correct production setup, so they now pass `demo_login_enabled=False` (no other
+change, nothing weakened). In `validate_security`, the missing-`JWT_SECRET` check runs before the
+demo-login check, so a prod setup missing both gets the more basic error first.

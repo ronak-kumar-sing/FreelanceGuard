@@ -15,6 +15,7 @@ def test_prod_with_fake_auth_raises() -> None:
         app_env="prod",
         auth_mode="fake",
         cookie_secure=True,
+        demo_login_enabled=False,
         jwt_secret=SecretStr("a" * 48),
     )
     with pytest.raises(RuntimeError):
@@ -28,6 +29,7 @@ def test_prod_without_jwt_secret_raises() -> None:
         app_env="prod",
         auth_mode="jwt",
         cookie_secure=True,
+        demo_login_enabled=False,
         jwt_secret=None,
     )
     with pytest.raises(RuntimeError, match="Set JWT_SECRET in .env"):
@@ -41,6 +43,7 @@ def test_prod_without_cookie_secure_raises() -> None:
         app_env="prod",
         auth_mode="jwt",
         cookie_secure=False,
+        demo_login_enabled=False,
         jwt_secret=SecretStr("a" * 48),
     )
     with pytest.raises(RuntimeError):
@@ -54,6 +57,7 @@ def test_prod_with_valid_security_settings_passes() -> None:
         app_env="prod",
         auth_mode="jwt",
         cookie_secure=True,
+        demo_login_enabled=False,
         jwt_secret=SecretStr("prod-secret-" + "x" * 40),
     )
     result = validate_security(settings)

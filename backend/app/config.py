@@ -38,10 +38,11 @@ class Settings(BaseSettings):
     public_base_url: str = "http://127.0.0.1:8000"
     cors_origins: list[str] = ["http://localhost:8081", "http://127.0.0.1:8081"]
 
-    auth_mode: Literal["jwt", "fake"] = "fake"
+    auth_mode: Literal["jwt", "fake"] = "jwt"
     jwt_secret: SecretStr | None = None
     access_token_minutes: int = 720
     cookie_secure: bool = False
+    demo_login_enabled: bool = True
 
     @field_validator("jwt_secret", mode="before")
     @classmethod
@@ -90,4 +91,6 @@ def validate_security(settings: Settings) -> Settings:
             raise RuntimeError("Set JWT_SECRET in .env")
         logger.warning("No JWT_SECRET set: using a temporary secret; logins reset on restart")
         return settings.model_copy(update={"jwt_secret": SecretStr(secrets.token_urlsafe(48))})
+    if settings.app_env == "prod" and settings.demo_login_enabled:
+        raise RuntimeError("Demo login must be off in production")
     return settings
