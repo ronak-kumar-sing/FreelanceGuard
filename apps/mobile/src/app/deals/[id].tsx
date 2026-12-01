@@ -32,6 +32,8 @@ import { DraftsCard } from "../../components/drafts-card";
 import { ChangeRequests } from "../../components/change-requests";
 import { RulebookCheck } from "../../components/rulebook-check";
 import { DealAssistant } from "../../components/deal-assistant";
+import { DisputePanel } from "../../components/dispute-panel";
+import { BreachNotice } from "../../components/breach-notice";
 
 function doneWhenByPosition(content: Record<string, unknown>): string[][] {
   const raw = content.milestones;
@@ -123,6 +125,12 @@ export default function DealDetailScreen() {
   const [actingMilestoneId, setActingMilestoneId] = useState<string | null>(
     null
   );
+  const [confirmDisputeMilestoneId, setConfirmDisputeMilestoneId] = useState<
+    string | null
+  >(null);
+  const [disputingMilestoneId, setDisputingMilestoneId] = useState<
+    string | null
+  >(null);
   const [milestoneErrors, setMilestoneErrors] = useState<
     Record<string, string>
   >({});
@@ -401,7 +409,7 @@ export default function DealDetailScreen() {
   };
 
   const handleFundMilestone = async (milestoneId: string) => {
-    if (actingMilestoneId) return;
+    if (actingMilestoneId || disputingMilestoneId) return;
     setActingMilestoneId(milestoneId);
     setMilestoneErrors((prev) => ({ ...prev, [milestoneId]: "" }));
 
@@ -433,6 +441,43 @@ export default function DealDetailScreen() {
       }
     } finally {
       setActingMilestoneId(null);
+    }
+  };
+
+  const handleOpenDispute = async (milestoneId: string) => {
+    if (disputingMilestoneId || actingMilestoneId) return;
+    setDisputingMilestoneId(milestoneId);
+    setMilestoneErrors((prev) => ({ ...prev, [milestoneId]: "" }));
+
+    try {
+      await api<DealDetailOut>(
+        `/deals/${id}/milestones/${milestoneId}/actions`,
+        {
+          method: "POST",
+          json: { action: "open_dispute" },
+        }
+      );
+      setConfirmDisputeMilestoneId(null);
+      await loadDealData(true);
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        setMilestoneErrors((prev) => ({
+          ...prev,
+          [milestoneId]: err.message,
+        }));
+      } else if (err instanceof Error) {
+        setMilestoneErrors((prev) => ({
+          ...prev,
+          [milestoneId]: err.message,
+        }));
+      } else {
+        setMilestoneErrors((prev) => ({
+          ...prev,
+          [milestoneId]: "Failed to open dispute.",
+        }));
+      }
+    } finally {
+      setDisputingMilestoneId(null);
     }
   };
 
@@ -479,7 +524,7 @@ export default function DealDetailScreen() {
           <View>
             <Muted>Your role</Muted>
             <Text className="text-sm font-semibold text-indigo-600 capitalize">
-              {role}
+              {user.isAdmin || user.roleLabel === "Admin" ? "admin" : role}
             </Text>
           </View>
         </View>
@@ -808,6 +853,28 @@ export default function DealDetailScreen() {
                 m.status === "submitted" ||
                 m.status === "revision" ||
                 m.status === "paid";
+              const canOpenDispute =
+                (role === "client" || role === "freelancer") &&
+                (m.status === "funded" ||
+                  m.status === "submitted" ||
+                  m.status === "revision" ||
+                  m.status === "ghosted");
+              const isDisputeConfirmOpen = confirmDisputeMilestoneId === m.id;
+              const hasVisibleBreachNotice = (documents ?? []).some(
+                (d) =>
+                  d.kind === "breach_notice" &&
+                  d.milestone_id === m.id &&
+                  (role === "client" || d.status === "sent")
+              );
+              const canDraftBreachNotice =
+                role === "client" &&
+                isLocked &&
+                (((m.status === "funded" || m.status === "revision") &&
+                  Boolean(m.due_date) &&
+                  m.due_date < todayStr) ||
+                  m.status === "ghosted");
+              const showBreachNotice =
+                canDraftBreachNotice || hasVisibleBreachNotice;
 
               return (
                 <Card key={m.id}>
@@ -862,6 +929,33 @@ export default function DealDetailScreen() {
                     </View>
                   )}
 
+                  {/* Breach Notice (Clause 6): client draft/send or sent notice */}
+                  {showBreachNotice && (
+                    <View className="pt-3 border-t border-slate-100 mb-3">
+                      <BreachNotice
+                        dealId={deal.id}
+                        milestoneId={m.id}
+                        milestoneStatus={m.status}
+                        dueDate={m.due_date}
+                        userRole={role}
+                        isLocked={isLocked}
+                        documents={documents}
+                        onReloadDeal={() => loadDealData(true)}
+                      />
+                    </View>
+                  )}
+
+                  {/* Dispute panel: shown when disputed */}
+                  {m.status === "disputed" && (
+                    <View className="pt-3 border-t border-slate-100 mb-3">
+                      <DisputePanel
+                        dealId={deal.id}
+                        milestoneId={m.id}
+                        onReloadDeal={() => loadDealData(true)}
+                      />
+                    </View>
+                  )}
+
                   {/* Milestone actions */}
                   <View className="pt-2 border-t border-slate-100">
                     {role === "client" && isLocked && m.status === "draft" ? (
@@ -870,7 +964,10 @@ export default function DealDetailScreen() {
                           variant="primary"
                           onPress={() => handleFundMilestone(m.id)}
                           loading={actingMilestoneId === m.id}
-                          disabled={actingMilestoneId !== null}
+                          disabled={
+                            actingMilestoneId !== null ||
+                            disputingMilestoneId !== null
+                          }
                           title="Fund milestone"
                         />
                       </View>
@@ -912,6 +1009,56 @@ export default function DealDetailScreen() {
                           ? "Milestone transferred"
                           : ""}
                       </Muted>
+                    )}
+
+                    {canOpenDispute && (
+                      <View className="mt-3">
+                        {!isDisputeConfirmOpen ? (
+                          <View className="items-start">
+                            <Button
+                              variant="danger"
+                              onPress={() => setConfirmDisputeMilestoneId(m.id)}
+                              disabled={
+                                disputingMilestoneId !== null ||
+                                actingMilestoneId !== null
+                              }
+                              title="Open a dispute"
+                              className="py-1.5 px-3"
+                            />
+                          </View>
+                        ) : (
+                          <View className="bg-rose-50 border border-rose-200 rounded-xl p-3 gap-2.5">
+                            <Text className="text-xs font-medium text-rose-900">
+                              A neutral admin will decide. Money stays in escrow
+                              until then.
+                            </Text>
+                            <View className="flex-row flex-wrap items-center gap-2">
+                              <Button
+                                variant="secondary"
+                                onPress={() =>
+                                  setConfirmDisputeMilestoneId(null)
+                                }
+                                disabled={disputingMilestoneId !== null}
+                                title="Cancel"
+                                className="py-1.5 px-3"
+                              />
+                              <Button
+                                variant="danger"
+                                onPress={() => {
+                                  void handleOpenDispute(m.id);
+                                }}
+                                loading={disputingMilestoneId === m.id}
+                                disabled={
+                                  disputingMilestoneId !== null ||
+                                  actingMilestoneId !== null
+                                }
+                                title="Confirm"
+                                className="py-1.5 px-3"
+                              />
+                            </View>
+                          </View>
+                        )}
+                      </View>
                     )}
 
                     {milestoneError ? (

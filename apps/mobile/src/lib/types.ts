@@ -1043,3 +1043,156 @@ export function parseAssistantFindings(raw: unknown): AssistantFinding[] {
   }
   return findings;
 }
+
+export interface EvidencePackIn {
+  milestone_id?: string | null;
+  focus?: string | null;
+}
+
+export interface CitedLine {
+  text: string;
+  refs: string[];
+}
+
+export interface EvidencePackContent {
+  summary: CitedLine[];
+  timeline: CitedLine[];
+  open_questions: string[];
+  dropped: CitedLine[];
+  droppedCount: number;
+  items_sent?: number;
+  events_left_out?: number;
+}
+
+function parseCitedLines(raw: unknown): CitedLine[] {
+  if (!Array.isArray(raw)) return [];
+  const lines: CitedLine[] = [];
+  for (const item of raw) {
+    if (item && typeof item === "object") {
+      const obj = item as Record<string, unknown>;
+      const text = typeof obj.text === "string" ? obj.text : "";
+      const refs: string[] = [];
+      if (Array.isArray(obj.refs)) {
+        for (const r of obj.refs) {
+          if (typeof r === "string" && r.trim()) {
+            refs.push(r.trim());
+          }
+        }
+      }
+      if (text) {
+        lines.push({ text, refs });
+      }
+    }
+  }
+  return lines;
+}
+
+export function parseEvidencePackContent(
+  raw: unknown
+): EvidencePackContent | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+
+  const summary = parseCitedLines(obj.summary);
+  const timeline = parseCitedLines(obj.timeline);
+
+  const open_questions: string[] = [];
+  if (Array.isArray(obj.open_questions)) {
+    for (const q of obj.open_questions) {
+      if (typeof q === "string" && q.trim()) {
+        open_questions.push(q.trim());
+      }
+    }
+  }
+
+  const dropped = parseCitedLines(obj.dropped);
+  const droppedCount = Array.isArray(obj.dropped)
+    ? obj.dropped.length
+    : typeof obj.dropped === "number"
+    ? obj.dropped
+    : 0;
+
+  return {
+    summary,
+    timeline,
+    open_questions,
+    dropped,
+    droppedCount,
+    items_sent: typeof obj.items_sent === "number" ? obj.items_sent : undefined,
+    events_left_out:
+      typeof obj.events_left_out === "number" ? obj.events_left_out : undefined,
+  };
+}
+
+export interface BreachNoticeFacts {
+  milestone_id?: string;
+  position?: number;
+  title?: string;
+  due_date: string;
+  grace_days: number;
+  days_overdue: number;
+  last_freelancer_ref?: string | null;
+  last_freelancer_activity_on?: string | null;
+  has_submission?: boolean;
+}
+
+export interface BreachNoticeContent {
+  subject: string;
+  paragraphs: CitedLine[];
+  remedies: string[];
+  facts: BreachNoticeFacts | null;
+  dropped: CitedLine[];
+}
+
+export function parseBreachNoticeContent(
+  raw: unknown
+): BreachNoticeContent | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+
+  const subject = typeof obj.subject === "string" ? obj.subject : "";
+  const paragraphs = parseCitedLines(obj.paragraphs);
+
+  const remedies: string[] = [];
+  if (Array.isArray(obj.remedies)) {
+    for (const r of obj.remedies) {
+      if (typeof r === "string" && r.trim()) {
+        remedies.push(r.trim());
+      }
+    }
+  }
+
+  let facts: BreachNoticeFacts | null = null;
+  if (obj.facts && typeof obj.facts === "object") {
+    const f = obj.facts as Record<string, unknown>;
+    facts = {
+      milestone_id:
+        typeof f.milestone_id === "string" ? f.milestone_id : undefined,
+      position: typeof f.position === "number" ? f.position : undefined,
+      title: typeof f.title === "string" ? f.title : undefined,
+      due_date: typeof f.due_date === "string" ? f.due_date : "",
+      grace_days: typeof f.grace_days === "number" ? f.grace_days : 0,
+      days_overdue: typeof f.days_overdue === "number" ? f.days_overdue : 0,
+      last_freelancer_ref:
+        typeof f.last_freelancer_ref === "string"
+          ? f.last_freelancer_ref
+          : null,
+      last_freelancer_activity_on:
+        typeof f.last_freelancer_activity_on === "string"
+          ? f.last_freelancer_activity_on
+          : null,
+      has_submission:
+        typeof f.has_submission === "boolean" ? f.has_submission : undefined,
+    };
+  }
+
+  const dropped = parseCitedLines(obj.dropped);
+
+  return {
+    subject,
+    paragraphs,
+    remedies,
+    facts,
+    dropped,
+  };
+}
