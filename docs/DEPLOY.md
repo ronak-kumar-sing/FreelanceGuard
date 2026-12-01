@@ -64,7 +64,7 @@ run adds nothing. Close this terminal when you are done.
 ## Step 4 — Render (both services from `render.yaml`)
 
 1. Sign up at <https://render.com> **with GitHub** (free plan).
-2. **New → Blueprint**. Pick the repo `ronak-kumar-sing/DealGuard`. Render reads `render.yaml`
+2. **New → Blueprint**. Pick the repo `ronak-kumar-sing/FreelanceGuard`. Render reads `render.yaml`
    and shows 2 services: `freelanceguard-api` and `freelanceguard-web`.
 3. It asks for the values marked `sync: false`:
 

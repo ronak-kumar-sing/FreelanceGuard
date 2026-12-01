@@ -367,5 +367,6 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
     `X-FreelanceGuard-CSRF`. Old local dev tokens stop working (fake data).
   - The design doc is now `docs/freelanceguard-prototype.md`.
   - Prompt files changed only the product name, so their version numbers stay (no eval rerun).
-  - Kept as "DealGuard" until renamed: the GitHub repo `ronak-kumar-sing/DealGuard` and the
-    laptop folder `~/Desktop/DealGuard`. The old local `dealguard` databases are left untouched.
+  - The GitHub repo was renamed to `ronak-kumar-sing/FreelanceGuard` the same day (GitHub
+    redirects the old URL). Kept as "DealGuard": the laptop folder `~/Desktop/DealGuard`. The
+    old local `dealguard` databases are left untouched.
