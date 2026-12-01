@@ -158,9 +158,7 @@ export function DraftsCard({
   const loadMissingData = useCallback(async () => {
     if (initialDrafts === undefined) {
       try {
-        const res = await api<AgentDraftOut[]>(`/deals/${dealId}/drafts`, {
-          userId,
-        });
+        const res = await api<AgentDraftOut[]>(`/deals/${dealId}/drafts`);
         setInternalDrafts(res);
       } catch {
         setInternalDrafts([]);
@@ -169,15 +167,14 @@ export function DraftsCard({
     if (initialDocuments === undefined) {
       try {
         const docsRes = await api<AiDocumentOut[]>(
-          `/deals/${dealId}/documents`,
-          { userId }
+          `/deals/${dealId}/documents`
         );
         setInternalDocs(docsRes);
       } catch {
         setInternalDocs([]);
       }
     }
-  }, [dealId, initialDrafts, initialDocuments, userId]);
+  }, [dealId, initialDrafts, initialDocuments]);
 
   useEffect(() => {
     if (initialDrafts === undefined || initialDocuments === undefined) {
@@ -208,7 +205,6 @@ export function DraftsCard({
       await api<AgentDraftOut>(`/deals/${dealId}/drafts/${draftId}/approve`, {
         method: "POST",
         json: null,
-        userId,
       });
       await onDecided();
     } catch (err: unknown) {
@@ -238,7 +234,6 @@ export function DraftsCard({
       await api<AgentDraftOut>(`/deals/${dealId}/drafts/${draftId}/reject`, {
         method: "POST",
         json: null,
-        userId,
       });
       await onDecided();
     } catch (err: unknown) {

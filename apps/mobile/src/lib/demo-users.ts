@@ -21,3 +21,34 @@ export const DEMO_USERS: DemoUser[] = [
     roleLabel: "Admin",
   },
 ];
+
+/**
+ * Strip a redundant trailing role suffix (e.g. "Asha Client" -> "Asha")
+ * and format wide or narrow labels consistently across login and header bar.
+ */
+export function shortDemoName(displayName: string, roleLabel: string): string {
+  const suffix = ` ${roleLabel}`;
+  if (
+    roleLabel &&
+    displayName.length > suffix.length &&
+    displayName.toLowerCase().endsWith(suffix.toLowerCase())
+  ) {
+    return displayName.slice(0, -suffix.length);
+  }
+  return displayName;
+}
+
+export function formatDemoUserLabel(
+  displayName: string,
+  roleLabel: string,
+  isNarrow = false
+): string {
+  const short = shortDemoName(displayName, roleLabel);
+  if (isNarrow) {
+    return short.replace(/^Candidate\b/, "Cand.");
+  }
+  if (short === "Admin" || short === roleLabel) {
+    return short;
+  }
+  return `${short} · ${roleLabel}`;
+}

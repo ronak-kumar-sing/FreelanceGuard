@@ -26,11 +26,14 @@ export default function DealsListScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const isAsha =
-    user.name === "Asha" ||
-    user.id === "00000000-0000-0000-0000-000000000001";
+    user !== null &&
+    (user.name === "Asha" ||
+      user.name === "Asha Client" ||
+      user.id === "00000000-0000-0000-0000-000000000001");
 
   const fetchDeals = useCallback(
     async (isRefresh = false) => {
+      if (!user) return;
       if (isRefresh) {
         setRefreshing(true);
       } else {
@@ -39,9 +42,7 @@ export default function DealsListScreen() {
       setError(null);
 
       try {
-        const data = await api<DealDetailOut[]>("/deals", {
-          userId: user.id,
-        });
+        const data = await api<DealDetailOut[]>("/deals");
         setDeals(data);
       } catch (err: unknown) {
         if (err instanceof ApiError) {
@@ -56,7 +57,7 @@ export default function DealsListScreen() {
         setRefreshing(false);
       }
     },
-    [user.id]
+    [user?.id]
   );
 
   useFocusEffect(
@@ -64,6 +65,10 @@ export default function DealsListScreen() {
       fetchDeals();
     }, [fetchDeals])
   );
+
+  if (!user) {
+    return null;
+  }
 
   return (
     <Screen>

@@ -35,6 +35,7 @@ export default function InvitesScreen() {
 
   const fetchInvites = useCallback(
     async (isRefresh = false) => {
+      if (!user) return;
       if (isRefresh) {
         setRefreshing(true);
       } else {
@@ -43,9 +44,7 @@ export default function InvitesScreen() {
       setError(null);
 
       try {
-        const data = await api<MyRescueInviteOut[]>("/me/rescue-invites", {
-          userId: user.id,
-        });
+        const data = await api<MyRescueInviteOut[]>("/me/rescue-invites");
         setInvites(data);
       } catch (err: unknown) {
         if (err instanceof ApiError) {
@@ -60,7 +59,7 @@ export default function InvitesScreen() {
         setRefreshing(false);
       }
     },
-    [user.id]
+    [user?.id]
   );
 
   useFocusEffect(
@@ -71,7 +70,11 @@ export default function InvitesScreen() {
 
   useEffect(() => {
     fetchInvites();
-  }, [user.id, fetchInvites]);
+  }, [user?.id, fetchInvites]);
+
+  if (!user) {
+    return null;
+  }
 
   const handleAnswer = async (inviteId: string, accept: boolean) => {
     if (answeringId) return;
@@ -83,7 +86,6 @@ export default function InvitesScreen() {
     try {
       await api<MyRescueInviteOut>(endpoint, {
         method: "POST",
-        userId: user.id,
       });
       await fetchInvites(true);
     } catch (err: unknown) {

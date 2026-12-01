@@ -10,13 +10,13 @@ import {
   SubmissionOut,
 } from "../lib/types";
 import { formatDate } from "../lib/format";
+import { useSession } from "../lib/session";
 
 interface SubmissionReportProps {
   dealId: string;
   milestoneId: string;
   milestoneStatus: MilestoneStatus;
   userRole: "client" | "freelancer" | "viewer";
-  userId: string;
   onReloadDeal?: () => Promise<void> | void;
 }
 
@@ -25,9 +25,9 @@ export function SubmissionReport({
   milestoneId,
   milestoneStatus,
   userRole,
-  userId,
   onReloadDeal,
 }: SubmissionReportProps) {
+  const { user } = useSession();
   const [loading, setLoading] = useState<boolean>(true);
   const [checking, setChecking] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,14 +35,14 @@ export function SubmissionReport({
   const [checkDoc, setCheckDoc] = useState<AiDocumentOut | null>(null);
 
   const loadData = useCallback(async () => {
+    if (!user) return;
     setLoading(true);
     setError(null);
     try {
       const [docsRes, subsRes] = await Promise.all([
-        api<AiDocumentOut[]>(`/deals/${dealId}/documents`, { userId }),
+        api<AiDocumentOut[]>(`/deals/${dealId}/documents`),
         api<SubmissionOut[]>(
-          `/deals/${dealId}/milestones/${milestoneId}/submissions`,
-          { userId }
+          `/deals/${dealId}/milestones/${milestoneId}/submissions`
         ),
       ]);
 
@@ -68,7 +68,7 @@ export function SubmissionReport({
     } finally {
       setLoading(false);
     }
-  }, [dealId, milestoneId, milestoneStatus, userId]);
+  }, [dealId, milestoneId, milestoneStatus, user?.id]);
 
   useEffect(() => {
     loadData();
@@ -86,7 +86,6 @@ export function SubmissionReport({
         {
           method: "POST",
           json: { submission_id: latestSub ? latestSub.id : null },
-          userId,
         }
       );
 

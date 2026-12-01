@@ -3,7 +3,6 @@ import { Text, View } from "react-native";
 import { Button, ErrorBox } from "./ui";
 import { api, ApiError } from "../lib/api";
 import { Action, DealDetailOut } from "../lib/types";
-import { useSession } from "../lib/session";
 
 interface ReviewActionsProps {
   dealId: string;
@@ -18,7 +17,6 @@ export function ReviewActions({
   freelancerName = "Kenji",
   onSuccess,
 }: ReviewActionsProps) {
-  const { user } = useSession();
   const [acting, setActing] = useState<Action | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,7 +31,6 @@ export function ReviewActions({
         {
           method: "POST",
           json: { action },
-          userId: user.id,
         }
       );
       await onSuccess();

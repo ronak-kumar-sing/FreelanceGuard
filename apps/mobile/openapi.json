@@ -5,6 +5,219 @@
   "version": "0.1.0"
  },
  "paths": {
+  "/auth/config": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Auth Config",
+    "description": "Return public authentication configuration and demo user choices.",
+    "operationId": "auth_config_auth_config_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthConfigOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/signup": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Auth Signup",
+    "description": "Register a new user account.",
+    "operationId": "auth_signup_auth_signup_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignupIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/login": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Auth Login",
+    "description": "Authenticate a user and set the httpOnly session cookie.",
+    "operationId": "auth_login_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoginOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/demo-login": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Auth Demo Login",
+    "description": "Log in as an existing user without a password when demo login is active.",
+    "operationId": "auth_demo_login_auth_demo_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DemoLoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoginOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/logout": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Auth Logout",
+    "description": "Clear the session cookie.",
+    "operationId": "auth_logout_auth_logout_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/auth/me": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Auth Me",
+    "description": "Return the currently authenticated user.",
+    "operationId": "auth_me_auth_me_get",
+    "parameters": [
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/deals": {
    "post": {
     "tags": [
@@ -3559,6 +3772,36 @@
     "title": "AssistantRunStatus",
     "description": "Lifecycle status of an assistant execution run."
    },
+   "AuthConfigOut": {
+    "properties": {
+     "auth_mode": {
+      "type": "string",
+      "enum": [
+       "jwt",
+       "fake"
+      ],
+      "title": "Auth Mode"
+     },
+     "demo_login": {
+      "type": "boolean",
+      "title": "Demo Login"
+     },
+     "demo_users": {
+      "items": {
+       "$ref": "#/components/schemas/DemoUserOut"
+      },
+      "type": "array",
+      "title": "Demo Users"
+     }
+    },
+    "type": "object",
+    "required": [
+     "auth_mode",
+     "demo_login"
+    ],
+    "title": "AuthConfigOut",
+    "description": "Public authentication configuration returned by GET /auth/config."
+   },
    "BalancesOut": {
     "properties": {
      "currency": {
@@ -4247,6 +4490,46 @@
     "title": "DecisionIn",
     "description": "Schema for deciding on a change request."
    },
+   "DemoLoginIn": {
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "User Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "user_id"
+    ],
+    "title": "DemoLoginIn",
+    "description": "Schema for one-click demo login as an existing user."
+   },
+   "DemoUserOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "role_label": {
+      "type": "string",
+      "title": "Role Label"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "display_name",
+     "role_label"
+    ],
+    "title": "DemoUserOut",
+    "description": "Public summary of a seeded demo user for one-click demo login."
+   },
    "DraftApproveIn": {
     "properties": {
      "edited_text": {
@@ -4466,6 +4749,49 @@
     ],
     "title": "InviteStatus",
     "description": "Lifecycle status of a rescue invite sent to a candidate."
+   },
+   "LoginIn": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "password": {
+      "type": "string",
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "LoginIn",
+    "description": "Schema for email and password login."
+   },
+   "LoginOut": {
+    "properties": {
+     "access_token": {
+      "type": "string",
+      "title": "Access Token"
+     },
+     "token_type": {
+      "type": "string",
+      "const": "bearer",
+      "title": "Token Type",
+      "default": "bearer"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "access_token",
+     "user"
+    ],
+    "title": "LoginOut",
+    "description": "Response schema returned upon successful login."
    },
    "McpTokenCreatedOut": {
     "properties": {
@@ -5229,6 +5555,30 @@
     "title": "SharedHandoverOut",
     "description": "Shared handover pack response for a rescued deal."
    },
+   "SignupIn": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "password": {
+      "type": "string",
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "display_name",
+     "password"
+    ],
+    "title": "SignupIn",
+    "description": "Schema for user registration."
+   },
    "SubmissionCheckIn": {
     "properties": {
      "submission_id": {
@@ -5505,6 +5855,36 @@
     ],
     "title": "TrustFactsOut",
     "description": "Trust facts summarizing a freelancer's completed and on-time work."
+   },
+   "UserOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "email_verified": {
+      "type": "boolean",
+      "title": "Email Verified"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "email",
+     "display_name",
+     "email_verified"
+    ],
+    "title": "UserOut",
+    "description": "Public user account representation."
    },
    "ValidationError": {
     "properties": {

@@ -1,103 +1,205 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { DEMO_USERS, DemoUser } from "./demo-users";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { api, registerAuthHandlers } from "./api";
+import { AuthConfigOut, LoginOut, UserOut } from "./types";
 
-export interface SessionContextType {
-  user: DemoUser;
-  setUser: (user: DemoUser) => void;
-  actAs: (user: DemoUser) => void;
-  users: DemoUser[];
-  clearCustomUser?: () => void;
+export interface SessionUser {
+  id: string;
+  name: string;
+  roleLabel: string;
 }
 
-const STORAGE_KEY = "fg_demo_user";
+export interface SessionContextType {
+  user: SessionUser | null;
+  token: string | null;
+  ready: boolean;
+  config: AuthConfigOut | null;
+  login: (email: string, password: string) => Promise<void>;
+  signup: (email: string, displayName: string, password: string) => Promise<void>;
+  demoLogin: (userId: string, name: string, roleLabel: string) => Promise<void>;
+  logout: () => Promise<void>;
+  actAs: (user: SessionUser) => Promise<void>;
+}
 
 const SessionContext = createContext<SessionContextType | null>(null);
 
-export function SessionProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUserState] = useState<DemoUser>(DEMO_USERS[0]);
-  const [customUser, setCustomUser] = useState<DemoUser | null>(null);
+function resolveRoleLabel(
+  authUser: UserOut,
+  authConfig: AuthConfigOut | null
+): string {
+  if (authUser.is_admin) {
+    return "Admin";
+  }
+  const demoMatch = authConfig?.demo_users?.find((d) => d.id === authUser.id);
+  if (demoMatch) {
+    return demoMatch.role_label;
+  }
+  return "Freelancer";
+}
 
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.localStorage) {
-      try {
-        const saved = window.localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          try {
-            const parsed: unknown = JSON.parse(saved);
-            if (
-              parsed &&
-              typeof parsed === "object" &&
-              "id" in parsed &&
-              typeof (parsed as { id: unknown }).id === "string"
-            ) {
-              const obj = parsed as {
-                id: string;
-                name?: unknown;
-                roleLabel?: unknown;
-              };
-              const found = DEMO_USERS.find((u) => u.id === obj.id);
-              if (found) {
-                setUserState(found);
-              } else {
-                const restored: DemoUser = {
-                  id: obj.id,
-                  name: typeof obj.name === "string" ? obj.name : "Candidate",
-                  roleLabel:
-                    typeof obj.roleLabel === "string"
-                      ? obj.roleLabel
-                      : "Invited freelancer",
-                };
-                setCustomUser(restored);
-                setUserState(restored);
-              }
-            } else if (typeof parsed === "string") {
-              const found = DEMO_USERS.find((u) => u.id === parsed);
-              if (found) {
-                setUserState(found);
-              }
-            }
-          } catch {
-            const found = DEMO_USERS.find((u) => u.id === saved);
-            if (found) {
-              setUserState(found);
-            }
-          }
-        }
-      } catch {
-        // Ignore localStorage access errors
-      }
-    }
+export function SessionProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<SessionUser | null>(null);
+  // Access token is kept in memory only (never in localStorage) on every
+  // platform. On web, the httpOnly cookie is an extra that restores the
+  // session after a page reload when the API is on the same site.
+  const [token, setTokenState] = useState<string | null>(null);
+  const tokenRef = useRef<string | null>(null);
+  const [ready, setReady] = useState<boolean>(false);
+  const [config, setConfig] = useState<AuthConfigOut | null>(null);
+  const configRef = useRef<AuthConfigOut | null>(null);
+
+  const setInMemoryToken = useCallback((nextToken: string | null) => {
+    tokenRef.current = nextToken;
+    setTokenState(nextToken);
   }, []);
 
-  const setUser = (newUser: DemoUser) => {
-    setUserState(newUser);
-    const isSeeded = DEMO_USERS.some((u) => u.id === newUser.id);
-    if (!isSeeded) {
-      setCustomUser(newUser);
-    }
-    if (typeof window !== "undefined" && window.localStorage) {
+  const clearSession = useCallback(() => {
+    setInMemoryToken(null);
+    setUser(null);
+  }, [setInMemoryToken]);
+
+  useEffect(() => {
+    return registerAuthHandlers({
+      getToken: () => tokenRef.current,
+      onUnauthorized: clearSession,
+    });
+  }, [clearSession]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const bootstrap = async () => {
+      let loadedConfig: AuthConfigOut | null = null;
       try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
+        loadedConfig = await api<AuthConfigOut>("/auth/config");
+        if (!cancelled) {
+          configRef.current = loadedConfig;
+          setConfig(loadedConfig);
+        }
       } catch {
-        // Ignore localStorage access errors
+        // If config fails to load, still proceed so login screen can render
       }
+
+      // On web the httpOnly cookie may already be present; on native there is
+      // no token in memory after a restart, so GET /auth/me returns 401 and
+      // the user logs in again (fine for a prototype).
+      try {
+        const me = await api<UserOut>("/auth/me");
+        if (!cancelled) {
+          setUser({
+            id: me.id,
+            name: me.display_name,
+            roleLabel: resolveRoleLabel(me, loadedConfig),
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setUser(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setReady(true);
+        }
+      }
+    };
+
+    void bootstrap();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const applyLoginResponse = useCallback(
+    (
+      res: LoginOut,
+      overrideName?: string,
+      overrideRoleLabel?: string
+    ) => {
+      setInMemoryToken(res.access_token);
+      setUser({
+        id: res.user.id,
+        name: overrideName || res.user.display_name,
+        roleLabel:
+          overrideRoleLabel || resolveRoleLabel(res.user, configRef.current),
+      });
+    },
+    [setInMemoryToken]
+  );
+
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const res = await api<LoginOut>("/auth/login", {
+        method: "POST",
+        json: { email, password },
+      });
+      applyLoginResponse(res);
+    },
+    [applyLoginResponse]
+  );
+
+  const signup = useCallback(
+    async (email: string, displayName: string, password: string) => {
+      await api<UserOut>("/auth/signup", {
+        method: "POST",
+        json: {
+          email,
+          display_name: displayName,
+          password,
+        },
+      });
+      await login(email, password);
+    },
+    [login]
+  );
+
+  const demoLogin = useCallback(
+    async (userId: string, name: string, roleLabel: string) => {
+      const res = await api<LoginOut>("/auth/demo-login", {
+        method: "POST",
+        json: { user_id: userId },
+      });
+      applyLoginResponse(res, name, roleLabel);
+    },
+    [applyLoginResponse]
+  );
+
+  const logout = useCallback(async () => {
+    try {
+      await api<void>("/auth/logout", { method: "POST" });
+    } catch {
+      // Clear local session even if the server cookie is already gone
+    } finally {
+      clearSession();
     }
-  };
+  }, [clearSession]);
 
-  const actAs = (newUser: DemoUser) => {
-    setUser(newUser);
-  };
-
-  const clearCustomUser = () => {
-    setCustomUser(null);
-    setUser(DEMO_USERS[0]);
-  };
-
-  const users = customUser ? [...DEMO_USERS, customUser] : DEMO_USERS;
+  const actAs = useCallback(
+    async (targetUser: SessionUser) => {
+      await demoLogin(targetUser.id, targetUser.name, targetUser.roleLabel);
+    },
+    [demoLogin]
+  );
 
   return (
     <SessionContext.Provider
-      value={{ user, setUser, actAs, users, clearCustomUser }}
+      value={{
+        user,
+        token,
+        ready,
+        config,
+        login,
+        signup,
+        demoLogin,
+        logout,
+        actAs,
+      }}
     >
       {children}
     </SessionContext.Provider>

@@ -24,7 +24,7 @@ import {
   SharedHandoverOut,
 } from "../../lib/types";
 import { formatDate, formatMoney, toMinorUnits } from "../../lib/format";
-import { DEMO_USERS } from "../../lib/demo-users";
+import { DEMO_USERS, shortDemoName } from "../../lib/demo-users";
 import { SubmitWork } from "../../components/submit-work";
 import { SubmissionReport } from "../../components/submission-report";
 import { ReviewActions } from "../../components/review-actions";
@@ -91,7 +91,7 @@ function extractAgreedItem(item: unknown): {
 export default function DealDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { user } = useSession();
+  const { user, config } = useSession();
 
   const [deal, setDeal] = useState<DealDetailOut | null>(null);
   const [balances, setBalances] = useState<BalancesOut | null>(null);
@@ -129,7 +129,7 @@ export default function DealDetailScreen() {
 
   const loadDealData = useCallback(
     async (isRefresh = false) => {
-      if (!id) return;
+      if (!id || !user) return;
       if (isRefresh) {
         setRefreshing(true);
       } else {
@@ -150,13 +150,11 @@ export default function DealDetailScreen() {
           draftsResult,
           documentsResult,
         ] = await Promise.all([
-          api<DealDetailOut>(`/deals/${id}`, { userId: user.id }),
-          api<BalancesOut>(`/deals/${id}/balances`, { userId: user.id }),
-          api<Record<string, boolean>>(`/deals/${id}/events/verify`, {
-            userId: user.id,
-          }),
-          api<EventOut[]>(`/deals/${id}/events`, { userId: user.id }),
-          api<RescueRequestOut>(`/deals/${id}/rescue`, { userId: user.id })
+          api<DealDetailOut>(`/deals/${id}`),
+          api<BalancesOut>(`/deals/${id}/balances`),
+          api<Record<string, boolean>>(`/deals/${id}/events/verify`),
+          api<EventOut[]>(`/deals/${id}/events`),
+          api<RescueRequestOut>(`/deals/${id}/rescue`)
             .then((res): [RescueRequestOut | null, string | null] => [
               res,
               null,
@@ -173,7 +171,7 @@ export default function DealDetailScreen() {
               }
               return [null, "Failed to load rescue state."];
             }),
-          api<SharedHandoverOut>(`/deals/${id}/handover`, { userId: user.id })
+          api<SharedHandoverOut>(`/deals/${id}/handover`)
             .then((res): [SharedHandoverOut | null, string | null] => [
               res,
               null,
@@ -193,7 +191,7 @@ export default function DealDetailScreen() {
               }
               return [null, "Failed to load handover details."];
             }),
-          api<AgentDraftOut[]>(`/deals/${id}/drafts`, { userId: user.id })
+          api<AgentDraftOut[]>(`/deals/${id}/drafts`)
             .then((res): [AgentDraftOut[] | null, string | null] => [res, null])
             .catch((err: unknown): [AgentDraftOut[] | null, string | null] => {
               if (
@@ -210,7 +208,7 @@ export default function DealDetailScreen() {
               }
               return [null, "Failed to load drafts."];
             }),
-          api<AiDocumentOut[]>(`/deals/${id}/documents`, { userId: user.id })
+          api<AiDocumentOut[]>(`/deals/${id}/documents`)
             .then((res): [AiDocumentOut[] | null, string | null] => [res, null])
             .catch((): [AiDocumentOut[] | null, string | null] => [null, null]),
         ]);
@@ -238,7 +236,7 @@ export default function DealDetailScreen() {
         setRefreshing(false);
       }
     },
-    [id, user.id]
+    [id, user?.id]
   );
 
   useFocusEffect(
@@ -268,6 +266,10 @@ export default function DealDetailScreen() {
         <ErrorBox message={error} />
       </Screen>
     );
+  }
+
+  if (!user) {
+    return null;
   }
 
   if (!deal) {
@@ -326,8 +328,12 @@ export default function DealDetailScreen() {
   const eventCount = events ? events.length : 0;
   const sortedEvents = events ? [...events].sort((a, b) => b.seq - a.seq) : [];
 
-  const freelancerName =
-    DEMO_USERS.find((u) => u.id === deal.freelancer_id)?.name ?? "Kenji";
+  const demoFreelancer = config?.demo_users?.find(
+    (u) => u.id === deal.freelancer_id
+  );
+  const freelancerName = demoFreelancer
+    ? shortDemoName(demoFreelancer.display_name, demoFreelancer.role_label)
+    : DEMO_USERS.find((u) => u.id === deal.freelancer_id)?.name ?? "Kenji";
 
   // Contract accept button visibility
   const canAcceptContract =
@@ -346,7 +352,6 @@ export default function DealDetailScreen() {
         {
           method: "POST",
           json: { content_hash: deal.latest_version.content_hash },
-          userId: user.id,
         }
       );
       await loadDealData(true);
@@ -373,7 +378,6 @@ export default function DealDetailScreen() {
       await api<BalancesOut>(`/deals/${id}/top-up`, {
         method: "POST",
         json: { amount: minorUnits },
-        userId: user.id,
       });
       setTopUpAmount("");
       await loadDealData(true);
@@ -401,7 +405,6 @@ export default function DealDetailScreen() {
         {
           method: "POST",
           json: { action: "fund" },
-          userId: user.id,
         }
       );
       await loadDealData(true);
@@ -845,7 +848,6 @@ export default function DealDetailScreen() {
                         milestoneId={m.id}
                         milestoneStatus={m.status}
                         userRole={role}
-                        userId={user.id}
                         onReloadDeal={() => loadDealData(true)}
                       />
                     </View>

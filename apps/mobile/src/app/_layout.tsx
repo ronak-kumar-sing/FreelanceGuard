@@ -1,65 +1,106 @@
 import "../tailwind.css";
 import React from "react";
-import { View } from "react-native";
-import { Stack } from "expo-router";
-import { SessionProvider } from "../lib/session";
+import { ActivityIndicator, View } from "react-native";
+import { Redirect, Stack, useSegments } from "expo-router";
+import { SessionProvider, useSession } from "../lib/session";
 import { UserSwitcher } from "../components/user-switcher";
 import { DemoBanner } from "../components/demo-banner";
 
-export default function RootLayout() {
+function RootNavigator() {
+  const { user, ready } = useSession();
+  const segments = useSegments();
+
+  if (!ready) {
+    return (
+      <View className="flex-1 items-center justify-center bg-slate-50">
+        <ActivityIndicator size="large" color="#4f46e5" />
+      </View>
+    );
+  }
+
+  const firstSegment: string | undefined = segments[0];
+  const isLoginRoute = firstSegment === "login";
+  const isAuthRoute = isLoginRoute || firstSegment === "signup";
+
   return (
-    <SessionProvider>
-      <Stack
-        screenLayout={({ children }) => (
+    <Stack
+      screenLayout={({ children }) => {
+        if (!user && !isAuthRoute) {
+          return <Redirect href="/login" />;
+        }
+        if (user && isLoginRoute) {
+          return <Redirect href="/" />;
+        }
+        return (
           <View style={{ flex: 1 }}>
             <UserSwitcher />
             <DemoBanner />
             {children}
           </View>
-        )}
-        screenOptions={{
-          headerTitle: "FreelanceGuard",
-          headerTitleStyle: {
-            fontWeight: "bold",
-            color: "#0f172a",
-          },
-          headerStyle: {
-            backgroundColor: "#ffffff",
-          },
-          headerShadowVisible: false,
+        );
+      }}
+      screenOptions={{
+        headerTitle: "FreelanceGuard",
+        headerTitleStyle: {
+          fontWeight: "bold",
+          color: "#0f172a",
+        },
+        headerStyle: {
+          backgroundColor: "#ffffff",
+        },
+        headerShadowVisible: false,
+      }}
+    >
+      <Stack.Screen
+        name="login"
+        options={{
+          title: "Log in",
         }}
-      >
-        <Stack.Screen
-          name="index"
-          options={{
-            title: "Deals",
-          }}
-        />
-        <Stack.Screen
-          name="deals/[id]"
-          options={{
-            title: "Deal",
-          }}
-        />
-        <Stack.Screen
-          name="deals/new"
-          options={{
-            title: "New deal",
-          }}
-        />
-        <Stack.Screen
-          name="rescue/[dealId]"
-          options={{
-            title: "Rescue",
-          }}
-        />
-        <Stack.Screen
-          name="invites"
-          options={{
-            title: "My invites",
-          }}
-        />
-      </Stack>
+      />
+      <Stack.Screen
+        name="signup"
+        options={{
+          title: "Create account",
+        }}
+      />
+      <Stack.Screen
+        name="index"
+        options={{
+          title: "Deals",
+        }}
+      />
+      <Stack.Screen
+        name="deals/[id]"
+        options={{
+          title: "Deal",
+        }}
+      />
+      <Stack.Screen
+        name="deals/new"
+        options={{
+          title: "New deal",
+        }}
+      />
+      <Stack.Screen
+        name="rescue/[dealId]"
+        options={{
+          title: "Rescue",
+        }}
+      />
+      <Stack.Screen
+        name="invites"
+        options={{
+          title: "My invites",
+        }}
+      />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SessionProvider>
+      <RootNavigator />
     </SessionProvider>
   );
 }

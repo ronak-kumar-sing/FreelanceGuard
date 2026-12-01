@@ -393,3 +393,17 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   restart).
 - **Known limits until M10-03:** no rate limit on login, signup or demo login; logout does not
   revoke a copied token before it expires (12 hours).
+
+## D28 — Web sessions use the bearer token too; the cookie is only a bonus (2026-12-01)
+
+- **Context:** In the browser check of M10-01c, signup and login worked, but the next request got
+  401. The page was on `localhost:8081` and the API on `192.168.1.15:8000`, which are different
+  sites, so the browser did not send the `SameSite=Lax` cookie. Deployed, the web app and API are
+  also different sites (`*.onrender.com` is a public suffix).
+- **Decision:** on every platform the app keeps the access token in memory and sends
+  `Authorization: Bearer`. The httpOnly cookie remains, and only restores a web session after a
+  reload when the API is on the same site. In local development the web app calls the API on its
+  own host by default (`localhost` → `localhost:8000`); a deploy can set `EXPO_PUBLIC_WEB_API_URL`.
+- **Trade-off:** a web page reload logs the user out when the API is on another site. That is
+  acceptable for the prototype; serving the API under the web app's domain (`/api`) is the clean
+  fix for M14.

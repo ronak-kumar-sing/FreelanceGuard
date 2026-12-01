@@ -56,7 +56,7 @@ export default function RescueScreen() {
 
   const loadData = useCallback(
     async (isRefresh = false) => {
-      if (!dealId) return;
+      if (!dealId || !user) return;
       if (isRefresh) {
         setRefreshing(true);
       } else {
@@ -65,16 +65,12 @@ export default function RescueScreen() {
       setError(null);
 
       try {
-        const dealRes = await api<DealDetailOut>(`/deals/${dealId}`, {
-          userId: user.id,
-        });
+        const dealRes = await api<DealDetailOut>(`/deals/${dealId}`);
         setDeal(dealRes);
 
         let rescueRes: RescueRequestOut | null = null;
         try {
-          rescueRes = await api<RescueRequestOut>(`/deals/${dealId}/rescue`, {
-            userId: user.id,
-          });
+          rescueRes = await api<RescueRequestOut>(`/deals/${dealId}/rescue`);
         } catch (err: unknown) {
           if (err instanceof ApiError && err.status === 404) {
             rescueRes = null;
@@ -94,8 +90,7 @@ export default function RescueScreen() {
         if (rescueRes && rescueRes.status === "matched") {
           try {
             const invitesRes = await api<RescueInviteOut[]>(
-              `/deals/${dealId}/rescue/${rescueRes.id}/invites`,
-              { userId: user.id }
+              `/deals/${dealId}/rescue/${rescueRes.id}/invites`
             );
             setInvites(invitesRes);
           } catch {
@@ -117,7 +112,7 @@ export default function RescueScreen() {
         setRefreshing(false);
       }
     },
-    [dealId, user.id]
+    [dealId, user?.id]
   );
 
   useFocusEffect(
@@ -156,6 +151,10 @@ export default function RescueScreen() {
         <ErrorBox message={error} />
       </Screen>
     );
+  }
+
+  if (!user) {
+    return null;
   }
 
   if (!deal) {
@@ -205,7 +204,6 @@ export default function RescueScreen() {
         `/deals/${dealId}/rescue`,
         {
           method: "POST",
-          userId: user.id,
         }
       );
       setRescue(newRescue);
@@ -249,7 +247,6 @@ export default function RescueScreen() {
         {
           method: "PUT",
           json: { skills: selectedSkills },
-          userId: user.id,
         }
       );
       setRescue(updated);
@@ -277,14 +274,12 @@ export default function RescueScreen() {
         `/deals/${dealId}/rescue/${rescue.id}/match`,
         {
           method: "POST",
-          userId: user.id,
         }
       );
       setRescue(matched);
       try {
         const invitesRes = await api<RescueInviteOut[]>(
-          `/deals/${dealId}/rescue/${rescue.id}/invites`,
-          { userId: user.id }
+          `/deals/${dealId}/rescue/${rescue.id}/invites`
         );
         setInvites(invitesRes);
       } catch {
@@ -322,7 +317,6 @@ export default function RescueScreen() {
         {
           method: "POST",
           json: { ranks: selectedRanks },
-          userId: user.id,
         }
       );
       setInvites(created);
@@ -351,7 +345,6 @@ export default function RescueScreen() {
         {
           method: "POST",
           json: { invite_id: inviteId },
-          userId: user.id,
         }
       );
       await loadData(true);
@@ -736,16 +729,25 @@ export default function RescueScreen() {
                       </Text>
                       <Button
                         variant="secondary"
-                        onPress={() => {
+                        onPress={async () => {
                           const cand = candidates.find((c) => c.rank === inv.rank);
                           const candUserId = cand?.user_id;
-                          if (candUserId) {
-                            actAs({
+                          if (!candUserId) return;
+                          try {
+                            await actAs({
                               id: candUserId,
                               name: `Candidate #${inv.rank}`,
                               roleLabel: "Invited freelancer",
                             });
                             router.push("/invites");
+                          } catch (err: unknown) {
+                            if (err instanceof ApiError) {
+                              setError(err.message);
+                            } else if (err instanceof Error) {
+                              setError(err.message);
+                            } else {
+                              setError("Failed to switch to candidate.");
+                            }
                           }
                         }}
                         title="Demo: open as this freelancer"

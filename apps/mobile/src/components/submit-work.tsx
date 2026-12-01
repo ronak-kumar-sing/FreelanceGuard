@@ -4,7 +4,6 @@ import { Button, ErrorBox } from "./ui";
 import { api, ApiError } from "../lib/api";
 import { SubmissionOut } from "../lib/types";
 import { SAMPLE_DELIVERY_ATTACK, SAMPLE_DELIVERY_GOOD } from "../lib/sample-data";
-import { useSession } from "../lib/session";
 
 interface SubmitWorkProps {
   dealId: string;
@@ -17,7 +16,6 @@ export function SubmitWork({
   milestoneId,
   onSuccess,
 }: SubmitWorkProps) {
-  const { user } = useSession();
   const [note, setNote] = useState("");
   const [fileName, setFileName] = useState("delivery.md");
   const [deliveredText, setDeliveredText] = useState("");
@@ -72,7 +70,6 @@ export function SubmitWork({
         {
           method: "POST",
           form: formData,
-          userId: user.id,
         }
       );
 

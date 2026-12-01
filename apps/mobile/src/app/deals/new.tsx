@@ -55,11 +55,13 @@ function computeSignature(milestones: FormMilestone[]): string {
 
 export default function NewDealScreen() {
   const router = useRouter();
-  const { user } = useSession();
+  const { user, config } = useSession();
 
   const isAsha =
-    user.name === "Asha" ||
-    user.id === "00000000-0000-0000-0000-000000000001";
+    user !== null &&
+    (user.name === "Asha" ||
+      user.name === "Asha Client" ||
+      user.id === "00000000-0000-0000-0000-000000000001");
 
   // Step 1: chat state
   const [chatText, setChatText] = useState("");
@@ -88,6 +90,10 @@ export default function NewDealScreen() {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
 
+  if (!user) {
+    return null;
+  }
+
   if (!isAsha) {
     return (
       <Screen>
@@ -113,7 +119,6 @@ export default function NewDealScreen() {
       const draft = await api<ChatDraftOut>("/ai/chat-to-deal", {
         method: "POST",
         json: { chat_text: chatText },
-        userId: user.id,
       });
 
       setTitle(draft.title ?? "");
@@ -216,7 +221,6 @@ export default function NewDealScreen() {
       const results = await api<ClarityOut[]>("/ai/clarity-check", {
         method: "POST",
         json: { goals },
-        userId: user.id,
       });
 
       setClarityResults(results);
@@ -292,8 +296,14 @@ export default function NewDealScreen() {
     setCreating(true);
     setCreateError(null);
 
+    const kenjiFromConfig = config?.demo_users?.find(
+      (u) => u.role_label === "Freelancer"
+    );
     const kenji = DEMO_USERS.find((u) => u.name === "Kenji");
-    const freelancerId = kenji?.id ?? "00000000-0000-0000-0000-000000000002";
+    const freelancerId =
+      kenjiFromConfig?.id ??
+      kenji?.id ??
+      "00000000-0000-0000-0000-000000000002";
 
     const payload: CreateDealIn = {
       title: title.trim(),
@@ -315,7 +325,6 @@ export default function NewDealScreen() {
       const deal = await api<DealDetailOut>("/deals", {
         method: "POST",
         json: payload,
-        userId: user.id,
       });
 
       router.push(`/deals/${deal.id}`);

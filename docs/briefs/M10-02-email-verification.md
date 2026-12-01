@@ -66,6 +66,11 @@ The supervisor generates the migration.
   users **and** on existing rows (they were created unverified, as `rescue_seed.py` already does
   for its users). After the change, the supervisor reruns `python -m app.db.seed` on the dev DB.
 
+### 4b. `UserOut` includes `is_admin` (small fix found in M10-01c)
+
+`UserOut` (`backend/app/schemas/api.py`) adds `is_admin: bool`, filled from the user row. The app
+already reads it to label admins.
+
 ### 5. Tests (`backend/tests/integration/test_email_verification.py`, new)
 
 - signup → 1 outbox row with a link;
@@ -76,6 +81,7 @@ The supervisor generates the migration.
 - `/auth/outbox` shows only the current user's rows, and returns 404 when `app_env="prod"`;
 - in jwt mode, an unverified user gets 403 on create deal and on accept, and a verified user gets
   OK; in fake mode, there is no check;
+- `/auth/me` returns `is_admin` (true for the seeded admin);
 - every existing test still passes, unchanged. The fake-mode conftest users are seeded verified.
 
 ## Prompt for the worker (send exactly this, with D26 and Design pasted in)

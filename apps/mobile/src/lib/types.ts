@@ -767,3 +767,44 @@ export interface DraftApproveIn {
 export interface DraftRejectIn {
   note?: string | null;
 }
+
+export interface UserOut {
+  id: string;
+  email: string;
+  display_name: string;
+  email_verified: boolean;
+  is_admin?: boolean;
+}
+
+export interface LoginOut {
+  access_token: string;
+  token_type: "bearer";
+  user: UserOut;
+}
+
+export interface DemoUserOut {
+  id: string;
+  display_name: string;
+  role_label: string;
+}
+
+export interface AuthConfigOut {
+  auth_mode: "jwt" | "fake";
+  demo_login: boolean;
+  demo_users: DemoUserOut[];
+}
+
+export interface LoginIn {
+  email: string;
+  password: string;
+}
+
+export interface SignupIn {
+  email: string;
+  display_name: string;
+  password: string;
+}
+
+export interface DemoLoginIn {
+  user_id: string;
+}
