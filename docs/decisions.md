@@ -370,3 +370,12 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   - The GitHub repo was renamed to `ronak-kumar-sing/FreelanceGuard` the same day (GitHub
     redirects the old URL). Kept as "DealGuard": the laptop folder `~/Desktop/DealGuard`. The
     old local `dealguard` databases are left untouched.
+
+## D24 — Worker model is now gemini-4-hydrogen-high (2026-12-01)
+
+- **Context:** Antigravity (`agy` 1.5.21) no longer offers `gemini-3.8-flash-high`. It lists only
+  `gemini-4-hydrogen-high`, `-xhigh`, `-medium` and `-low`. The M9-07 supervisor stopped instead
+  of swapping models on its own.
+- **Decision (Jyoti):** workers use `gemini-4-hydrogen-high` with `--effort high`. Everything else
+  in D2 stays: Claude writes the briefs and reviews; workers only write files.
+- Earlier briefs keep the old slug as a record of what ran then.

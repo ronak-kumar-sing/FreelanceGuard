@@ -3,9 +3,9 @@
 - **Milestone:** M10. CLAUDE.md M10: "argon2 passwords, JWT in httpOnly cookies, email
   verification, per-user access check on every query, rate limits, daily AI budget per user".
   Golden rule 3 (email only, no ID documents), rule 6 (secrets in `.env`). Decisions D15, D18.
-- **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-3.8-flash-high`, effort high.
+- **Written by:** Claude (Opus). **Code by:** Antigravity worker `gemini-4-hydrogen-high`, effort high.
 - **Runs before:** M10-02 (email verification), M10-03 (rate limits and the AI budget).
-- **Status:** ready to run
+- **Status:** ready to run (updated 2026-12-01: default `auth_mode` is `"fake"` until M10-01b)
 
 ## D18 (recorded in `docs/decisions.md`)
 
@@ -22,7 +22,7 @@ as a direct dependency with `uv add pyjwt`, from the lock file.
 
 | Setting | Default and rule |
 | --- | --- |
-| `auth_mode: Literal["jwt", "fake"]` | `"jwt"`. `"fake"` keeps the old `X-User-Id` login, **for tests only** |
+| `auth_mode: Literal["jwt", "fake"]` | `"fake"` **for now** (rollout, 2026-12-01: the app has no login screen until M10-01b, which switches the default to `"jwt"`). `"fake"` keeps the old `X-User-Id` login and is refused in prod |
 | `jwt_secret: SecretStr \| None` | `None` |
 | `access_token_minutes: int` | `720` (12 hours) |
 | `cookie_secure: bool` | `False` (dev over http); `True` is required when `app_env == "prod"` |

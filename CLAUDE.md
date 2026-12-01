@@ -33,7 +33,7 @@ right one, ask me to switch with `/model` before you continue.
 | **Opus** (complex work) | Database and data model design, the ledger and contract state machine, the hash-chained event log, auth and security, RAG pipeline (chunking, hybrid search, RRF), prompt design for each AI feature, eval design, hard bugs across many files, the code review before each gate |
 | **Fable** (the hardest, highest-stakes work, if my plan has it) | LangGraph agent with human approval + MCP server design, the prompt-injection threat model and defences, the full architecture and security review before deploy (M14) |
 
-| **Antigravity worker** (`gemini-3.8-flash-high`, high effort) | Writes the code for every slice, from a brief that Claude writes (see "Who writes the code") |
+| **Antigravity worker** (`gemini-4-hydrogen-high`, high effort) | Writes the code for every slice, from a brief that Claude writes (see "Who writes the code") |
 
 Opus and Fable use my plan limits faster. Do not ask for them on routine work.
 
