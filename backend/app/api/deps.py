@@ -13,6 +13,7 @@ from app.ai.factory import make_embedding_client, make_llm_client
 from app.ai.llm_client import LLMClient
 from app.ai.providers.ollama import OllamaClient
 from app.db.models import User
+from app.services.auth import AuthError, decode_access_token
 
 
 def get_db(request: Request) -> Generator[Session, None, None]:
@@ -43,28 +44,73 @@ Now = Annotated[datetime, Depends(get_now)]
 
 
 def current_user_id(
+    request: Request,
     session: DbSession,
     x_user_id: str | None = Header(alias="X-User-Id", default=None),
 ) -> UUID:
-    """Extract and validate the authenticated user UUID from the X-User-Id header."""
-    if not x_user_id:
+    """Extract and validate the authenticated user UUID from request credentials."""
+    settings = request.app.state.settings
+    if settings.auth_mode == "fake":
+        if not x_user_id:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Send X-User-Id (fake login until M10)",
+            )
+        try:
+            user_id = UUID(x_user_id)
+        except (ValueError, AttributeError):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Send X-User-Id (fake login until M10)",
+            ) from None
+        user = session.get(User, user_id)
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Send X-User-Id (fake login until M10)",
+            )
+        return user_id
+
+    token: str | None = None
+    from_cookie = False
+    auth_header = request.headers.get("Authorization")
+    parts = auth_header.split(None, 1) if auth_header else []
+    if parts and parts[0].lower() == "bearer":
+        token = parts[1].strip() if len(parts) == 2 else None
+    else:
+        cookie_token = request.cookies.get("fg_session")
+        if cookie_token:
+            token = cookie_token
+            from_cookie = True
+
+    if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Send X-User-Id (fake login until M10)",
+            detail="Log in first",
         )
+
     try:
-        user_id = UUID(x_user_id)
-    except (ValueError, AttributeError):
+        user_id = decode_access_token(token, settings)
+    except AuthError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Send X-User-Id (fake login until M10)",
+            detail="Log in first",
         ) from None
+
     user = session.get(User, user_id)
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Send X-User-Id (fake login until M10)",
+            detail="Log in first",
         )
+
+    if from_cookie and request.method.upper() not in {"GET", "HEAD", "OPTIONS"}:
+        if request.headers.get("X-FreelanceGuard-CSRF") != "1":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Missing CSRF header",
+            )
+
     return user_id
 
 

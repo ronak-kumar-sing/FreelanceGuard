@@ -38,7 +38,12 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
 
     session_factory: sessionmaker[Session] = sessionmaker(bind=db_session.get_bind())
     app = create_app(
-        settings=Settings(_env_file=None, app_env="test", clarity_gate_required=False),
+        settings=Settings(
+            _env_file=None,
+            app_env="test",
+            auth_mode="fake",
+            clarity_gate_required=False,
+        ),
         session_factory=session_factory,
     )
 
@@ -94,7 +99,12 @@ def gated_client(
 
     session_factory: sessionmaker[Session] = sessionmaker(bind=db_session.get_bind())
     app = create_app(
-        settings=Settings(_env_file=None, app_env="test", clarity_gate_required=True),
+        settings=Settings(
+            _env_file=None,
+            app_env="test",
+            auth_mode="fake",
+            clarity_gate_required=True,
+        ),
         session_factory=session_factory,
         llm_client=fake_llm,
     )

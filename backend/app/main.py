@@ -18,6 +18,7 @@ from app.ai.llm_client import LLMClient
 from app.api import (
     ai,
     assistant,
+    auth,
     change_requests,
     deals,
     documents,
@@ -28,7 +29,7 @@ from app.api import (
     rescue_invites,
     submissions,
 )
-from app.config import Settings, get_settings
+from app.config import Settings, get_settings, validate_security
 from app.db.session import make_engine, make_session_factory
 from app.domain.hashing import ChainError
 from app.domain.ledger import InsufficientFundsError, LedgerError
@@ -72,6 +73,7 @@ def create_app(
     """Create and configure the FreelanceGuard FastAPI application."""
     settings = settings or get_settings()
     logging.basicConfig(level=settings.log_level)
+    settings = validate_security(settings)
 
     if session_factory is None:
         engine = make_engine(settings.database_url)
@@ -117,6 +119,7 @@ def create_app(
         mcp_app = server.streamable_http_app(streamable_http_path="/")
         application.mount("/mcp", mcp_app)
 
+    application.include_router(auth.router)
     application.include_router(deals.router)
     application.include_router(change_requests.router)
     application.include_router(documents.router)

@@ -805,3 +805,45 @@ class MyRescueInviteOut(BaseModel):
             created_at=row.created_at,
             revealed=revealed,
         )
+
+
+class SignupIn(BaseModel):
+    """Schema for user registration."""
+
+    email: str
+    display_name: str
+    password: str
+
+
+class LoginIn(BaseModel):
+    """Schema for email and password login."""
+
+    email: str
+    password: str
+
+
+class UserOut(BaseModel):
+    """Public user account representation."""
+
+    id: UUID
+    email: str
+    display_name: str
+    email_verified: bool
+
+    @classmethod
+    def from_row(cls, row: User) -> "UserOut":
+        """Build UserOut from a User database model."""
+        return cls(
+            id=row.id,
+            email=row.email,
+            display_name=row.display_name,
+            email_verified=row.email_verified,
+        )
+
+
+class LoginOut(BaseModel):
+    """Response schema returned upon successful login."""
+
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    user: UserOut
