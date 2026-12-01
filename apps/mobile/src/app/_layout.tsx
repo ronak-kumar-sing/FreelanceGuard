@@ -12,6 +12,7 @@ export default function RootLayout() {
       <Stack
         screenLayout={({ children }) => (
           <View style={{ flex: 1 }}>
+            <UserSwitcher />
             <DemoBanner />
             {children}
           </View>
@@ -26,7 +27,6 @@ export default function RootLayout() {
             backgroundColor: "#ffffff",
           },
           headerShadowVisible: false,
-          headerRight: () => <UserSwitcher />,
         }}
       >
         <Stack.Screen
