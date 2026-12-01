@@ -417,3 +417,13 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   inbox" that shows the user's own messages, so the link can be clicked in a demo. In real-login
   mode an unverified user can browse, but cannot create a deal or accept a contract. Seeded demo
   users are verified. A real email provider can later read the same outbox.
+
+## D27 — Rate limits and a daily AI budget per user (2026-12-01)
+
+- Login-type endpoints (login, signup, demo login, verify email, resend) are limited per client IP
+  (10 per minute). AI endpoints are limited per user (6 per minute), and each user has a daily AI
+  budget (50 AI requests per UTC day). Both answer 429 with a clear message and `Retry-After`.
+- The minute limiter is in memory (one server process on Render free; it resets on restart). The
+  daily budget is stored in Postgres (`ai_budget_usage`, one atomic upsert per request), so it
+  survives restarts. Behind Render's proxy the client IP comes from `X-Forwarded-For`
+  (`TRUST_PROXY_HEADERS=true`).
