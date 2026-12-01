@@ -1,0 +1,455 @@
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { Button, Card, ErrorBox, H2, Muted } from "./ui";
+import { api, ApiError } from "../lib/api";
+import { formatDate } from "../lib/format";
+import { useSession } from "../lib/session";
+import {
+  ChangeLabel,
+  ChangeRequestDecision,
+  ChangeRequestIn,
+  ChangeRequestOut,
+  ChangeRequestStatus,
+  DecisionIn,
+  MilestoneStateOut,
+} from "../lib/types";
+
+interface ChangeRequestsProps {
+  dealId: string;
+  milestones: MilestoneStateOut[];
+  userRole: "client" | "freelancer" | "viewer";
+  isLocked: boolean;
+  onChanged?: () => Promise<void> | void;
+}
+
+function getErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof ApiError) {
+    return err.message;
+  }
+  if (err instanceof Error) {
+    return err.message;
+  }
+  return fallback;
+}
+
+function ChangeRequestStatusBadge({ status }: { status: ChangeRequestStatus }) {
+  let bgBorder = "bg-slate-100 border-slate-200";
+  let textColor = "text-slate-700";
+  let label = "Pending";
+
+  if (status === "pending") {
+    bgBorder = "bg-amber-50 border-amber-200";
+    textColor = "text-amber-700";
+    label = "Pending";
+  } else if (status === "accepted_revision") {
+    bgBorder = "bg-emerald-50 border-emerald-200";
+    textColor = "text-emerald-700";
+    label = "Accepted revision";
+  } else if (status === "accepted_new_work") {
+    bgBorder = "bg-emerald-50 border-emerald-200";
+    textColor = "text-emerald-700";
+    label = "Accepted new work";
+  } else if (status === "rejected") {
+    bgBorder = "bg-rose-50 border-rose-200";
+    textColor = "text-rose-700";
+    label = "Rejected";
+  }
+
+  return (
+    <View className={`self-start px-2.5 py-0.5 rounded-full border ${bgBorder}`}>
+      <Text className={`text-xs font-medium ${textColor}`}>{label}</Text>
+    </View>
+  );
+}
+
+function formatAiLabel(label: ChangeLabel): string {
+  return label === "revision" ? "Revision" : "New work";
+}
+
+export function ChangeRequests({
+  dealId,
+  milestones,
+  userRole,
+  isLocked,
+  onChanged,
+}: ChangeRequestsProps) {
+  const { user } = useSession();
+
+  const [requests, setRequests] = useState<ChangeRequestOut[]>([]);
+  const [aiErrorsById, setAiErrorsById] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const eligibleMilestones = milestones.filter(
+    (m) =>
+      m.status !== "paid" &&
+      m.status !== "refunded" &&
+      m.status !== "transferred"
+  );
+
+  const [selectedMilestoneId, setSelectedMilestoneId] = useState<string>(
+    eligibleMilestones[0]?.id ?? ""
+  );
+  const [text, setText] = useState<string>("");
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const [decidingId, setDecidingId] = useState<string | null>(null);
+  const [decidingAction, setDecidingAction] =
+    useState<ChangeRequestDecision | null>(null);
+  const [decisionErrors, setDecisionErrors] = useState<Record<string, string>>(
+    {}
+  );
+
+  useEffect(() => {
+    const stillValid = eligibleMilestones.some(
+      (m) => m.id === selectedMilestoneId
+    );
+    if (!stillValid) {
+      setSelectedMilestoneId(eligibleMilestones[0]?.id ?? "");
+    }
+  }, [milestones, selectedMilestoneId]);
+
+  const loadRequests = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    setLoadError(null);
+
+    try {
+      const data = await api<ChangeRequestOut[]>(
+        `/deals/${dealId}/change-requests`
+      );
+      const sorted = [...(data || [])].sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+      setRequests(sorted);
+    } catch (err: unknown) {
+      setLoadError(getErrorMessage(err, "Failed to load change requests."));
+    } finally {
+      setLoading(false);
+    }
+  }, [dealId, user?.id]);
+
+  useEffect(() => {
+    void loadRequests();
+  }, [loadRequests]);
+
+  if (!user) {
+    return null;
+  }
+
+  const canSubmit =
+    isLocked && (userRole === "client" || userRole === "freelancer");
+  const trimmedText = text.trim();
+  const isTextValid = trimmedText.length >= 1 && trimmedText.length <= 2000;
+
+  const handleSubmit = async () => {
+    if (!canSubmit || submitting || !selectedMilestoneId || !isTextValid) {
+      return;
+    }
+
+    setSubmitting(true);
+    setSubmitError(null);
+
+    const payload: ChangeRequestIn = {
+      milestone_id: selectedMilestoneId,
+      text: trimmedText,
+    };
+
+    try {
+      const created = await api<ChangeRequestOut>(
+        `/deals/${dealId}/change-requests`,
+        {
+          method: "POST",
+          json: payload,
+        }
+      );
+
+      if (created.ai_error) {
+        const errorText = created.ai_error;
+        setAiErrorsById((prev) => ({ ...prev, [created.id]: errorText }));
+      }
+      setText("");
+      await loadRequests();
+      if (onChanged) {
+        await onChanged();
+      }
+    } catch (err: unknown) {
+      setSubmitError(
+        getErrorMessage(err, "Failed to send change request.")
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDecision = async (
+    crId: string,
+    decision: ChangeRequestDecision
+  ) => {
+    if (decidingId !== null) return;
+    setDecidingId(crId);
+    setDecidingAction(decision);
+    setDecisionErrors((prev) => ({ ...prev, [crId]: "" }));
+
+    const payload: DecisionIn = { decision };
+
+    try {
+      await api<ChangeRequestOut>(
+        `/deals/${dealId}/change-requests/${crId}/decision`,
+        {
+          method: "POST",
+          json: payload,
+        }
+      );
+      await loadRequests();
+      if (onChanged) {
+        await onChanged();
+      }
+    } catch (err: unknown) {
+      setDecisionErrors((prev) => ({
+        ...prev,
+        [crId]: getErrorMessage(err, "Failed to submit decision."),
+      }));
+    } finally {
+      setDecidingId(null);
+      setDecidingAction(null);
+    }
+  };
+
+  return (
+    <Card className="gap-4">
+      <View>
+        <H2 className="mb-1">Change requests</H2>
+        <Muted>The AI suggests a label. The other person decides.</Muted>
+      </View>
+
+      {canSubmit && (
+        <View className="bg-slate-50 border border-slate-200 rounded-xl p-4 gap-3">
+          {eligibleMilestones.length === 0 ? (
+            <Muted className="text-xs">
+              No open milestones available for change requests.
+            </Muted>
+          ) : (
+            <>
+              <View>
+                <Text className="text-xs font-semibold text-slate-700 mb-1.5">
+                  Milestone
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {eligibleMilestones.map((m) => {
+                    const isSelected = m.id === selectedMilestoneId;
+                    return (
+                      <Pressable
+                        key={m.id}
+                        onPress={() => setSelectedMilestoneId(m.id)}
+                        disabled={submitting}
+                        className={`px-3 py-1.5 rounded-full border ${
+                          isSelected
+                            ? "bg-indigo-600 border-indigo-600"
+                            : "bg-white border-slate-300 active:bg-slate-100"
+                        }`}
+                      >
+                        <Text
+                          className={`text-xs font-semibold ${
+                            isSelected ? "text-white" : "text-slate-700"
+                          }`}
+                        >
+                          Milestone {m.position}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+
+              <View>
+                <View className="flex-row items-center justify-between mb-1">
+                  <Text className="text-xs font-semibold text-slate-700">
+                    Requested change
+                  </Text>
+                  <Text className="text-xs text-slate-400">
+                    {trimmedText.length}/2000
+                  </Text>
+                </View>
+                <TextInput
+                  value={text}
+                  onChangeText={setText}
+                  placeholder="Describe the change you want to request..."
+                  multiline
+                  numberOfLines={4}
+                  maxLength={2000}
+                  editable={!submitting}
+                  textAlignVertical="top"
+                  className="bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-900 min-h-[96px]"
+                />
+              </View>
+
+              {submitError ? <ErrorBox message={submitError} /> : null}
+
+              {submitting && (
+                <View className="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex-row items-center gap-3">
+                  <ActivityIndicator size="small" color="#4f46e5" />
+                  <Text className="text-sm font-medium text-indigo-900 flex-1">
+                    The local AI is working. This can take up to a minute.
+                  </Text>
+                </View>
+              )}
+
+              <View className="items-start">
+                <Button
+                  variant="primary"
+                  onPress={() => {
+                    void handleSubmit();
+                  }}
+                  loading={submitting}
+                  disabled={
+                    submitting || !selectedMilestoneId || !isTextValid
+                  }
+                  title="Send change request"
+                />
+              </View>
+            </>
+          )}
+        </View>
+      )}
+
+      {loadError ? <ErrorBox message={loadError} /> : null}
+
+      {loading && requests.length === 0 ? (
+        <View className="py-4 items-center justify-center">
+          <ActivityIndicator size="small" color="#4f46e5" />
+          <Muted className="text-xs mt-1">Loading change requests...</Muted>
+        </View>
+      ) : requests.length === 0 ? (
+        <Muted className="text-xs">No change requests yet.</Muted>
+      ) : (
+        <View className="gap-3">
+          {requests.map((cr) => {
+            const milestone = milestones.find((m) => m.id === cr.milestone_id);
+            const milestoneLabel = milestone
+              ? `Milestone ${milestone.position}`
+              : "Milestone";
+            const aiError = cr.ai_error || aiErrorsById[cr.id] || null;
+            const hasAiResult =
+              cr.ai_label !== null ||
+              cr.ai_reason !== null ||
+              cr.ai_confidence !== null;
+            const canDecide =
+              cr.status === "pending" &&
+              (userRole === "client" || userRole === "freelancer") &&
+              user.id !== cr.requested_by_id;
+            const decError = decisionErrors[cr.id];
+            const isDecidingThis = decidingId === cr.id;
+
+            return (
+              <View
+                key={cr.id}
+                className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 gap-2.5"
+              >
+                <View className="flex-row items-center justify-between flex-wrap gap-2">
+                  <View className="flex-row items-center gap-2 flex-wrap">
+                    <Text className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                      {milestoneLabel}
+                    </Text>
+                    <Text className="text-xs text-slate-500">
+                      {formatDate(cr.created_at)}
+                    </Text>
+                  </View>
+                  <ChangeRequestStatusBadge status={cr.status} />
+                </View>
+
+                <Text className="text-sm text-slate-900 leading-relaxed">
+                  {cr.text}
+                </Text>
+
+                {hasAiResult && (
+                  <View className="bg-white border border-slate-200 rounded-lg p-3 gap-1">
+                    <Text className="text-xs font-bold text-slate-800">
+                      AI label (advice)
+                    </Text>
+                    <View className="flex-row items-center gap-2 flex-wrap">
+                      {cr.ai_label ? (
+                        <View className="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">
+                          <Text className="text-xs font-semibold text-indigo-700">
+                            {formatAiLabel(cr.ai_label)}
+                          </Text>
+                        </View>
+                      ) : null}
+                      {cr.ai_confidence !== null ? (
+                        <Text className="text-xs font-medium text-slate-600">
+                          {cr.ai_confidence}% confidence
+                        </Text>
+                      ) : null}
+                    </View>
+                    {cr.ai_reason ? (
+                      <Text className="text-xs text-slate-700 leading-relaxed mt-0.5">
+                        {cr.ai_reason}
+                      </Text>
+                    ) : null}
+                  </View>
+                )}
+
+                {aiError ? (
+                  <View className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                    <Text className="text-xs font-medium text-amber-900">
+                      {aiError}
+                    </Text>
+                  </View>
+                ) : null}
+
+                {canDecide && (
+                  <View className="pt-2 border-t border-slate-200 gap-2">
+                    <View className="flex-row flex-wrap items-center gap-2">
+                      <Button
+                        variant="primary"
+                        onPress={() => {
+                          void handleDecision(cr.id, "accepted_revision");
+                        }}
+                        loading={
+                          isDecidingThis &&
+                          decidingAction === "accepted_revision"
+                        }
+                        disabled={decidingId !== null}
+                        title="Accept as revision"
+                      />
+                      <Button
+                        variant="secondary"
+                        onPress={() => {
+                          void handleDecision(cr.id, "accepted_new_work");
+                        }}
+                        loading={
+                          isDecidingThis &&
+                          decidingAction === "accepted_new_work"
+                        }
+                        disabled={decidingId !== null}
+                        title="Accept as new work"
+                      />
+                      <Button
+                        variant="danger"
+                        onPress={() => {
+                          void handleDecision(cr.id, "rejected");
+                        }}
+                        loading={isDecidingThis && decidingAction === "rejected"}
+                        disabled={decidingId !== null}
+                        title="Reject"
+                      />
+                    </View>
+                    {decError ? <ErrorBox message={decError} /> : null}
+                  </View>
+                )}
+              </View>
+            );
+          })}
+        </View>
+      )}
+    </Card>
+  );
+}

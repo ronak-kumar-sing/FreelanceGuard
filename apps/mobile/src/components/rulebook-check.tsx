@@ -1,0 +1,307 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, Text, View } from "react-native";
+import { Button, Card, ErrorBox, H2, Muted } from "./ui";
+import { api, ApiError } from "../lib/api";
+import { formatDate } from "../lib/format";
+import { useSession } from "../lib/session";
+import {
+  AiDocumentOut,
+  parseRulebookCheckContent,
+  RulebookCheckContent,
+  RulebookCheckItem,
+} from "../lib/types";
+
+interface RulebookCheckProps {
+  dealId: string;
+}
+
+function getErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof ApiError) {
+    return err.message;
+  }
+  if (err instanceof Error) {
+    return err.message;
+  }
+  return fallback;
+}
+
+function RuleCheckStatusBadge({ status }: { status: string }) {
+  const norm = status.toLowerCase();
+  let bgBorder = "bg-slate-100 border-slate-200";
+  let textColor = "text-slate-600";
+
+  if (norm === "pass") {
+    bgBorder = "bg-emerald-50 border-emerald-200";
+    textColor = "text-emerald-700";
+  } else if (norm === "warn" || norm === "warning") {
+    bgBorder = "bg-amber-50 border-amber-200";
+    textColor = "text-amber-700";
+  } else if (norm === "fail" || norm === "missing") {
+    bgBorder = "bg-rose-50 border-rose-200";
+    textColor = "text-rose-700";
+  }
+
+  return (
+    <View className={`self-start px-2.5 py-0.5 rounded-full border ${bgBorder}`}>
+      <Text className={`text-xs font-medium capitalize ${textColor}`}>
+        {status.replace(/_/g, " ")}
+      </Text>
+    </View>
+  );
+}
+
+function getUniqueBindingJa(check: RulebookCheckItem): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  if (check.binding_ja && check.binding_ja.trim()) {
+    const trimmed = check.binding_ja.trim();
+    seen.add(trimmed);
+    result.push(trimmed);
+  }
+
+  for (const cit of check.citations) {
+    if (cit.binding_ja && cit.binding_ja.trim()) {
+      const trimmed = cit.binding_ja.trim();
+      if (!seen.has(trimmed)) {
+        seen.add(trimmed);
+        result.push(trimmed);
+      }
+    }
+  }
+
+  return result;
+}
+
+export function RulebookCheck({ dealId }: RulebookCheckProps) {
+  const { user } = useSession();
+
+  const [doc, setDoc] = useState<AiDocumentOut | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [running, setRunning] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadExistingCheck = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    setError(null);
+
+    try {
+      const docs = await api<AiDocumentOut[]>(`/deals/${dealId}/documents`);
+      const rulebookDocs = (docs || []).filter(
+        (d) => d.kind === "rulebook_check"
+      );
+      rulebookDocs.sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+      setDoc(rulebookDocs[0] ?? null);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Failed to load rulebook check."));
+    } finally {
+      setLoading(false);
+    }
+  }, [dealId, user?.id]);
+
+  useEffect(() => {
+    void loadExistingCheck();
+  }, [loadExistingCheck]);
+
+  if (!user) {
+    return null;
+  }
+
+  const handleRunCheck = async () => {
+    if (running) return;
+    setRunning(true);
+    setError(null);
+
+    try {
+      const created = await api<AiDocumentOut>(
+        `/deals/${dealId}/rulebook-check`,
+        {
+          method: "POST",
+        }
+      );
+      setDoc(created);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Failed to run rulebook check."));
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const content: RulebookCheckContent | null = doc
+    ? parseRulebookCheckContent(doc.content)
+    : null;
+
+  return (
+    <Card className="gap-4">
+      <View>
+        <H2 className="mb-1">Rulebook Check</H2>
+        <Muted>Rules are checked by code; the AI only explains them.</Muted>
+      </View>
+
+      <View className="items-start">
+        <Button
+          variant="primary"
+          onPress={() => {
+            void handleRunCheck();
+          }}
+          loading={running}
+          disabled={running}
+          title="Check the contract against the law"
+        />
+      </View>
+
+      {running && (
+        <View className="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex-row items-center gap-3">
+          <ActivityIndicator size="small" color="#4f46e5" />
+          <Text className="text-sm font-medium text-indigo-900 flex-1">
+            The local AI is working. This can take up to a minute.
+          </Text>
+        </View>
+      )}
+
+      {error ? <ErrorBox message={error} /> : null}
+
+      {loading && !doc ? (
+        <View className="py-4 items-center justify-center">
+          <ActivityIndicator size="small" color="#4f46e5" />
+          <Muted className="text-xs mt-1">Loading rulebook check...</Muted>
+        </View>
+      ) : content ? (
+        <View className="gap-3 pt-2 border-t border-slate-100">
+          <View className="flex-row items-center justify-between flex-wrap gap-2">
+            <View className="flex-row items-center gap-2 flex-wrap">
+              {content.country ? (
+                <View className="bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">
+                  <Text className="text-xs font-semibold text-slate-700">
+                    Country: {content.country}
+                  </Text>
+                </View>
+              ) : null}
+              {doc?.created_at ? (
+                <Text className="text-xs text-slate-500">
+                  {formatDate(doc.created_at)}
+                </Text>
+              ) : null}
+            </View>
+
+            <View className="flex-row items-center gap-2 flex-wrap">
+              <Text className="text-xs font-semibold text-emerald-700">
+                {content.summary.pass} pass
+              </Text>
+              <Text className="text-slate-300">·</Text>
+              <Text className="text-xs font-semibold text-amber-700">
+                {content.summary.warning} warning
+              </Text>
+              <Text className="text-slate-300">·</Text>
+              <Text className="text-xs font-semibold text-rose-700">
+                {content.summary.missing} missing
+              </Text>
+            </View>
+          </View>
+
+          {content.explanations_available === false && (
+            <View className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+              <Text className="text-xs font-medium text-amber-900">
+                AI explanations are unavailable right now. Rule checks above
+                were run by code.
+              </Text>
+            </View>
+          )}
+
+          <View className="gap-3">
+            {content.checks.map((check, idx) => {
+              const bindingJaList = getUniqueBindingJa(check);
+
+              return (
+                <View
+                  key={check.id || String(idx)}
+                  className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 gap-2"
+                >
+                  <View className="flex-row items-start justify-between gap-2">
+                    <Text className="text-sm font-bold text-slate-900 flex-1">
+                      {check.title}
+                    </Text>
+                    <RuleCheckStatusBadge status={check.status} />
+                  </View>
+
+                  <Text className="text-xs text-slate-700 leading-relaxed">
+                    {check.detail}
+                  </Text>
+
+                  {check.explanation ? (
+                    <View className="bg-white border border-slate-200 rounded-lg p-2.5">
+                      <Text className="text-xs text-slate-800 leading-relaxed">
+                        {check.explanation}
+                      </Text>
+                    </View>
+                  ) : null}
+
+                  {check.citations.length > 0 && (
+                    <View className="gap-1 pt-1">
+                      {check.citations.map((cit, cIdx) => {
+                        const parts = [cit.document_title, cit.heading].filter(
+                          (p): p is string => Boolean(p)
+                        );
+                        const refPrefix = cit.ref ? `[${cit.ref}] ` : "";
+                        const noteSuffix = cit.source_note
+                          ? ` (${cit.source_note})`
+                          : "";
+                        return (
+                          <Text
+                            key={`${cit.citation_id || cIdx}`}
+                            className="text-xs text-slate-500"
+                          >
+                            {refPrefix}
+                            {parts.join(" — ")}
+                            {noteSuffix}
+                          </Text>
+                        );
+                      })}
+                    </View>
+                  )}
+
+                  {bindingJaList.length > 0 && (
+                    <View className="bg-white border border-slate-200 rounded-lg p-2.5 gap-1">
+                      <Text className="text-xs font-semibold text-slate-700">
+                        Japanese text (binding)
+                      </Text>
+                      {bindingJaList.map((ja, jIdx) => (
+                        <Text
+                          key={jIdx}
+                          className="text-xs text-slate-600 leading-relaxed"
+                        >
+                          {ja}
+                        </Text>
+                      ))}
+                    </View>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+
+          {content.binding_ja ? (
+            <View className="bg-slate-50 border border-slate-200 rounded-lg p-3 gap-1">
+              <Text className="text-xs font-semibold text-slate-700">
+                Japanese text (binding)
+              </Text>
+              <Text className="text-xs text-slate-600 leading-relaxed">
+                {content.binding_ja}
+              </Text>
+            </View>
+          ) : null}
+
+          {content.disclaimer ? (
+            <Text className="text-xs text-slate-500 pt-1">
+              {content.disclaimer}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+    </Card>
+  );
+}

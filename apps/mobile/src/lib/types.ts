@@ -819,3 +819,227 @@ export interface SignupIn {
 export interface DemoLoginIn {
   user_id: string;
 }
+
+export type ChangeLabel = "revision" | "new_work";
+
+export type ChangeRequestStatus =
+  | "pending"
+  | "accepted_revision"
+  | "accepted_new_work"
+  | "rejected";
+
+export type ChangeRequestDecision =
+  | "accepted_revision"
+  | "accepted_new_work"
+  | "rejected";
+
+export interface ChangeRequestIn {
+  milestone_id: string;
+  text: string;
+}
+
+export interface DecisionIn {
+  decision: ChangeRequestDecision;
+}
+
+export interface ChangeRequestOut {
+  id: string;
+  milestone_id: string;
+  requested_by_id: string;
+  text: string;
+  status: ChangeRequestStatus;
+  ai_label: ChangeLabel | null;
+  ai_reason: string | null;
+  ai_confidence: number | null;
+  decided_by_id: string | null;
+  decided_at: string | null;
+  created_at: string;
+  ai_error?: string | null;
+}
+
+export interface RulebookSummary {
+  pass: number;
+  missing: number;
+  warning: number;
+}
+
+export interface RulebookCitation {
+  ref: string;
+  citation_id: string;
+  document_title: string;
+  heading: string | null;
+  source_note: string | null;
+  binding_ja: string | null;
+}
+
+export interface RulebookCheckItem {
+  id: string;
+  title: string;
+  status: string;
+  detail: string;
+  explanation: string | null;
+  refs: string[];
+  citations: RulebookCitation[];
+  binding_ja?: string | null;
+}
+
+export interface RulebookCheckContent {
+  country: string;
+  version_number?: number;
+  summary: RulebookSummary;
+  explanations_available?: boolean;
+  checks: RulebookCheckItem[];
+  binding_ja?: string | null;
+  disclaimer: string;
+}
+
+export function parseRulebookCheckContent(
+  raw: unknown
+): RulebookCheckContent | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Record<string, unknown>;
+
+  const country = typeof obj.country === "string" ? obj.country : "";
+  const version_number =
+    typeof obj.version_number === "number" ? obj.version_number : undefined;
+  const explanations_available =
+    typeof obj.explanations_available === "boolean"
+      ? obj.explanations_available
+      : undefined;
+
+  let summary: RulebookSummary = { pass: 0, missing: 0, warning: 0 };
+  if (obj.summary && typeof obj.summary === "object") {
+    const s = obj.summary as Record<string, unknown>;
+    summary = {
+      pass: typeof s.pass === "number" ? s.pass : 0,
+      missing: typeof s.missing === "number" ? s.missing : 0,
+      warning: typeof s.warning === "number" ? s.warning : 0,
+    };
+  }
+
+  const checks: RulebookCheckItem[] = [];
+  if (Array.isArray(obj.checks)) {
+    for (const rawCheck of obj.checks) {
+      if (rawCheck && typeof rawCheck === "object") {
+        const c = rawCheck as Record<string, unknown>;
+        const id = typeof c.id === "string" ? c.id : "";
+        const title = typeof c.title === "string" ? c.title : "";
+        const status = typeof c.status === "string" ? c.status : "";
+        const detail = typeof c.detail === "string" ? c.detail : "";
+        const explanation =
+          typeof c.explanation === "string" ? c.explanation : null;
+
+        const refs: string[] = [];
+        if (Array.isArray(c.refs)) {
+          for (const r of c.refs) {
+            if (typeof r === "string") refs.push(r);
+          }
+        }
+
+        const citations: RulebookCitation[] = [];
+        if (Array.isArray(c.citations)) {
+          for (const rawCit of c.citations) {
+            if (rawCit && typeof rawCit === "object") {
+              const cit = rawCit as Record<string, unknown>;
+              citations.push({
+                ref: typeof cit.ref === "string" ? cit.ref : "",
+                citation_id:
+                  typeof cit.citation_id === "string" ? cit.citation_id : "",
+                document_title:
+                  typeof cit.document_title === "string"
+                    ? cit.document_title
+                    : "",
+                heading: typeof cit.heading === "string" ? cit.heading : null,
+                source_note:
+                  typeof cit.source_note === "string" ? cit.source_note : null,
+                binding_ja:
+                  typeof cit.binding_ja === "string" ? cit.binding_ja : null,
+              });
+            }
+          }
+        }
+
+        const itemBindingJa =
+          typeof c.binding_ja === "string" ? c.binding_ja : null;
+
+        checks.push({
+          id,
+          title,
+          status,
+          detail,
+          explanation,
+          refs,
+          citations,
+          binding_ja: itemBindingJa,
+        });
+      }
+    }
+  }
+
+  const topBindingJa =
+    typeof obj.binding_ja === "string" ? obj.binding_ja : null;
+  const disclaimer =
+    typeof obj.disclaimer === "string" ? obj.disclaimer : "";
+
+  return {
+    country,
+    version_number,
+    summary,
+    explanations_available,
+    checks,
+    binding_ja: topBindingJa,
+    disclaimer,
+  };
+}
+
+export type AssistantRunStatus =
+  | "running"
+  | "waiting"
+  | "done"
+  | "nothing_to_do"
+  | "failed";
+
+export interface AssistantFinding {
+  code: string;
+  milestone_id: string;
+  position: number;
+  title: string;
+  numbers: Record<string, unknown>;
+}
+
+export interface AssistantRunOut {
+  id: string;
+  status: AssistantRunStatus;
+  findings: Record<string, unknown>[];
+  draft_ids: string[];
+  outcome: Record<string, unknown> | null;
+  created_at: string;
+  finished_at: string | null;
+}
+
+export function parseAssistantFindings(raw: unknown): AssistantFinding[] {
+  if (!Array.isArray(raw)) return [];
+  const findings: AssistantFinding[] = [];
+  for (const item of raw) {
+    if (item && typeof item === "object") {
+      const f = item as Record<string, unknown>;
+      const code = typeof f.code === "string" ? f.code : "";
+      const milestone_id =
+        typeof f.milestone_id === "string" ? f.milestone_id : "";
+      const position = typeof f.position === "number" ? f.position : 0;
+      const title = typeof f.title === "string" ? f.title : "";
+      const numbers =
+        f.numbers && typeof f.numbers === "object" && !Array.isArray(f.numbers)
+          ? (f.numbers as Record<string, unknown>)
+          : {};
+      findings.push({
+        code,
+        milestone_id,
+        position,
+        title,
+        numbers,
+      });
+    }
+  }
+  return findings;
+}

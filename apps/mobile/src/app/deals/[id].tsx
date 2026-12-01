@@ -29,6 +29,9 @@ import { SubmitWork } from "../../components/submit-work";
 import { SubmissionReport } from "../../components/submission-report";
 import { ReviewActions } from "../../components/review-actions";
 import { DraftsCard } from "../../components/drafts-card";
+import { ChangeRequests } from "../../components/change-requests";
+import { RulebookCheck } from "../../components/rulebook-check";
+import { DealAssistant } from "../../components/deal-assistant";
 
 function doneWhenByPosition(content: Record<string, unknown>): string[][] {
   const raw = content.milestones;
@@ -126,6 +129,9 @@ export default function DealDetailScreen() {
 
   // Event log toggle
   const [showEventLog, setShowEventLog] = useState(false);
+
+  // Assistant runs refresh trigger after draft decisions
+  const [assistantRefreshKey, setAssistantRefreshKey] = useState(0);
 
   const loadDealData = useCallback(
     async (isRefresh = false) => {
@@ -609,7 +615,10 @@ export default function DealDetailScreen() {
         userId={user.id}
         drafts={drafts}
         documents={documents}
-        onDecided={() => loadDealData(true)}
+        onDecided={() => {
+          setAssistantRefreshKey((k) => k + 1);
+          return loadDealData(true);
+        }}
       />
 
       {/* Handover card on a rescued deal */}
@@ -913,6 +922,29 @@ export default function DealDetailScreen() {
               );
             })}
           </View>
+        )}
+      </View>
+
+      {/* Deal tools */}
+      <View className="mb-4 gap-4">
+        <H2>Deal tools</H2>
+        <RulebookCheck dealId={deal.id} />
+        {deal.status === "locked" && (
+          <>
+            <ChangeRequests
+              dealId={deal.id}
+              milestones={deal.milestones}
+              userRole={role}
+              isLocked={deal.status === "locked"}
+              onChanged={() => loadDealData(true)}
+            />
+            <DealAssistant
+              dealId={deal.id}
+              userRole={role}
+              refreshKey={assistantRefreshKey}
+              onChanged={() => loadDealData(true)}
+            />
+          </>
         )}
       </View>
 
