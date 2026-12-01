@@ -379,3 +379,17 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 - **Decision (Jyoti):** workers use `gemini-4-hydrogen-high` with `--effort high`. Everything else
   in D2 stays: Claude writes the briefs and reviews; workers only write files.
 - Earlier briefs keep the old slug as a record of what ran then.
+
+## D25 — Real login by default, one-click demo login outside production (2026-12-01)
+
+- **Context:** M10-01 added real login (D18). Demos must stay fast, and the rescue demo needs to
+  "open as" any invited freelancer.
+- **Decision:** `auth_mode` defaults to `jwt`. Outside production, `POST /auth/demo-login` issues a
+  real token for an existing (fake) user, and `GET /auth/config` tells the app which demo users to
+  offer. The D19 user switcher calls the demo login, so `X-User-Id` remains only for tests
+  (`auth_mode=fake`). Production refuses to start with demo login on.
+- **Tokens:** the web uses the httpOnly `fg_session` cookie plus the `X-FreelanceGuard-CSRF`
+  header on writes; the native app keeps its bearer token in memory only (log in again after a
+  restart).
+- **Known limits until M10-03:** no rate limit on login, signup or demo login; logout does not
+  revoke a copied token before it expires (12 hours).
