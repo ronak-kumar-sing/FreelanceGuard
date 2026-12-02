@@ -30,6 +30,7 @@ from app.services.contracts import (
 from app.services.events import verify_deal_chain
 from app.services.milestones import perform_action, top_up
 from app.services.payments import SimulatedPaymentProvider
+from app.services.timers import run_timers
 
 logger = logging.getLogger(__name__)
 
@@ -84,9 +85,15 @@ def list_deals(
 def get_deal(
     deal_id: UUID,
     session: DbSession,
+    now: Now,
     current_user: CurrentUserId,
 ) -> DealDetailOut:
     """Retrieve details of a deal by ID."""
+    try:
+        with session.begin_nested():
+            run_timers(session, now=now, deal_id=deal_id)
+    except Exception as exc:
+        logger.warning("Timers check failed for deal %s: %s", deal_id, type(exc).__name__)
     deal = _get_deal_or_404(session, deal_id)
     role_in_deal(session, deal, current_user)
     return DealDetailOut.from_deal(session, deal)
