@@ -39,6 +39,7 @@ from app.domain.rescue import InviteStatus, RescueStatus, RoleSkills
 from app.domain.state_machine import Action
 from app.domain.submission import TextStatus
 from app.schemas.deal import DealIn, PriceInt
+from app.services.ai_usage import FeatureUsage, UsageSummary, format_micro_usd
 from app.services.ledger_service import account_balance
 
 
@@ -897,3 +898,75 @@ class DemoLoginIn(BaseModel):
     """Schema for one-click demo login as an existing user."""
 
     user_id: UUID
+
+
+class FeatureUsageOut(BaseModel):
+    """Per-feature AI usage, latency, and cost metrics."""
+
+    feature: str
+    runs: int
+    ok: int
+    by_status: dict[str, int]
+    ok_rate: float
+    latency_p50_ms: int
+    latency_p95_ms: int
+    avg_input_tokens: int
+    avg_output_tokens: int
+    cost_micro_usd: int
+    cost_display: str
+    reference_cost_micro_usd: int
+    reference_cost_display: str
+
+    @classmethod
+    def from_domain(cls, item: FeatureUsage) -> "FeatureUsageOut":
+        """Build FeatureUsageOut from a FeatureUsage dataclass."""
+        return cls(
+            feature=item.feature,
+            runs=item.runs,
+            ok=item.ok,
+            by_status=dict(item.by_status),
+            ok_rate=item.ok_rate,
+            latency_p50_ms=item.latency_p50_ms,
+            latency_p95_ms=item.latency_p95_ms,
+            avg_input_tokens=item.avg_input_tokens,
+            avg_output_tokens=item.avg_output_tokens,
+            cost_micro_usd=item.cost_micro_usd,
+            cost_display=format_micro_usd(item.cost_micro_usd),
+            reference_cost_micro_usd=item.reference_cost_micro_usd,
+            reference_cost_display=format_micro_usd(item.reference_cost_micro_usd),
+        )
+
+
+class UsageSummaryOut(BaseModel):
+    """Admin AI usage summary across features and deals."""
+
+    since: datetime
+    until: datetime
+    features: list[FeatureUsageOut]
+    total_runs: int
+    total_cost_micro_usd: int
+    total_cost_display: str
+    total_reference_cost_micro_usd: int
+    total_reference_cost_display: str
+    deals_with_ai: int
+    reference_cost_per_deal_micro_usd: int
+    reference_cost_per_deal_display: str
+
+    @classmethod
+    def from_domain(cls, summary: UsageSummary) -> "UsageSummaryOut":
+        """Build UsageSummaryOut from a UsageSummary dataclass."""
+        return cls(
+            since=summary.since,
+            until=summary.until,
+            features=[FeatureUsageOut.from_domain(f) for f in summary.features],
+            total_runs=summary.total_runs,
+            total_cost_micro_usd=summary.total_cost_micro_usd,
+            total_cost_display=format_micro_usd(summary.total_cost_micro_usd),
+            total_reference_cost_micro_usd=summary.total_reference_cost_micro_usd,
+            total_reference_cost_display=format_micro_usd(summary.total_reference_cost_micro_usd),
+            deals_with_ai=summary.deals_with_ai,
+            reference_cost_per_deal_micro_usd=summary.reference_cost_per_deal_micro_usd,
+            reference_cost_per_deal_display=format_micro_usd(
+                summary.reference_cost_per_deal_micro_usd
+            ),
+        )

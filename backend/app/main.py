@@ -18,6 +18,7 @@ from app.ai.factory import make_embedding_client
 from app.ai.llm_client import LLMClient
 from app.api import (
     ai,
+    ai_usage,
     assistant,
     auth,
     change_requests,
@@ -142,6 +143,7 @@ def create_app(
     application.include_router(profiles.router)
     application.include_router(rescue.router)
     application.include_router(rescue_invites.router)
+    application.include_router(ai_usage.router)
 
     def lookup_error_handler(request: Request, exc: LookupError) -> JSONResponse:
         return JSONResponse(status_code=404, content={"detail": str(exc)})

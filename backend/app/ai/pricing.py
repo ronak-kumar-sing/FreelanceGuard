@@ -19,6 +19,9 @@ class Price:
     valid_until: date | None
 
 
+REFERENCE_MODEL: Final = "gemini-3.5-flash-lite"
+
+
 # Source: docs/references/llm-apis.md (verified 2026-11-23)
 PRICES: Final[tuple[Price, ...]] = (
     Price(
@@ -102,3 +105,20 @@ def estimate_cost_micro_usd(
         -((output_tokens + thought_tokens) * price.output_micro_usd_per_million) // 1_000_000
     )
     return input_cost + output_cost
+
+
+def reference_cost_micro_usd(
+    input_tokens: int,
+    output_tokens: int,
+    thought_tokens: int,
+    on: date,
+) -> int:
+    """Estimate hypothetical paid cost in micro-USD at REFERENCE_MODEL prices."""
+    return estimate_cost_micro_usd(
+        provider="gemini",
+        model=REFERENCE_MODEL,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        thought_tokens=thought_tokens,
+        on=on,
+    )
