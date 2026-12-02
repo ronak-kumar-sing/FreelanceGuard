@@ -110,6 +110,12 @@ function RootNavigator() {
           title: "Verify email",
         }}
       />
+      <Stack.Screen
+        name="admin-usage"
+        options={{
+          title: "AI usage",
+        }}
+      />
     </Stack>
   );
 }

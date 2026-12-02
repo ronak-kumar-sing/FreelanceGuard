@@ -1196,3 +1196,33 @@ export function parseBreachNoticeContent(
     dropped,
   };
 }
+
+export interface FeatureUsageOut {
+  feature: string;
+  runs: number;
+  ok: number;
+  by_status: Record<string, number>;
+  ok_rate: number;
+  latency_p50_ms: number;
+  latency_p95_ms: number;
+  avg_input_tokens: number;
+  avg_output_tokens: number;
+  cost_micro_usd: number;
+  cost_display: string;
+  reference_cost_micro_usd: number;
+  reference_cost_display: string;
+}
+
+export interface UsageSummaryOut {
+  since: string;
+  until: string;
+  features: FeatureUsageOut[];
+  total_runs: number;
+  total_cost_micro_usd: number;
+  total_cost_display: string;
+  total_reference_cost_micro_usd: number;
+  total_reference_cost_display: string;
+  deals_with_ai: number;
+  reference_cost_per_deal_micro_usd: number;
+  reference_cost_per_deal_display: string;
+}

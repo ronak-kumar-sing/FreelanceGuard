@@ -6,11 +6,13 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
+import { useRouter } from "expo-router";
 import { formatDemoUserLabel } from "../lib/demo-users";
 import { useSession } from "../lib/session";
 
 export function UserSwitcher() {
   const { user, config, demoLogin, logout } = useSession();
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const isNarrow = width < 500;
 
@@ -33,15 +35,32 @@ export function UserSwitcher() {
         >
           Signed in as {user.name} ({user.roleLabel})
         </Text>
-        <Pressable
-          onPress={() => {
-            void logout();
-          }}
-          accessibilityRole="button"
-          className="px-2.5 py-1 rounded-full border border-slate-300 bg-white active:bg-slate-100 shrink-0"
-        >
-          <Text className="text-xs font-semibold text-slate-700">Log out</Text>
-        </Pressable>
+        <View className="flex-row items-center gap-1.5 shrink-0">
+          {user.isAdmin ? (
+            <Pressable
+              onPress={() => {
+                router.push("/admin-usage");
+              }}
+              accessibilityRole="button"
+              className="px-2.5 py-1 rounded-full border border-indigo-200 bg-indigo-50 active:bg-indigo-100 shrink-0"
+            >
+              <Text className="text-xs font-semibold text-indigo-700">
+                AI usage
+              </Text>
+            </Pressable>
+          ) : null}
+          <Pressable
+            onPress={() => {
+              void logout();
+            }}
+            accessibilityRole="button"
+            className="px-2.5 py-1 rounded-full border border-slate-300 bg-white active:bg-slate-100 shrink-0"
+          >
+            <Text className="text-xs font-semibold text-slate-700">
+              Log out
+            </Text>
+          </Pressable>
+        </View>
       </View>
 
       {showDemoPills ? (

@@ -3580,6 +3580,68 @@
     }
    }
   },
+  "/admin/ai-usage": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Get Ai Usage",
+    "description": "Return aggregated AI usage, latency, and reference costs for admins.",
+    "operationId": "get_ai_usage_admin_ai_usage_get",
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 365,
+       "minimum": 1,
+       "default": 30,
+       "title": "Days"
+      }
+     },
+     {
+      "name": "X-User-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-User-Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UsageSummaryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/health": {
    "get": {
     "summary": "Health",
@@ -4820,6 +4882,83 @@
     "title": "EvidencePackIn",
     "description": "Schema for requesting evidence pack creation."
    },
+   "FeatureUsageOut": {
+    "properties": {
+     "feature": {
+      "type": "string",
+      "title": "Feature"
+     },
+     "runs": {
+      "type": "integer",
+      "title": "Runs"
+     },
+     "ok": {
+      "type": "integer",
+      "title": "Ok"
+     },
+     "by_status": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "By Status"
+     },
+     "ok_rate": {
+      "type": "number",
+      "title": "Ok Rate"
+     },
+     "latency_p50_ms": {
+      "type": "integer",
+      "title": "Latency P50 Ms"
+     },
+     "latency_p95_ms": {
+      "type": "integer",
+      "title": "Latency P95 Ms"
+     },
+     "avg_input_tokens": {
+      "type": "integer",
+      "title": "Avg Input Tokens"
+     },
+     "avg_output_tokens": {
+      "type": "integer",
+      "title": "Avg Output Tokens"
+     },
+     "cost_micro_usd": {
+      "type": "integer",
+      "title": "Cost Micro Usd"
+     },
+     "cost_display": {
+      "type": "string",
+      "title": "Cost Display"
+     },
+     "reference_cost_micro_usd": {
+      "type": "integer",
+      "title": "Reference Cost Micro Usd"
+     },
+     "reference_cost_display": {
+      "type": "string",
+      "title": "Reference Cost Display"
+     }
+    },
+    "type": "object",
+    "required": [
+     "feature",
+     "runs",
+     "ok",
+     "by_status",
+     "ok_rate",
+     "latency_p50_ms",
+     "latency_p95_ms",
+     "avg_input_tokens",
+     "avg_output_tokens",
+     "cost_micro_usd",
+     "cost_display",
+     "reference_cost_micro_usd",
+     "reference_cost_display"
+    ],
+    "title": "FeatureUsageOut",
+    "description": "Per-feature AI usage, latency, and cost metrics."
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -6025,6 +6164,75 @@
     ],
     "title": "TrustFactsOut",
     "description": "Trust facts summarizing a freelancer's completed and on-time work."
+   },
+   "UsageSummaryOut": {
+    "properties": {
+     "since": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Since"
+     },
+     "until": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Until"
+     },
+     "features": {
+      "items": {
+       "$ref": "#/components/schemas/FeatureUsageOut"
+      },
+      "type": "array",
+      "title": "Features"
+     },
+     "total_runs": {
+      "type": "integer",
+      "title": "Total Runs"
+     },
+     "total_cost_micro_usd": {
+      "type": "integer",
+      "title": "Total Cost Micro Usd"
+     },
+     "total_cost_display": {
+      "type": "string",
+      "title": "Total Cost Display"
+     },
+     "total_reference_cost_micro_usd": {
+      "type": "integer",
+      "title": "Total Reference Cost Micro Usd"
+     },
+     "total_reference_cost_display": {
+      "type": "string",
+      "title": "Total Reference Cost Display"
+     },
+     "deals_with_ai": {
+      "type": "integer",
+      "title": "Deals With Ai"
+     },
+     "reference_cost_per_deal_micro_usd": {
+      "type": "integer",
+      "title": "Reference Cost Per Deal Micro Usd"
+     },
+     "reference_cost_per_deal_display": {
+      "type": "string",
+      "title": "Reference Cost Per Deal Display"
+     }
+    },
+    "type": "object",
+    "required": [
+     "since",
+     "until",
+     "features",
+     "total_runs",
+     "total_cost_micro_usd",
+     "total_cost_display",
+     "total_reference_cost_micro_usd",
+     "total_reference_cost_display",
+     "deals_with_ai",
+     "reference_cost_per_deal_micro_usd",
+     "reference_cost_per_deal_display"
+    ],
+    "title": "UsageSummaryOut",
+    "description": "Admin AI usage summary across features and deals."
    },
    "UserOut": {
     "properties": {
