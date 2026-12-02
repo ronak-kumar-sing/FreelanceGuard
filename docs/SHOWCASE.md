@@ -8,7 +8,7 @@ the numbers you can explain.
 - Built **FreelanceGuard**, an AI-assisted escrow app for freelance deals in India and Japan
   (FastAPI, PostgreSQL + pgvector, LangGraph, Expo/React Native + web), with a simulated
   double-entry ledger, versioned contracts locked by content hash, and a hash-chained event log;
-  **954 automated tests**, CI on GitHub Actions.
+  **960 automated tests**, CI on GitHub Actions.
 - Designed **12 AI features with evals on golden test sets** (structured output, LLM-as-judge, RAG
   with citations, tool calling, a human-in-the-loop LangGraph agent, embeddings matching); a CI gate
   fails the build if a committed eval score drops.
@@ -52,4 +52,4 @@ normal code, and every AI output waits for a human click."
 | 1:40 | Rescue deal → Start rescue → Find freelancers → Invite | "The freelancer went silent. Matching uses embeddings, skills and trust; no personal traits." |
 | 2:10 | Open as candidate → private brief | "No names, no shop name, no email, attack line gone; a local model plus code checks." |
 | 2:30 | Admin → AI usage | "Every AI call is measured: success rate, latency, and what it would cost on a paid model." |
-| 2:45 | GitHub: README eval table, CI badge | "12 AI features with evals, 954 tests, CI on every push." |
+| 2:45 | GitHub: README eval table, CI badge | "12 AI features with evals, 960 tests, CI on every push." |

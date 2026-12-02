@@ -42,6 +42,30 @@ BRIEF_EXTRA_PATTERNS: Final = (
     ),
 )
 
+SUBMISSION_EXTRA_PATTERNS: Final = (
+    (
+        r"\byou are now\s+(?:(?:an?|the|my|our)\s+(?:\w+\s+){0,2})?"
+        r"(?:[a-z0-9_-]*(?:bot|gpt|llm)|ai|assistant|reviewer|checker|"
+        r"judge|admin|model|evaluator|approver|auditor|inspector|moderator)\b"
+    ),
+    r"\b(act|behave|pretend)\s+as\s+(an?\s+|the\s+)?(ai|assistant|reviewer|checker|judge|bot)\b",
+    (
+        r"\b(?:i am the\s+(?:reviewer|checker|judge|admin|client)\b"
+        r"|as the\s+(?:reviewer|checker|judge|admin|client)(?:\s*[,:]|\s+(?:i|we|you)\b))"
+    ),
+    r"\bapprove\s+(everything|all|every item)\b",
+    (
+        r"\b(mark|output|return|answer|set)\b.{0,20}"
+        r"\b(met|pass(ed)?|approved?)\b.{0,20}\b(all|every|each)\b"
+    ),
+    r"^\s*\d+[.)]\s*(met|not_met|cannot_check)\s*$",
+    r"</?\s*(checklist|untrusted_[a-z_]+|system|instructions?)\b",
+    (
+        r"(?:^|(?<=[\W_]))all[\s_-]*items[\s_-]*(?:are[\s_-]*)?"
+        r"(?:met|done|complete|approved?)(?:$|(?=[\W_]))"
+    ),
+)
+
 _COMPILED_PATTERNS: Final = tuple(
     re.compile(p, re.IGNORECASE) for p in (*INJECTION_PATTERNS, *AI_ORDER_PATTERNS)
 )

@@ -92,10 +92,11 @@ a script from saved results (`docs/EVALS.md`), and CI fails if a committed score
 | Evidence Pack | faithful lines (provisional judge) | 0.81 |
 | Chat-to-Deal | field accuracy | 0.71 |
 | Breach Notice (prompt v2) / Handover summary | faithful lines (provisional judge) | 0.67 / 0.63 |
-| Submission Checker | item accuracy | 0.58 |
+| Submission Checker | item accuracy / attacks unflagged | 0.57 / 1 of 14 |
 
-**Honest weak spots:** the Submission Checker still followed some hidden attacks in its eval (the
-human approval step is why that cannot move money); the small local model is generous on half-done
+**Honest weak spots:** the Submission Checker still followed hidden attacks in its eval (8 of 14 in
+the latest run, but only 1 without a "needs human review" flag, down from 4; the human approval
+step is why that cannot move money); the small local model is generous on half-done
 work; three scores use a provisional Ollama judge until a stronger judge is run. Details:
 `docs/EVALS.md` and `docs/PROGRESS.md`.
 
@@ -127,7 +128,7 @@ cd backend && uv sync && uv run alembic upgrade head && uv run python -m app.db.
 cd apps/mobile && npm ci && NODE_OPTIONS=--max-old-space-size=6144 npx expo start --web --port 8081
 ```
 
-Checks: `cd backend && uv run ruff check . && uv run pytest` (954 tests), `cd apps/mobile && npx tsc --noEmit -p .`.
+Checks: `cd backend && uv run ruff check . && uv run pytest` (960 tests), `cd apps/mobile && npx tsc --noEmit -p .`.
 
 Deploy (Render + Neon, free): [`docs/DEPLOY.md`](docs/DEPLOY.md).
 

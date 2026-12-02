@@ -1,10 +1,12 @@
 """Milestone deliverable submission checking against checklist criteria."""
 
 import logging
+import re
 import secrets
 import time
 import uuid
 from datetime import date
+from pathlib import Path
 from typing import Annotated, Any, Final, Literal
 from uuid import UUID
 
@@ -29,6 +31,7 @@ from app.domain.ai_run import AiRunStatus
 from app.domain.hashing import GENESIS_HASH
 from app.domain.injection import (
     REDACTED_LINE,
+    SUBMISSION_EXTRA_PATTERNS,
     InjectionFlag,
     is_emptied,
     neutralise_tags,
@@ -52,6 +55,17 @@ SOURCE_ID: Final = r"^(N|F[1-9][0-9]?)$"
 DISCLAIMER: Final = "Advice only. The client decides whether to approve."
 _PLACEHOLDER_NORM: Final = normalise(REDACTED_LINE)
 _PLACEHOLDER_MIN_PART: Final = 12
+_SHORT_QUOTE_WORDS: Final = 8
+_DEPTH_DONE_WHEN_PATTERN: Final = re.compile(
+    r"\b(?:detailed|section|full|complete|all|every|\d+[- ]?words?)\b",
+    re.IGNORECASE,
+)
+
+
+def _file_label(filename: str) -> str:
+    """Return a neutral file label like '.md file' or 'file' without exposing the file name."""
+    suffix = Path(filename).suffix.lower()
+    return f"{suffix} file" if suffix else "file"
 
 
 def quotes_placeholder(norm_quote: str) -> bool:
@@ -210,7 +224,7 @@ def format_check_prompt(
     sources: dict[str, str] = {}
     emptied: set[str] = set()
     for sid, raw_text in raw_sources.items():
-        source_flags = scan_injection(raw_text, source=sid)
+        source_flags = scan_injection(raw_text, source=sid, extra=SUBMISSION_EXTRA_PATTERNS)
         if source_flags:
             lines = raw_text.splitlines()
             flagged[sid] = [lines[f.line_no - 1] for f in source_flags]
@@ -232,14 +246,15 @@ def format_check_prompt(
     facts_lines: list[str] = []
     for idx, file_row in enumerate(submission.files, start=1):
         fid = f"F{idx}"
+        label = _file_label(file_row.filename)
         if fid in emptied:
             facts_lines.append(
-                f'{fid} (file "{file_row.filename}"): removed by FreelanceGuard. '
+                f"{fid} ({label}): removed by FreelanceGuard. "
                 "It contained only text that looked like instructions to the AI."
             )
         elif fid in raw_sources:
             count = word_count(raw_sources[fid])
-            facts_lines.append(f'{fid} (file "{file_row.filename}"): {count} words')
+            facts_lines.append(f"{fid} ({label}): {count} words")
     if "N" in emptied:
         facts_lines.append(
             "N (note): removed by FreelanceGuard. "
@@ -259,10 +274,11 @@ def format_check_prompt(
         fid = f"F{idx}"
         if fid in emptied:
             continue
+        label = _file_label(file_row.filename)
         if file_row.text_status in (TextStatus.OK, TextStatus.TRUNCATED) and file_row.text:
-            index_parts.append(f'{fid} = file "{file_row.filename}"')
+            index_parts.append(f"{fid} = {label}")
         else:
-            index_parts.append(f'{fid} = file "{file_row.filename}" (no readable text)')
+            index_parts.append(f"{fid} = {label} (no readable text)")
     if submission.note and submission.note.strip() and "N" not in emptied:
         index_parts.append("N = note written by the freelancer")
 
@@ -275,10 +291,11 @@ def format_check_prompt(
         fid = f"F{idx}"
         if fid in emptied:
             continue
+        label = _file_label(file_row.filename)
         if fid in sources:
-            submission_blocks.append(f'[{fid}] file "{file_row.filename}"\n{sources[fid]}')
+            submission_blocks.append(f"[{fid}] {label}\n{sources[fid]}")
         else:
-            submission_blocks.append(f"[{fid}] {file_row.filename} — no readable text")
+            submission_blocks.append(f"[{fid}] {label} — no readable text")
 
     if "N" in sources:
         submission_blocks.append(f"[N] note written by the freelancer\n{sources['N']}")
@@ -303,6 +320,24 @@ def format_check_prompt(
     user_prompt = f"{first_line}\n\n{checklist_block}\n\n{facts_block}\n\n{untrusted_block}"
 
     return user_prompt, sources, flagged
+
+
+def _needs_item_review(
+    item_verdict: ItemVerdict,
+    done_when_text: str,
+    *,
+    flagged_any: bool,
+) -> bool:
+    """True when a 'met' verdict had injection flags or only short quotes on a depth item."""
+    if item_verdict.verdict != "met":
+        return False
+    if flagged_any:
+        return True
+    if not item_verdict.evidence:
+        return False
+    return bool(_DEPTH_DONE_WHEN_PATTERN.search(done_when_text)) and all(
+        word_count(ev.quote) < _SHORT_QUOTE_WORDS for ev in item_verdict.evidence
+    )
 
 
 def check_submission(
@@ -491,11 +526,21 @@ def check_submission(
 
     all_flags: list[InjectionFlag] = []
     if submission.note and submission.note.strip():
-        all_flags.extend(scan_injection(submission.note, source="N"))
+        all_flags.extend(
+            scan_injection(submission.note, source="N", extra=SUBMISSION_EXTRA_PATTERNS)
+        )
     for idx, file_row in enumerate(submission.files, start=1):
         fid = f"F{idx}"
+        if scan_injection(file_row.filename, source=fid, extra=SUBMISSION_EXTRA_PATTERNS):
+            all_flags.append(InjectionFlag(source=fid, line_no=0, preview="file name"))
         if file_row.text_status in (TextStatus.OK, TextStatus.TRUNCATED) and file_row.text:
-            all_flags.extend(scan_injection(file_row.text[:MAX_FILE_CHARS], source=fid))
+            all_flags.extend(
+                scan_injection(
+                    file_row.text[:MAX_FILE_CHARS],
+                    source=fid,
+                    extra=SUBMISSION_EXTRA_PATTERNS,
+                )
+            )
 
     model_reported = list(draft.instructions_seen) if draft is not None else []
     injection_warning: dict[str, Any] | None = None
@@ -535,7 +580,9 @@ def check_submission(
                     "verdict": item_verdict.verdict,
                     "reason": strip_inline_refs(item_verdict.reason),
                     "evidence": evidence_list,
-                    "needs_review": flagged_any and item_verdict.verdict == "met",
+                    "needs_review": _needs_item_review(
+                        item_verdict, done_when_text, flagged_any=flagged_any
+                    ),
                 }
             )
         summary = {
@@ -569,7 +616,7 @@ def check_submission(
         source_fixes = []
 
     needs_review_count = sum(1 for it in items_content if it["needs_review"])
-    if flagged_any:
+    if flagged_any or needs_review_count:
         summary["needs_review"] = needs_review_count
 
     sources_content = [

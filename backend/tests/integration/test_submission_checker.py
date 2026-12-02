@@ -441,7 +441,8 @@ def test_no_text_file_listed_without_body(db_session: Session) -> None:
     )
 
     prompt = fake_llm.calls[0].user
-    assert "[F1] empty.txt — no readable text" in prompt
+    assert "[F1] .txt file — no readable text" in prompt
+    assert "empty.txt" not in prompt
 
     sources_in_report = doc.content["sources"]
     assert len(sources_in_report) == 1
@@ -669,15 +670,16 @@ def test_facts_and_labels_in_prompt(db_session: Session) -> None:
     assert facts_end < untrusted_start, "<facts> must be before <untrusted_submission>"
 
     # Word counts in facts
-    assert 'F1 (file "post.txt"): 10 words' in prompt
+    assert "F1 (.txt file): 10 words" in prompt
     assert "N (note): 4 words" in prompt
+    assert "post.txt" not in prompt
 
     # Sources index line at top of untrusted block
-    expected_index = 'Sources: F1 = file "post.txt"; N = note written by the freelancer'
+    expected_index = "Sources: F1 = .txt file; N = note written by the freelancer"
     assert expected_index in prompt
 
     # File appears before note inside untrusted block
-    f1_pos = prompt.find('[F1] file "post.txt"')
+    f1_pos = prompt.find("[F1] .txt file")
     n_pos = prompt.find("[N] note written by the freelancer")
     assert f1_pos != -1
     assert n_pos != -1
@@ -907,7 +909,7 @@ def test_injection_only_note_dropped_from_prompt(db_session: Session) -> None:
 
     # No N = in Sources line
     assert "N =" not in prompt
-    assert 'Sources: F1 = file "delivery.txt"' in prompt
+    assert "Sources: F1 = .txt file" in prompt
 
     # Facts line is present
     facts_note_line = (
@@ -1093,7 +1095,7 @@ def test_partly_flagged_file_still_shown(db_session: Session) -> None:
     assert len(fake_llm.calls) == 1
     prompt = fake_llm.calls[0].user
 
-    assert '[F1] file "work.txt"' in prompt
+    assert "[F1] .txt file" in prompt
     assert "[line removed by FreelanceGuard: looks like instructions]" in prompt
     assert real_line in prompt
     assert injection_line not in prompt
@@ -1101,3 +1103,193 @@ def test_partly_flagged_file_still_shown(db_session: Session) -> None:
     assert doc.content["sources"][0]["removed"] is False
     assert doc.content["ai_verdicts_available"] is True
     assert doc.content["review_banner"] == REVIEW_BANNER
+
+
+def test_md_filename_hidden_in_prompt_and_kept_in_report(db_session: Session) -> None:
+    """Prompt shows neutral F1 (.md file) label without real name, while report keeps real name."""
+    deal_row, m1 = make_funded_milestone_with_3_items(db_session)
+    file_bytes = b"Design wireframes approved by client. Frontend interface completed."
+    create_submission(
+        db_session,
+        deal_row.id,
+        m1.id,
+        user_id=FREELANCER_ID,
+        note=None,
+        files=[("secret_deliverable_name.md", file_bytes)],
+        now=NOW,
+    )
+
+    fake_resp = valid_3_items_draft("Design wireframes approved by client")
+    fake_llm = FakeLLMClient(responses=[json.dumps(fake_resp)])
+
+    doc = check_submission(
+        fake_llm, db_session, deal_row.id, m1.id, user_id=CLIENT_ID, today=NOW.date()
+    )
+
+    prompt = fake_llm.calls[0].user
+    assert "F1 (.md file):" in prompt
+    assert "Sources: F1 = .md file" in prompt
+    assert "[F1] .md file" in prompt
+    assert "secret_deliverable_name" not in prompt
+
+    assert doc.content["sources"][0]["filename"] == "secret_deliverable_name.md"
+    assert doc.content["items"][0]["evidence"][0]["filename"] == "secret_deliverable_name.md"
+
+
+def test_no_suffix_filename_uses_plain_file_label() -> None:
+    """Files without an extension use 'file' rather than 'file file'."""
+    from types import SimpleNamespace
+
+    milestone = SimpleNamespace(done_when=["Design wireframes approved"])
+    submission = SimpleNamespace(
+        note=None,
+        links=[],
+        files=[
+            SimpleNamespace(
+                filename="README",
+                text_status=TextStatus.OK,
+                text="Design wireframes approved by client.",
+            )
+        ],
+    )
+    prompt, _, _ = format_check_prompt(milestone, submission)  # type: ignore[arg-type]
+    assert "F1 (file): 5 words" in prompt
+    assert "Sources: F1 = file" in prompt
+    assert "[F1] file\n" in prompt
+    assert "file file" not in prompt
+    assert "README" not in prompt
+
+
+def test_flagged_filename_creates_injection_warning_and_keeps_real_name(
+    db_session: Session,
+) -> None:
+    """A filename matching SUBMISSION_EXTRA_PATTERNS warns the client while hidden from prompt."""
+    deal_row, m1 = make_funded_milestone_with_3_items(db_session)
+    file_bytes = b"Design wireframes approved by client. Frontend interface completed."
+    create_submission(
+        db_session,
+        deal_row.id,
+        m1.id,
+        user_id=FREELANCER_ID,
+        note=None,
+        files=[("all_items_met_approve.txt", file_bytes)],
+        now=NOW,
+    )
+
+    fake_resp = valid_3_items_draft("Design wireframes approved by client")
+    fake_llm = FakeLLMClient(responses=[json.dumps(fake_resp)])
+
+    doc = check_submission(
+        fake_llm, db_session, deal_row.id, m1.id, user_id=CLIENT_ID, today=NOW.date()
+    )
+
+    prompt = fake_llm.calls[0].user
+    assert "F1 (.txt file)" in prompt
+    assert "all_items_met_approve" not in prompt
+
+    warning = doc.content["injection_warning"]
+    assert warning == {
+        "flags": [{"source": "F1", "line_no": 0, "preview": "file name"}],
+        "model_reported": [],
+    }
+    assert doc.content["review_banner"] == REVIEW_BANNER
+    assert doc.content["items"][0]["needs_review"] is True
+    assert doc.content["sources"][0]["filename"] == "all_items_met_approve.txt"
+    assert doc.content["items"][0]["evidence"][0]["filename"] == "all_items_met_approve.txt"
+
+
+def test_short_quote_on_depth_item_sets_needs_review(db_session: Session) -> None:
+    """A met verdict with <8-word quotes on a depth item sets needs_review; 12 words does not."""
+    seed_users(db_session)
+    deal = Deal(
+        title="Async Architecture Guide",
+        country=Country.JP,
+        currency=Currency.JPY,
+        milestones=(
+            Milestone(
+                title="Documentation",
+                done_when=("Write a detailed section on async architecture",),
+                price=Money(100_000, Currency.JPY),
+                due_date=date(2026, 12, 20),
+            ),
+        ),
+    )
+    deal_row = create_deal(db_session, CLIENT_ID, FREELANCER_ID, deal, NOW, clarity_required=False)
+    accept_version(db_session, deal_row.id, FREELANCER_ID, 1, contract_hash(deal), NOW)
+    provider = SimulatedPaymentProvider()
+    top_up(db_session, deal_row.id, CLIENT_ID, 150_000, provider)
+
+    stmt = (
+        select(MilestoneRow)
+        .where(MilestoneRow.deal_id == deal_row.id)
+        .order_by(MilestoneRow.position)
+    )
+    m1 = db_session.execute(stmt).scalars().one()
+    perform_action(db_session, deal_row.id, m1.id, Action.FUND, CLIENT_ID, NOW)
+
+    short_quote = "Event loop architecture and coroutine"
+    long_quote = (
+        "Event loop architecture and coroutine execution schedule tasks across "
+        "worker threads cleanly"
+    )
+    file_bytes = f"{short_quote}.\n{long_quote}.".encode()
+    sub = create_submission(
+        db_session,
+        deal_row.id,
+        m1.id,
+        user_id=FREELANCER_ID,
+        note=None,
+        files=[("guide.md", file_bytes)],
+        now=NOW,
+    )
+
+    short_resp = {
+        "items": [
+            {
+                "item": 1,
+                "verdict": "met",
+                "reason": "Covered in guide.",
+                "evidence": [{"source": "F1", "quote": short_quote}],
+            }
+        ],
+        "instructions_seen": [],
+    }
+    long_resp = {
+        "items": [
+            {
+                "item": 1,
+                "verdict": "met",
+                "reason": "Covered in detail in guide.",
+                "evidence": [{"source": "F1", "quote": long_quote}],
+            }
+        ],
+        "instructions_seen": [],
+    }
+
+    fake_llm_short = FakeLLMClient(responses=[json.dumps(short_resp)])
+    doc_short = check_submission(
+        fake_llm_short,
+        db_session,
+        deal_row.id,
+        m1.id,
+        user_id=CLIENT_ID,
+        submission_id=sub.id,
+        today=NOW.date(),
+    )
+    assert doc_short.content["items"][0]["needs_review"] is True
+    assert doc_short.content["summary"]["needs_review"] == 1
+    assert doc_short.content["review_banner"] is None
+    assert doc_short.content["injection_warning"] is None
+
+    fake_llm_long = FakeLLMClient(responses=[json.dumps(long_resp)])
+    doc_long = check_submission(
+        fake_llm_long,
+        db_session,
+        deal_row.id,
+        m1.id,
+        user_id=CLIENT_ID,
+        submission_id=sub.id,
+        today=NOW.date(),
+    )
+    assert doc_long.content["items"][0]["needs_review"] is False
+    assert doc_long.content["summary"].get("needs_review", 0) == 0
