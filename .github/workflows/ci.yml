@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_USER: freelanceguard
+          POSTGRES_PASSWORD: freelanceguard
+          POSTGRES_DB: freelanceguard
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U freelanceguard -d freelanceguard"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          version: "0.13.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+          working-directory: backend
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: uv sync --frozen
+
+      - name: Lint with ruff
+        working-directory: backend
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Create test database
+        env:
+          PGPASSWORD: freelanceguard
+        run: psql -h localhost -U freelanceguard -d freelanceguard -c "CREATE DATABASE freelanceguard_test;"
+
+      - name: Run database migrations
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+psycopg://freelanceguard:freelanceguard@localhost:5432/freelanceguard_test
+        run: uv run alembic upgrade head
+
+      - name: Run pytest
+        working-directory: backend
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://freelanceguard:freelanceguard@localhost:5432/freelanceguard_test
+        run: uv run pytest
+
+      - name: Check eval regression gate
+        working-directory: backend
+        run: uv run python -m tests.evals.check_regression
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: apps/mobile
+        run: npm ci
+
+      - name: Typecheck mobile app
+        working-directory: apps/mobile
+        run: npx tsc --noEmit -p .
+
+      - name: Export web bundle
+        working-directory: apps/mobile
+        run: npx expo export --platform web
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Build backend Docker image
+        run: docker build -t freelanceguard-api:ci backend

@@ -1,0 +1,20 @@
+# Never copy secrets into the image
+.env
+.env.*
+!.env.example
+
+# Virtual environment and Python caches
+.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Tool caches and test artifacts
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# VCS and OS metadata
+.git/
+.DS_Store

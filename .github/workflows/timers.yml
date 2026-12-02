@@ -1,0 +1,52 @@
+# Set the repository secret DATABASE_URL to the Neon connection string after deploy (M14).
+
+name: Daily Timers
+
+on:
+  schedule:
+    - cron: "30 3 * * *" # 09:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  timers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check DATABASE_URL secret
+        id: check-secret
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "No DATABASE_URL secret: skipping"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "present=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check out repository
+        if: steps.check-secret.outputs.present == 'true'
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        if: steps.check-secret.outputs.present == 'true'
+        uses: astral-sh/setup-uv@v10.4.1
+        with:
+          version: "0.13.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+          working-directory: backend
+
+      - name: Install backend dependencies
+        if: steps.check-secret.outputs.present == 'true'
+        working-directory: backend
+        run: uv sync --frozen --no-dev
+
+      - name: Run daily timers
+        if: steps.check-secret.outputs.present == 'true'
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: uv run --no-sync python -m app.services.timers

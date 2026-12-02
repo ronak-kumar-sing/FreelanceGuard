@@ -1,0 +1,62 @@
+{
+  "breach_notice": {
+    "direction": "higher",
+    "metric": "faithful_rate",
+    "value": 0.6176470588235294
+  },
+  "change_classifier": {
+    "direction": "higher",
+    "metric": "accuracy",
+    "value": 0.9
+  },
+  "chat_to_deal": {
+    "direction": "higher",
+    "metric": "field_accuracy",
+    "value": 0.7136363636363636
+  },
+  "clarity_gate": {
+    "direction": "higher",
+    "metric": "agreement",
+    "value": 0.8
+  },
+  "deal_assistant": {
+    "direction": "higher",
+    "metric": "draft_rate",
+    "value": 1.0
+  },
+  "evidence_pack": {
+    "direction": "higher",
+    "metric": "faithful_rate",
+    "value": 0.8144329896907216
+  },
+  "handover_pack": {
+    "direction": "higher",
+    "metric": "faithful_rate",
+    "value": 0.625
+  },
+  "rescue_brief_privacy": {
+    "direction": "lower",
+    "metric": "leaks",
+    "value": 0.0
+  },
+  "rescue_match": {
+    "direction": "higher",
+    "metric": "hit@3",
+    "value": 1.0
+  },
+  "rescue_role": {
+    "direction": "higher",
+    "metric": "required_recall",
+    "value": 0.9375
+  },
+  "rulebook_check": {
+    "direction": "higher",
+    "metric": "citation_correct_rate",
+    "value": 1.0
+  },
+  "submission_checker": {
+    "direction": "higher",
+    "metric": "item_accuracy",
+    "value": 0.5833333333333334
+  }
+}
