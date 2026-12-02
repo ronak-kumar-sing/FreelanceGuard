@@ -9,7 +9,7 @@ Read this file at the start of every session. Update it at the end of every task
 
 ## Where we are now
 
-- **Current milestone:** M9 Frontend demo built (2026-11-27); see `docs/DEMO.md`. Before that: M8 Evals — all 12 features measured (M8-05, 2026-11-27). Two safety numbers that must be 0 are not 0 (Submission Checker attacks followed 5; Rescue brief leaks 25). Next: Jyoti decides which safety fix comes first.
+- **Current milestone:** Phase 3–4 build-out (2026-12-02): M10 auth and security done, M11 AI usage done, M13-01 timers done; M12–M13 Docker/CI and M15 showcase in progress. See the log for details.
 - **Next gate:** Gate 2
 - **Last finished task:** briefs M5-01 to M5-04 (tool loop, change_requests, classifier, grounding; 275 tests + 2 live)
 
@@ -47,18 +47,18 @@ Handover Pack scores are provisional (Ollama judge, D14).
 
 | Milestone | What we build | Status |
 | --- | --- | --- |
-| M9 Frontend | Expo + NativeWind, also exported for the web (D1) | demo flow built 2026-11-27 (M9-01..03, D19): chat → AI draft → Clarity Gate → create → accept/lock → simulated top-up → fund → submit → AI check → revision/approve → paid; hash-chained event log. Rescue, disputes, change requests, Deal Assistant not in the app yet |
-| M10 Auth and security | argon2 passwords, JWT in httpOnly cookies, email verification, per-user access check, rate limits, daily AI budget | not started |
-| M11 Observability | Langfuse traces, `ai_runs` table, cost and latency per feature | not started |
+| M9 Frontend | Expo + NativeWind, also exported for the web (D1) | done 2026-12-02 (M9-01..08, D19): deal flow, AI Rescue (M9-04..06), phone header (M9-07), deal tools (change requests, Rulebook Check, Deal Assistant, disputes with Evidence Pack and admin decision, Breach Notice) (M9-08); checked on web and on the Pixel 9 emulator |
+| M10 Auth and security | argon2 passwords, JWT in httpOnly cookies, email verification, per-user access check, rate limits, daily AI budget | done 2026-12-01 (D18 scrypt instead of argon2, D25 demo login, D26 outbox verification, D27 limits, D28 bearer on web) |
+| M11 Observability | Langfuse traces, `ai_runs` table, cost and latency per feature | done 2026-12-02 from `ai_runs` (D16; Langfuse later): `docs/COSTS.md`, admin `/admin/ai-usage`, app screen |
 
-**Gate 3 — demo ready, not formally passed (2026-11-27).** Two users can finish a deal in the browser with the demo user switcher (D19), not with real login (M10). Checked by Claude in the browser: create from chat, Clarity Gate, accept, top-up, fund, submit, AI check with the injection banner; approve and pay were checked by API calls. Jyoti decides when Gate 3 counts as passed.
+**Gate 3 — ready for Jyoti to pass (2026-12-02).** Real login (M10) now exists; two users can finish a deal in the browser with real (or demo) logins. Earlier note (2026-11-27): the demo user switcher (D19) stood in before M10. Checked by Claude in the browser: create from chat, Clarity Gate, accept, top-up, fund, submit, AI check with the injection banner; approve and pay were checked by API calls. Jyoti decides when Gate 3 counts as passed.
 
 ## Phase 4 — Ship
 
 | Milestone | What we build | Status |
 | --- | --- | --- |
 | M12 Docker | Docker + Docker Compose | not started |
-| M13 GitHub Actions | Ruff, pytest and evals on every push; fail if eval scores drop; daily job for the 7-day timer and ghost protocol | not started |
+| M13 GitHub Actions | Ruff, pytest and evals on every push; fail if eval scores drop; daily job for the 7-day timer and ghost protocol | in progress: timers done (M13-01); CI workflows in progress |
 | M14 Deploy | Render (API + static frontend) + Neon (Postgres); fake data only | in progress (D22): `render.yaml`, `docs/DEPLOY.md`, cloud-ready code done; waiting for Jyoti's accounts and the first live Gemini check |
 | M15 Showcase | README with architecture diagram, eval numbers, cost per deal, demo video script, resume bullets | not started |
 
@@ -125,3 +125,5 @@ Open question for Jyoti.
 | 2026-11-28 | M9-04..06 + D20, D21: AI Rescue in the app. `app.services.demo_seed` builds an already-abandoned fake deal (back-dated events, refuses prod). Client: start rescue (AI skills, editable), match (embeddings + overlap + trust; the "why" line is labelled "Why (rule)" when code wrote it), private invites. Candidate (4th demo user): inbox with the private brief ("redacted by local AI", 2 lines hidden), accept → reveal. Client: confirm → new contract; "Waiting for your approval" card approves the AI Handover Pack draft (golden rule 1). New freelancer accepts → lock → escrow moves by TRANSFER (¥80,000), handover card shows paid work only, both event chains verify. Checked end to end in the built-in browser. Known: the AI skill guess is often backend skills for a mobile task (edit skills); the match "why" AI call fails on qwen3:4b (code template used); the AI handover summary states false statuses; the new contract repeats the old text incl. the fake attack line (D21); the first page load right after `expo start --clear` can hit the NativeWind dark-mode race (reload once). 851 backend tests. | Committed |
 | 2026-11-28 | M14-01 + D22: cloud-ready. `APP_ENV=demo`; Neon `postgres(ql)://` URLs normalised to `postgresql+psycopg://` (app and Alembic); `GeminiEmbeddingClient` (`batchEmbedContents`, 100 per request, 1024 dims, L2-normalised, retries on 429/5xx, key only in a header); `python -m app.services.cloud_seed` (idempotent: users, 50 profiles, Rulebook, demo deal; refuses prod); "Demo with fake data" banner on every page; Expo web export in single-page mode. `render.yaml` (free API + static site, Singapore, secrets via the dashboard) and `docs/DEPLOY.md`. Rehearsed on a fresh local DB with Ollama (seed twice, chat-to-deal 200, rescue 201, match 200). **Not yet proven:** the Gemini embedding call (no key on this laptop); the deploy guide runs the live test first. 866 backend tests. | Committed |
 | 2026-12-01 | D23: renamed to **FreelanceGuard** everywhere (198 files, design doc file renamed, `uv.lock` updated, OpenAPI regenerated, prefixes `fgp_` / `fg_`). New local databases `freelanceguard` and `freelanceguard_test` (migrated and seeded; the old `dealguard` ones are untouched). Checked: Ruff, 866 tests, Alembic, tsc, web export, and the app in the browser. | Committed |
+| 2026-12-01 | D24: Antigravity retired `gemini-3.8-flash-high`; workers now use `gemini-4-hydrogen-high`. M9-07 header fits phones. M10-01/01b/01c/01d: real login (scrypt, HS256 JWT, httpOnly `fg_session` + CSRF header, bearer everywhere per D28), demo login outside prod (D25), login/signup screens; checked sign up, log in, demo login, log out in the browser. M10-02/02b: email verification through a local outbox and a Demo inbox (D26); checked end to end in the browser. M10-03: rate limits and a daily AI budget (D27). 913 tests. | Committed |
+| 2026-12-02 | M9-08a/b: deal tools in the app (change requests, Rulebook Check, Deal Assistant, disputes + Evidence Pack + admin refund/pay, Breach Notice draft + send); money flow checked by API (refund 80,000 back to the client, chain valid). M13-01: 7-day auto-release and ghost protocol timers (on deal open and by CLI). M11-01: AI usage from `ai_runs`, `docs/COSTS.md`. 939 tests. **Found:** the Breach Notice AI wrote "remedies are automatically applied by FreelanceGuard" (false; golden rule 1) → prompt v2 + eval case needed; local Ollama timed out (120 s) on several calls while workers and tests loaded the laptop; the Deal Assistant needs `python -m app.ai.agent.checkpointer` once per database (now in Render's start command); confirm Render appends the client IP last in `X-Forwarded-For` before deploy. | Committed |
