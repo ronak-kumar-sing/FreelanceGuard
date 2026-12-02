@@ -17,6 +17,7 @@ services:
     # installing the dev group at start time.
     startCommand: >-
       uv run --no-sync alembic upgrade head &&
+      uv run --no-sync python -m app.ai.agent.checkpointer setup &&
       uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
@@ -39,6 +40,12 @@ services:
         sync: false
       - key: TRUST_PROXY_HEADERS
         value: "true"
+      # Signs login tokens. Render generates it once; logins survive restarts (D25).
+      - key: JWT_SECRET
+        generateValue: true
+      # The site is served over HTTPS, so the login cookie must be Secure.
+      - key: COOKIE_SECURE
+        value: "true"
 
   # --- Web app: Expo web export as a static single-page site -------------------------------
   - type: web
@@ -55,6 +62,9 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      # The API's public URL, for example https://freelanceguard-api.onrender.com (read at build time).
+      # The API's public URL, for example https://freelanceguard-api.onrender.com (read at build
+      # time). The web app needs EXPO_PUBLIC_WEB_API_URL (D28); keep both the same.
+      - key: EXPO_PUBLIC_WEB_API_URL
+        sync: false
       - key: EXPO_PUBLIC_API_URL
         sync: false
