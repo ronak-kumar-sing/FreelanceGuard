@@ -2,6 +2,8 @@
 
 # FreelanceGuard
 
+[![CI](https://github.com/ronak-kumar-sing/FreelanceGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/ronak-kumar-sing/FreelanceGuard/actions/workflows/ci.yml)
+
 **Safe freelance deals for India and Japan.** FreelanceGuard turns a chat between a client and a
 freelancer into a clear, checkable contract, holds the money per milestone in a simulated escrow,
 and uses AI to check delivered work, explain the law, build dispute evidence, and find a
@@ -89,7 +91,7 @@ a script from saved results (`docs/EVALS.md`), and CI fails if a committed score
 | Clarity Gate | agreement with human labels | 0.80 |
 | Evidence Pack | faithful lines (provisional judge) | 0.81 |
 | Chat-to-Deal | field accuracy | 0.71 |
-| Breach Notice / Handover summary | faithful lines (provisional judge) | 0.62 / 0.63 |
+| Breach Notice (prompt v2) / Handover summary | faithful lines (provisional judge) | 0.67 / 0.63 |
 | Submission Checker | item accuracy | 0.58 |
 
 **Honest weak spots:** the Submission Checker still followed some hidden attacks in its eval (the
@@ -125,7 +127,7 @@ cd backend && uv sync && uv run alembic upgrade head && uv run python -m app.db.
 cd apps/mobile && npm ci && NODE_OPTIONS=--max-old-space-size=6144 npx expo start --web --port 8081
 ```
 
-Checks: `cd backend && uv run ruff check . && uv run pytest` (946 tests), `cd apps/mobile && npx tsc --noEmit -p .`.
+Checks: `cd backend && uv run ruff check . && uv run pytest` (954 tests), `cd apps/mobile && npx tsc --noEmit -p .`.
 
 Deploy (Render + Neon, free): [`docs/DEPLOY.md`](docs/DEPLOY.md).
 

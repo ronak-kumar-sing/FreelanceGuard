@@ -9,7 +9,7 @@ Read this file at the start of every session. Update it at the end of every task
 
 ## Where we are now
 
-- **Current milestone:** Phase 3–4 build-out (2026-12-02): M10 auth and security done, M11 AI usage done, M13-01 timers done; M12–M13 Docker/CI and M15 showcase in progress. See the log for details.
+- **Current milestone:** M14 deploy is the only open milestone (waiting for Jyoti's Render and Neon accounts). M9–M13 and M15 are done (2026-12-02); CI is green on GitHub. Gates 2 and 3 wait for Jyoti's decision.
 - **Next gate:** Gate 2
 - **Last finished task:** briefs M5-01 to M5-04 (tool loop, change_requests, classifier, grounding; 275 tests + 2 live)
 
@@ -57,10 +57,10 @@ Handover Pack scores are provisional (Ollama judge, D14).
 
 | Milestone | What we build | Status |
 | --- | --- | --- |
-| M12 Docker | Docker + Docker Compose | not started |
-| M13 GitHub Actions | Ruff, pytest and evals on every push; fail if eval scores drop; daily job for the 7-day timer and ghost protocol | in progress: timers done (M13-01); CI workflows in progress |
+| M12 Docker | done 2026-12-02: `backend/Dockerfile` (built in CI; Docker is not installed on the laptop), `docker-compose.yml` |
+| M13 GitHub Actions | Ruff, pytest and evals on every push; fail if eval scores drop; daily job for the 7-day timer and ghost protocol | done 2026-12-02: timers (M13-01), CI (backend, frontend, docker build) green on GitHub, daily timers workflow, eval regression gate |
 | M14 Deploy | Render (API + static frontend) + Neon (Postgres); fake data only | in progress (D22): `render.yaml`, `docs/DEPLOY.md`, cloud-ready code done; waiting for Jyoti's accounts and the first live Gemini check |
-| M15 Showcase | README with architecture diagram, eval numbers, cost per deal, demo video script, resume bullets | not started |
+| M15 Showcase | done 2026-12-02: README (architecture, safety, evals, cost, run), `docs/SHOWCASE.md` (resume bullets, demo video script) |
 
 **Gate 4 — not defined yet.** The design doc says "4 gates" but `CLAUDE.md` lists only 3.
 Open question for Jyoti.
@@ -127,3 +127,4 @@ Open question for Jyoti.
 | 2026-12-01 | D23: renamed to **FreelanceGuard** everywhere (198 files, design doc file renamed, `uv.lock` updated, OpenAPI regenerated, prefixes `fgp_` / `fg_`). New local databases `freelanceguard` and `freelanceguard_test` (migrated and seeded; the old `dealguard` ones are untouched). Checked: Ruff, 866 tests, Alembic, tsc, web export, and the app in the browser. | Committed |
 | 2026-12-01 | D24: Antigravity retired `gemini-3.8-flash-high`; workers now use `gemini-4-hydrogen-high`. M9-07 header fits phones. M10-01/01b/01c/01d: real login (scrypt, HS256 JWT, httpOnly `fg_session` + CSRF header, bearer everywhere per D28), demo login outside prod (D25), login/signup screens; checked sign up, log in, demo login, log out in the browser. M10-02/02b: email verification through a local outbox and a Demo inbox (D26); checked end to end in the browser. M10-03: rate limits and a daily AI budget (D27). 913 tests. | Committed |
 | 2026-12-02 | M9-08a/b: deal tools in the app (change requests, Rulebook Check, Deal Assistant, disputes + Evidence Pack + admin refund/pay, Breach Notice draft + send); money flow checked by API (refund 80,000 back to the client, chain valid). M13-01: 7-day auto-release and ghost protocol timers (on deal open and by CLI). M11-01: AI usage from `ai_runs`, `docs/COSTS.md`. 939 tests. **Found:** the Breach Notice AI wrote "remedies are automatically applied by FreelanceGuard" (false; golden rule 1) → prompt v2 + eval case needed; local Ollama timed out (120 s) on several calls while workers and tests loaded the laptop; the Deal Assistant needs `python -m app.ai.agent.checkpointer` once per database (now in Render's start command); confirm Render appends the client IP last in `X-Forwarded-For` before deploy. | Committed |
+| 2026-12-02 | M11-01b admin AI usage screen. M12–M13: Dockerfile, Compose, CI (green on GitHub after one fix: a tracked `css-modules.d.ts`, because `expo-env.d.ts` is generated and ignored), daily timers workflow (needs the `DATABASE_URL` secret after deploy), eval regression gate with `baseline.json`. M15: README and SHOWCASE. M7-11: Breach Notice prompt v2 + code check against "remedies happen automatically" and `[placeholders]`: faithful 0.618 → 0.667 (provisional Ollama judge; within noise). Open from M7-11: the model sometimes lists remedies itself; "already … paid" can reject a true funding sentence; the due-date rule points to refs that `format_facts` does not give. 954 tests. | Committed |

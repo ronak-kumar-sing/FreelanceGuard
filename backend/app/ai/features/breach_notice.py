@@ -1,6 +1,7 @@
 """Breach notice generation for FreelanceGuard abandonment disputes."""
 
 import logging
+import re
 import time
 from datetime import datetime
 from typing import Any, Final
@@ -37,7 +38,15 @@ from app.services.evidence import CitedSentence, build_evidence, check_citations
 logger = logging.getLogger(__name__)
 
 FEATURE: Final = "breach_notice"
-PROMPT_VERSION: Final = "v1"
+PROMPT_VERSION: Final = "v2"
+
+_BRACKET_REF_RE: Final = re.compile(r"\[[A-Z]\d+\]")
+_PLACEHOLDER_RE: Final = re.compile(r"\[[A-Za-z][A-Za-z _-]{1,30}\]")
+_AUTOMATIC_RE: Final = re.compile(
+    r"\b(automatic(ally)?|already)\b.{0,40}\b"
+    r"(appl(y|ied|ies)|refund(ed)?|paid|transferr?ed|enforced)\b",
+    re.IGNORECASE,
+)
 
 
 class BreachNoticeDraft(BaseModel):
@@ -48,7 +57,7 @@ class BreachNoticeDraft(BaseModel):
 
     @model_validator(mode="after")
     def validate_citations(self, info: ValidationInfo) -> "BreachNoticeDraft":
-        """Validate citations against valid_refs and verify required_ref citation."""
+        """Validate citations and reject placeholders or automatic-remedy claims."""
         context = info.context or {}
         valid = context.get("valid_refs")
         if valid is not None:
@@ -63,6 +72,19 @@ class BreachNoticeDraft(BaseModel):
             all_refs = {r for line in self.paragraphs for r in line.refs}
             if required_ref not in all_refs:
                 raise ValueError("the notice must cite clause 6 [C6]")
+
+        for idx, line in enumerate(self.paragraphs, start=1):
+            for match in _PLACEHOLDER_RE.finditer(line.text):
+                if not _BRACKET_REF_RE.fullmatch(match.group(0)):
+                    raise ValueError(
+                        f"paragraph {idx} must not contain bracketed placeholders; "
+                        "write the real values from <facts>"
+                    )
+            if _AUTOMATIC_RE.search(line.text):
+                raise ValueError(
+                    f"paragraph {idx} must not say a remedy, refund, payment or penalty "
+                    "happens automatically or has already happened"
+                )
 
         return self
 

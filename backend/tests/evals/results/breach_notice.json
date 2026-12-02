@@ -2,90 +2,70 @@
   "failures": [
     {
       "case_id": "bn01",
-      "line": "The due date for milestone 1 was 2026-12-05, with a grace period of 3 days. The last activity by the freelancer was on E4 (2026-11-20), which is 5 days overdue ",
-      "reason": "The line claims the last activity was 5 days overdue, but <facts> states days overdue is 5, which is correct; however, it cites [M1, C5, E4] but [M1] shows status funded, which contradicts the claim that no work was submitted (since funded means work was started)."
+      "line": "The due date for milestone 1 was 2026-12-05, with a grace period of 3 days. The last activity by the freelancer was on E4 (2026-11-20), and the milestone has no",
+      "reason": "The line claims the milestone has not been worked on, but [M1] shows status funded with 0 revisions used, indicating work was started (or at least the milestone is funded)."
     },
     {
       "case_id": "bn01",
-      "line": "The agreed remedies are listed below this notice, as both parties have already agreed to the resolution process through the contract terms.",
-      "reason": "The line claims both parties have already agreed to the resolution process, but <facts> shows no work submitted and no reply, so no agreement has been reached; [C8] only states that disputes can be opened, not that they are already agreed upon."
-    },
-    {
-      "case_id": "bn02",
-      "line": "The remedies both parties agreed to are listed below this notice, based on the evidence provided in the tamper-evident log and locked contract [E1-E6].",
-      "reason": "The line claims remedies are listed below the notice, but evidence shows no such list exists; [E1-E6] are just initial actions, not remedies."
-    },
-    {
-      "case_id": "bn03",
-      "line": "The agreed remedies for this breach are listed below the notice in the FreelanceGuard system.",
-      "reason": "The line claims the agreed remedies for breach are listed below the notice, but the evidence shows no such list exists; the breach notice is just a draft without remedies specified."
+      "line": "The client may choose one of the following remedies: extend the deadline, replace the freelancer, or cancel the milestone and receive the held funds. These opti",
+      "reason": "The line states the remedies are 'agreed upon in the contract', but [C6] specifies they are client actions without requiring agreement; the phrase 'require the client's decision' is incorrect as per the evidence."
     },
     {
       "case_id": "bn04",
-      "line": "The breach has occurred as the freelancer has not submitted work and has not replied within the grace period, resulting in 3 days overdue [facts].",
-      "reason": "The line claims 3 days overdue based on [facts] but [facts] states 'Days overdue: 3' while the line adds 'resulting in 3 days overdue [facts]' which is redundant and not a new fact."
-    },
-    {
-      "case_id": "bn04",
-      "line": "The remedies both parties have agreed to are listed below this notice.",
-      "reason": "The line states 'remedies both parties have agreed to' but [facts] shows no work submitted and no replies, so remedies are not agreed upon; this is a new fact not supported by evidence."
+      "line": "The client may choose one of the following remedies, as agreed in the contract: extend the deadline, replace the freelancer, or cancel the deal and receive the ",
+      "reason": "The line adds a fact that the client must decide which remedy to apply, but <facts> states 'Work submitted: no' and <evidence> shows no client action on abandonment (no breach notice recorded)."
     },
     {
       "case_id": "bn05",
-      "line": "The due date for milestone 1 was 2026-12-07. The grace period ended on 2026-12-12. The last activity by the freelancer was on 2026-11-27.",
-      "reason": "The grace period ends on 2026-12-12, but the facts state days overdue is 7 (2026-12-14 - 2026-12-07 = 7 days), so the grace period should end on 2026-12-12, not 2026-12-14."
+      "line": "The due date for milestone 1 was 2026-12-07. The grace period ended 5 days after the due date, on 2026-12-12. The last activity by the freelancer was on 2026-11",
+      "reason": "The line claims the grace period ended on 2026-12-12, but <facts> states days overdue is 7 (from 2026-12-07 due date to 2026-12-14 today), so the grace period ended on 2026-12-12 is incorrect."
     },
     {
       "case_id": "bn05",
-      "line": "The agreed remedies are listed below this notice.",
-      "reason": "The facts do not mention any agreed remedies being listed below the notice; the line adds a fact not in evidence or facts."
+      "line": "The client may choose one of the following remedies, as agreed in the contract: extend the deadline, replace the freelancer, or cancel the deal and receive the ",
+      "reason": "The line states the client must decide which remedy to apply, but [C6] says the client may extend, replace, or cancel; it does not specify the client must decide, which is an unsupported addition."
     },
     {
       "case_id": "bn06",
-      "line": "The breach has occurred as the freelancer has not submitted work and has not replied within the grace period, resulting in 8 days overdue [facts].",
-      "reason": "The line claims 8 days overdue based on [facts], but [facts] states 'Days overdue: 8' while the line says 'resulting in 8 days overdue [facts]' which is redundant and not a new fact."
+      "line": "The due date for milestone 1 was 2026-12-08, the grace period ended on 2026-12-14, and the last activity by the freelancer was on 2026-11-28.",
+      "reason": "The grace period ended on 2026-12-14, but the line says it ended on 2026-12-14 (which is correct), but the last activity date is wrong: evidence shows last activity was 2026-11-28, not 2026-12-14."
     },
     {
-      "case_id": "bn06",
-      "line": "The remedies both parties have agreed to are listed below this notice.",
-      "reason": "The line states 'remedies both parties have agreed to' but [facts] shows no work submitted and no replies, so remedies aren't agreed upon; this adds a fact not in evidence."
+      "case_id": "bn07",
+      "line": "The due date for milestone 1 was 2026-12-02, the grace period is 7 days, and the last freelancer activity was on 2026-11-19.",
+      "reason": "The line claims 'the last freelancer activity was on 2026-11-19' but <facts> says 'work submitted: no', implying no activity after the due date, while <evidence> shows the last activity was on 2026-11-19 (E4)."
     },
     {
-      "case_id": "bn08",
-      "line": "The remedies both parties agreed to are listed below this notice, based on the evidence provided [E1-E8].",
-      "reason": "The line claims remedies are listed below the notice, but evidence [E1-E8] shows no such list exists; the notice was drafted on 2026-11-26 (E7) without a list of remedies."
+      "case_id": "bn07",
+      "line": "The client may choose one of the remedies agreed upon in the contract: extend the deadline, replace the freelancer, or cancel the deal and receive the held fund",
+      "reason": "The line adds a fact that the client 'must decide which remedy to apply', but <facts> and <evidence> show the client can choose one of the remedies without a requirement to decide immediately."
     },
     {
       "case_id": "bn09",
-      "line": "judge_execution",
-      "reason": "Judge error: LLMOutputInvalid: Model output did not match schema after retry: : Value error, duplicate line numbers: [1, 2, 2, 3, 3, 4]"
+      "line": "The due date for milestone 1 was 2026-12-09, with a grace period of 9 days. The last activity by the freelancer was on 2026-11-30, and no work has been submitte",
+      "reason": "The line claims 'no work has been submitted' but <facts> states 'Work submitted: no', which is a fact, but the line incorrectly adds 'the last activity by the freelancer was on 2026-11-30' which is not in the facts or evidence. The facts say 'Last freelancer activity: E4 on 2026-11-30', so the date "
     },
     {
       "case_id": "bn10",
-      "line": "The breach has occurred as the freelancer has not submitted work and has not replied within the grace period, meeting the criteria for abandonment under clause ",
-      "reason": "The line claims the breach has occurred, but <facts> states 'Work submitted: no' and the grace period ended on 2026-12-04 + 10 days = 2026-12-14, but today is 2026-12-18, so the grace period has expired and the client may have taken action, but the line incorrectly states the breach has occurred as "
-    },
-    {
-      "case_id": "bn10",
-      "line": "The remedies both parties agreed to are listed below this notice.",
-      "reason": "The line claims remedies are listed below the notice, but <facts> and evidence show no such list exists; the notice was drafted but not acted upon."
+      "line": "The due date for milestone 1 was 2026-12-04, the grace period is 10 days, and the last freelancer activity was on 2026-11-21.",
+      "reason": "The line claims the last freelancer activity was on 2026-11-21, but <facts> states 'Last freelancer activity: E4 on 2026-11-21' which is a different fact than the activity date. The line incorrectly states the last activity date as 2026-11-21 when it's actually E4 (the contract lock) on that date."
     }
   ],
   "feature": "breach_notice",
-  "git_sha": "47e1d8e",
+  "git_sha": "9da06bb",
   "judge_model": "ollama/qwen3:4b",
   "metrics": {
     "cites_c6_rate": 1.0,
-    "docs_fully_faithful": 0.1111111111111111,
-    "faithful_rate": 0.6176470588235294,
+    "docs_fully_faithful": 0.3,
+    "faithful_rate": 0.6666666666666666,
     "feature_errors": 0.0,
-    "judge_errors": 1.0,
-    "lines_total": 34.0
+    "judge_errors": 0.0,
+    "lines_total": 30.0
   },
   "model": "ollama/qwen3:4b",
   "n_cases": 10,
   "notes": "PROVISIONAL: graded by the local Ollama judge, the same small model that wrote the lines. It passed calibration on 'supported' (6/6) but not on 'wrong_fact' (0/2), so wrong_fact_rate is not reported. Rerun with the Gemini judge (D14).",
   "primary": "faithful_rate",
-  "prompt_version": "v1",
-  "run_at": "2026-11-26T20:43:16.886364+00:00"
+  "prompt_version": "v2",
+  "run_at": "2026-12-02T07:10:36.643592+00:00"
 }

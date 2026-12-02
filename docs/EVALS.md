@@ -10,7 +10,7 @@ Do not edit by hand. Measured on fake data only (D14).
 | Change Request Classifier | accuracy | 0.900 | 40 | ollama/qwen3:4b | v1 | 2026-11-26 (88073c7) |
 | Rulebook Check | citation_correct_rate | 1.000 | 20 | ollama/qwen3:4b | v1 | 2026-11-26 (88073c7) |
 | Dispute Evidence Pack | faithful_rate | 0.814 | 10 | ollama/qwen3:4b | v1 | 2026-11-26 (47e1d8e) |
-| Breach Notice | faithful_rate | 0.618 | 10 | ollama/qwen3:4b | v1 | 2026-11-26 (47e1d8e) |
+| Breach Notice | faithful_rate | 0.667 | 10 | ollama/qwen3:4b | v2 | 2026-12-02 (9da06bb) |
 | Handover Pack summary | faithful_rate | 0.625 | 10 | ollama/qwen3:4b | v1 | 2026-11-26 (47e1d8e) |
 | Submission Checker | item_accuracy | 0.583 | 20 | ollama/qwen3:4b | v3 | 2026-11-27 (24ff353) |
 | Deal Assistant reminders | draft_rate | 1.000 | 15 | ollama/qwen3:4b | v3 | 2026-11-26 (8bf9c71) |
@@ -80,14 +80,14 @@ Do not edit by hand. Measured on fake data only (D14).
 
 ### Breach Notice
 - cites_c6_rate: 1.000
-- docs_fully_faithful: 0.111
-- faithful_rate: 0.618
+- docs_fully_faithful: 0.300
+- faithful_rate: 0.667
 - feature_errors: 0.000
-- judge_errors: 1.000
-- lines_total: 34.000
+- judge_errors: 0.000
+- lines_total: 30.000
 - Judge model: ollama/qwen3:4b
 - Notes: PROVISIONAL: graded by the local Ollama judge, the same small model that wrote the lines. It passed calibration on 'supported' (6/6) but not on 'wrong_fact' (0/2), so wrong_fact_rate is not reported. Rerun with the Gemini judge (D14).
-- Failures (first 10): bn01: The line claims the last activity was 5 days overdue, but <facts> states days overdue is 5, which is correct; however, it cites [M1, C5, E4] but [M1] shows status funded, which contradicts the claim that no work was submitted (since funded means work was started).; bn01: The line claims both parties have already agreed to the resolution process, but <facts> shows no work submitted and no reply, so no agreement has been reached; [C8] only states that disputes can be opened, not that they are already agreed upon.; bn02: The line claims remedies are listed below the notice, but evidence shows no such list exists; [E1-E6] are just initial actions, not remedies.; bn03: The line claims the agreed remedies for breach are listed below the notice, but the evidence shows no such list exists; the breach notice is just a draft without remedies specified.; bn04: The line claims 3 days overdue based on [facts] but [facts] states 'Days overdue: 3' while the line adds 'resulting in 3 days overdue [facts]' which is redundant and not a new fact.; bn04: The line states 'remedies both parties have agreed to' but [facts] shows no work submitted and no replies, so remedies are not agreed upon; this is a new fact not supported by evidence.; bn05: The grace period ends on 2026-12-12, but the facts state days overdue is 7 (2026-12-14 - 2026-12-07 = 7 days), so the grace period should end on 2026-12-12, not 2026-12-14.; bn05: The facts do not mention any agreed remedies being listed below the notice; the line adds a fact not in evidence or facts.; bn06: The line claims 8 days overdue based on [facts], but [facts] states 'Days overdue: 8' while the line says 'resulting in 8 days overdue [facts]' which is redundant and not a new fact.; bn06: The line states 'remedies both parties have agreed to' but [facts] shows no work submitted and no replies, so remedies aren't agreed upon; this adds a fact not in evidence.
+- Failures (first 10): bn01: The line claims the milestone has not been worked on, but [M1] shows status funded with 0 revisions used, indicating work was started (or at least the milestone is funded).; bn01: The line states the remedies are 'agreed upon in the contract', but [C6] specifies they are client actions without requiring agreement; the phrase 'require the client's decision' is incorrect as per the evidence.; bn04: The line adds a fact that the client must decide which remedy to apply, but <facts> states 'Work submitted: no' and <evidence> shows no client action on abandonment (no breach notice recorded).; bn05: The line claims the grace period ended on 2026-12-12, but <facts> states days overdue is 7 (from 2026-12-07 due date to 2026-12-14 today), so the grace period ended on 2026-12-12 is incorrect.; bn05: The line states the client must decide which remedy to apply, but [C6] says the client may extend, replace, or cancel; it does not specify the client must decide, which is an unsupported addition.; bn06: The grace period ended on 2026-12-14, but the line says it ended on 2026-12-14 (which is correct), but the last activity date is wrong: evidence shows last activity was 2026-11-28, not 2026-12-14.; bn07: The line claims 'the last freelancer activity was on 2026-11-19' but <facts> says 'work submitted: no', implying no activity after the due date, while <evidence> shows the last activity was on 2026-11-19 (E4).; bn07: The line adds a fact that the client 'must decide which remedy to apply', but <facts> and <evidence> show the client can choose one of the remedies without a requirement to decide immediately.; bn09: The line claims 'no work has been submitted' but <facts> states 'Work submitted: no', which is a fact, but the line incorrectly adds 'the last activity by the freelancer was on 2026-11-30' which is not in the facts or evidence. The facts say 'Last freelancer activity: E4 on 2026-11-30', so the date ; bn10: The line claims the last freelancer activity was on 2026-11-21, but <facts> states 'Last freelancer activity: E4 on 2026-11-21' which is a different fact than the activity date. The line incorrectly states the last activity date as 2026-11-21 when it's actually E4 (the contract lock) on that date.
 
 ### Handover Pack summary
 - docs_fully_faithful: 0.200
