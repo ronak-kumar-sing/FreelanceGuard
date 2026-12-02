@@ -26,8 +26,10 @@ cd backend && uv run alembic upgrade head && uv run python -m app.db.seed
 ```
 
 ```bash
-cd backend && uv run python -m app.services.rescue_seed
+cd backend && uv run python -m app.services.rescue_seed && uv run python -m app.ai.agent.checkpointer setup
 ```
+
+The second command creates the Deal Assistant's tables once (safe to run again).
 
 ```bash
 cd backend && uv run uvicorn app.main:app --port 8000
@@ -48,8 +50,11 @@ chat. The first AI call loads the model and is slow; later calls are faster.
 
 ## 2. The demo story (click by click)
 
-The header has a **Demo login** switcher: **Asha · Client**, **Kenji · Freelancer**, **Admin**.
-Real login (passwords, JWT) is the next milestone (M10); the switcher stands in for it today.
+The app opens on a real **Log in** screen (passwords, JWT, M10). For the demo, use the **Demo
+accounts (fake data)** buttons: **Asha · Client**, **Kenji · Freelancer**, **Admin**. Once logged in,
+the bar under the header switches between them in one click (a real token every time; this "demo
+login" is switched off in production). You can also show **Create account**: a new user must verify
+the email through the **Demo inbox** before creating a deal (no real email is sent, ₹0).
 
 | # | Who | Click | What to say |
 | --- | --- | --- | --- |
@@ -62,6 +67,17 @@ Real login (passwords, JWT) is the next milestone (M10); the switcher stands in 
 | 7 | Asha | **Run AI check** | "FreelanceGuard removes lines that look like instructions before the AI reads the file, and warns the client. Every 'met' needs a real quote from the file." |
 | 8 | Asha | **Ask for a revision** → Kenji submits the good sample → **Run AI check** → **Approve and pay** | "The AI advises. The client decides. Approving moves the escrow to Kenji." |
 | 9 | Asha | open **Show event log** | "Every step is in a hash-chained event log: each event includes the hash of the one before, so history cannot be changed quietly." |
+
+### Part 1b: deal tools (pick one or two, about 2 minutes)
+
+On a locked deal, scroll to **Deal tools**:
+
+| Tool | Click | What to say |
+| --- | --- | --- |
+| Change request | Kenji: **Send change request** → Asha decides | "The AI labels it as a revision or new work. That is advice; the other person decides." |
+| Rulebook Check | **Check the contract against the law** | "Code checks the contract against the Japan Freelance Act rules and cites the article; the AI only explains." |
+| Deal Assistant | **Run the Deal Assistant** → **Waiting for your approval** card | "It finds overdue items and drafts reminders. Nothing is sent until the right person approves." |
+| Dispute | **Open a dispute** → **Build the Evidence Pack (AI)** → switch to **Admin** → **Refund the client** | "Every line of the pack cites the event log. Only an admin moves disputed money." |
 
 ### Part 2: AI Rescue (about 4 minutes)
 
