@@ -1,12 +1,11 @@
 import React, { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
+import { Input } from "@/components/reusables/input";
+import { Label } from "@/components/reusables/label";
+import { Switch } from "@/components/reusables/switch";
+import { Text } from "@/components/reusables/text";
+import { Textarea } from "@/components/reusables/textarea";
 import {
   Badge,
   Button,
@@ -18,17 +17,18 @@ import {
   Muted,
   Screen,
   StatTile,
-} from "../components/ui";
-import { useSession } from "../lib/session";
-import { api, ApiError } from "../lib/api";
-import { Currency, ProfileIn, ProfileOut } from "../lib/types";
+} from "@/components/ui";
+import { useSession } from "@/lib/session";
+import { api, ApiError } from "@/lib/api";
+import { Currency, ProfileIn, ProfileOut } from "@/lib/types";
 import {
   formatDate,
   formatMoney,
   fromMinorUnits,
   toMinorUnits,
-} from "../lib/format";
-import { SKILLS } from "../lib/skills";
+} from "@/lib/format";
+import { SKILLS } from "@/lib/skills";
+import { cn } from "@/lib/utils";
 
 interface ProfileFormErrors {
   headline?: string;
@@ -63,6 +63,15 @@ function parseLanguages(value: string): string[] {
     .split(",")
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
+}
+
+// Forward web aria-invalid while keeping TextInputProps strict in React Native 0.88 types.
+function ariaInvalid(
+  hasError: boolean
+): Partial<React.ComponentProps<typeof Input>> {
+  return (hasError
+    ? { "aria-invalid": true }
+    : {}) as unknown as Partial<React.ComponentProps<typeof Input>>;
 }
 
 export default function ProfileScreen() {
@@ -355,12 +364,12 @@ export default function ProfileScreen() {
               </View>
 
               {profile.trust.status === "new" && (
-                <Text className="text-sm text-slate-600">
+                <Text className="text-sm text-muted-foreground">
                   Fewer than two completed milestones, so no score yet.
                 </Text>
               )}
 
-              <View className="flex-row flex-wrap gap-3 pt-2 border-t border-slate-100">
+              <View className="flex-row flex-wrap gap-3 pt-2 border-t border-border">
                 <StatTile
                   label="Completed milestones"
                   value={profile.trust.completed_milestones}
@@ -398,16 +407,15 @@ export default function ProfileScreen() {
             </H2>
 
             {/* Headline */}
-            <View>
-              <View className="flex-row items-center justify-between mb-1">
-                <Text className="text-xs font-semibold text-slate-700">
-                  Headline
-                </Text>
-                <Text className="text-xs text-slate-500">
+            <View className="gap-1.5">
+              <View className="flex-row items-center justify-between gap-2">
+                <Label nativeID="profile-headline-label">Headline</Label>
+                <Text className="text-xs text-muted-foreground shrink-0">
                   {headline.trim().length}/120
                 </Text>
               </View>
-              <TextInput
+              <Input
+                aria-labelledby="profile-headline-label"
                 value={headline}
                 onChangeText={(val) => {
                   setHeadline(val);
@@ -415,21 +423,28 @@ export default function ProfileScreen() {
                 }}
                 placeholder="e.g. Full-stack React Native and FastAPI developer"
                 editable={!saving}
-                className="bg-white border border-slate-300 rounded-xl px-3 py-2.5 min-h-[44px] text-sm text-slate-900"
+                className={cn(
+                  "h-11 sm:h-11 rounded-xl",
+                  fieldErrors.headline && "border-destructive"
+                )}
+                {...ariaInvalid(Boolean(fieldErrors.headline))}
               />
               {fieldErrors.headline && (
-                <Text className="text-xs text-rose-700 mt-1">
+                <Text className="text-xs text-destructive">
                   {fieldErrors.headline}
                 </Text>
               )}
             </View>
 
             {/* Skills */}
-            <View>
-              <Text className="text-xs font-semibold text-slate-700 mb-1.5">
+            <View className="gap-1.5">
+              <Label nativeID="profile-skills-label">
                 Skills ({selectedSkills.length}/10 selected)
-              </Text>
-              <View className="flex-row flex-wrap gap-1.5">
+              </Label>
+              <View
+                aria-labelledby="profile-skills-label"
+                className="flex-row flex-wrap gap-1.5"
+              >
                 {SKILLS.map((skill) => {
                   const isSelected = selectedSkills.includes(skill);
                   return (
@@ -437,16 +452,20 @@ export default function ProfileScreen() {
                       key={skill}
                       onPress={() => handleToggleSkill(skill)}
                       disabled={saving}
-                      className={`px-2.5 py-1 rounded-full border ${
+                      className={cn(
+                        "min-h-11 justify-center px-3 rounded-full border",
                         isSelected
-                          ? "bg-indigo-600 border-indigo-600"
-                          : "bg-white border-slate-300 active:bg-slate-100"
-                      }`}
+                          ? "bg-primary border-primary"
+                          : "bg-card border-input active:bg-muted"
+                      )}
                     >
                       <Text
-                        className={`text-xs font-medium ${
-                          isSelected ? "text-white" : "text-slate-700"
-                        }`}
+                        className={cn(
+                          "text-xs font-medium",
+                          isSelected
+                            ? "text-primary-foreground"
+                            : "text-foreground"
+                        )}
                       >
                         {skill}
                       </Text>
@@ -455,18 +474,19 @@ export default function ProfileScreen() {
                 })}
               </View>
               {fieldErrors.skills && (
-                <Text className="text-xs text-rose-700 mt-1.5">
+                <Text className="text-xs text-destructive">
                   {fieldErrors.skills}
                 </Text>
               )}
             </View>
 
             {/* Languages */}
-            <View>
-              <Text className="text-xs font-semibold text-slate-700 mb-1">
+            <View className="gap-1.5">
+              <Label nativeID="profile-languages-label">
                 Languages (comma-separated, 1 to 5)
-              </Text>
-              <TextInput
+              </Label>
+              <Input
+                aria-labelledby="profile-languages-label"
                 value={languagesText}
                 onChangeText={(val) => {
                   setLanguagesText(val);
@@ -474,21 +494,26 @@ export default function ProfileScreen() {
                 }}
                 placeholder="e.g. English, Japanese"
                 editable={!saving}
-                className="bg-white border border-slate-300 rounded-xl px-3 py-2.5 min-h-[44px] text-sm text-slate-900"
+                className={cn(
+                  "h-11 sm:h-11 rounded-xl",
+                  fieldErrors.languages && "border-destructive"
+                )}
+                {...ariaInvalid(Boolean(fieldErrors.languages))}
               />
               {fieldErrors.languages && (
-                <Text className="text-xs text-rose-700 mt-1">
+                <Text className="text-xs text-destructive">
                   {fieldErrors.languages}
                 </Text>
               )}
             </View>
 
             {/* Currency */}
-            <View>
-              <Text className="text-xs font-semibold text-slate-700 mb-1.5">
-                Currency
-              </Text>
-              <View className="flex-row flex-wrap items-center gap-2">
+            <View className="gap-1.5">
+              <Label nativeID="profile-currency-label">Currency</Label>
+              <View
+                aria-labelledby="profile-currency-label"
+                className="flex-row flex-wrap items-center gap-2"
+              >
                 {CURRENCIES.map((curr) => {
                   const active = currency === curr;
                   return (
@@ -500,16 +525,20 @@ export default function ProfileScreen() {
                         clearFieldError("rateMax");
                       }}
                       disabled={saving}
-                      className={`px-3.5 py-1.5 rounded-full border ${
+                      className={cn(
+                        "min-h-11 justify-center px-4 rounded-full border",
                         active
-                          ? "bg-indigo-600 border-indigo-600"
-                          : "bg-white border-slate-300 active:bg-slate-100"
-                      }`}
+                          ? "bg-primary border-primary"
+                          : "bg-card border-input active:bg-muted"
+                      )}
                     >
                       <Text
-                        className={`text-xs font-semibold ${
-                          active ? "text-white" : "text-slate-700"
-                        }`}
+                        className={cn(
+                          "text-xs font-semibold",
+                          active
+                            ? "text-primary-foreground"
+                            : "text-foreground"
+                        )}
                       >
                         {curr}
                       </Text>
@@ -522,11 +551,12 @@ export default function ProfileScreen() {
             {/* Rate min and rate max */}
             <View className="gap-1.5">
               <View className="flex-col sm:flex-row gap-3">
-                <View className="w-full sm:flex-1 min-w-0">
-                  <Text className="text-xs font-semibold text-slate-700 mb-1">
+                <View className="w-full sm:flex-1 min-w-0 gap-1.5">
+                  <Label nativeID="profile-rate-min-label">
                     Rate min ({rateUnitHint})
-                  </Text>
-                  <TextInput
+                  </Label>
+                  <Input
+                    aria-labelledby="profile-rate-min-label"
                     value={rateMinText}
                     onChangeText={(val) => {
                       setRateMinText(val);
@@ -535,20 +565,25 @@ export default function ProfileScreen() {
                     placeholder={currency === "INR" ? "e.g. 1500" : "e.g. 3000"}
                     keyboardType="numeric"
                     editable={!saving}
-                    className="bg-white border border-slate-300 rounded-xl px-3 py-2.5 min-h-[44px] text-sm text-slate-900"
+                    className={cn(
+                      "h-11 sm:h-11 rounded-xl",
+                      fieldErrors.rateMin && "border-destructive"
+                    )}
+                    {...ariaInvalid(Boolean(fieldErrors.rateMin))}
                   />
                   {fieldErrors.rateMin && (
-                    <Text className="text-xs text-rose-700 mt-1">
+                    <Text className="text-xs text-destructive">
                       {fieldErrors.rateMin}
                     </Text>
                   )}
                 </View>
 
-                <View className="w-full sm:flex-1 min-w-0">
-                  <Text className="text-xs font-semibold text-slate-700 mb-1">
+                <View className="w-full sm:flex-1 min-w-0 gap-1.5">
+                  <Label nativeID="profile-rate-max-label">
                     Rate max ({rateUnitHint})
-                  </Text>
-                  <TextInput
+                  </Label>
+                  <Input
+                    aria-labelledby="profile-rate-max-label"
                     value={rateMaxText}
                     onChangeText={(val) => {
                       setRateMaxText(val);
@@ -557,10 +592,14 @@ export default function ProfileScreen() {
                     placeholder={currency === "INR" ? "e.g. 3000" : "e.g. 6000"}
                     keyboardType="numeric"
                     editable={!saving}
-                    className="bg-white border border-slate-300 rounded-xl px-3 py-2.5 min-h-[44px] text-sm text-slate-900"
+                    className={cn(
+                      "h-11 sm:h-11 rounded-xl",
+                      fieldErrors.rateMax && "border-destructive"
+                    )}
+                    {...ariaInvalid(Boolean(fieldErrors.rateMax))}
                   />
                   {fieldErrors.rateMax && (
-                    <Text className="text-xs text-rose-700 mt-1">
+                    <Text className="text-xs text-destructive">
                       {fieldErrors.rateMax}
                     </Text>
                   )}
@@ -580,11 +619,12 @@ export default function ProfileScreen() {
 
             {/* Available from & Hours per week */}
             <View className="flex-col sm:flex-row gap-3">
-              <View className="w-full sm:flex-1 min-w-0">
-                <Text className="text-xs font-semibold text-slate-700 mb-1">
+              <View className="w-full sm:flex-1 min-w-0 gap-1.5">
+                <Label nativeID="profile-available-from-label">
                   Available from (YYYY-MM-DD)
-                </Text>
-                <TextInput
+                </Label>
+                <Input
+                  aria-labelledby="profile-available-from-label"
                   value={availableFrom}
                   onChangeText={(val) => {
                     setAvailableFrom(val);
@@ -592,20 +632,25 @@ export default function ProfileScreen() {
                   }}
                   placeholder="2026-12-15"
                   editable={!saving}
-                  className="bg-white border border-slate-300 rounded-xl px-3 py-2.5 min-h-[44px] text-sm text-slate-900"
+                  className={cn(
+                    "h-11 sm:h-11 rounded-xl",
+                    fieldErrors.availableFrom && "border-destructive"
+                  )}
+                  {...ariaInvalid(Boolean(fieldErrors.availableFrom))}
                 />
                 {fieldErrors.availableFrom && (
-                  <Text className="text-xs text-rose-700 mt-1">
+                  <Text className="text-xs text-destructive">
                     {fieldErrors.availableFrom}
                   </Text>
                 )}
               </View>
 
-              <View className="w-full sm:flex-1 min-w-0">
-                <Text className="text-xs font-semibold text-slate-700 mb-1">
+              <View className="w-full sm:flex-1 min-w-0 gap-1.5">
+                <Label nativeID="profile-hours-per-week-label">
                   Hours per week (1–60)
-                </Text>
-                <TextInput
+                </Label>
+                <Input
+                  aria-labelledby="profile-hours-per-week-label"
                   value={hoursPerWeekText}
                   onChangeText={(val) => {
                     setHoursPerWeekText(val);
@@ -614,10 +659,14 @@ export default function ProfileScreen() {
                   placeholder="e.g. 25"
                   keyboardType="numeric"
                   editable={!saving}
-                  className="bg-white border border-slate-300 rounded-xl px-3 py-2.5 min-h-[44px] text-sm text-slate-900"
+                  className={cn(
+                    "h-11 sm:h-11 rounded-xl",
+                    fieldErrors.hoursPerWeek && "border-destructive"
+                  )}
+                  {...ariaInvalid(Boolean(fieldErrors.hoursPerWeek))}
                 />
                 {fieldErrors.hoursPerWeek && (
-                  <Text className="text-xs text-rose-700 mt-1">
+                  <Text className="text-xs text-destructive">
                     {fieldErrors.hoursPerWeek}
                   </Text>
                 )}
@@ -625,16 +674,15 @@ export default function ProfileScreen() {
             </View>
 
             {/* Bio */}
-            <View>
-              <View className="flex-row items-center justify-between mb-1">
-                <Text className="text-xs font-semibold text-slate-700">
-                  Bio (optional)
-                </Text>
-                <Text className="text-xs text-slate-500">
+            <View className="gap-1.5">
+              <View className="flex-row items-center justify-between gap-2">
+                <Label nativeID="profile-bio-label">Bio (optional)</Label>
+                <Text className="text-xs text-muted-foreground shrink-0">
                   {bio.length}/1000
                 </Text>
               </View>
-              <TextInput
+              <Textarea
+                aria-labelledby="profile-bio-label"
                 value={bio}
                 onChangeText={(val) => {
                   setBio(val);
@@ -645,62 +693,52 @@ export default function ProfileScreen() {
                 numberOfLines={4}
                 textAlignVertical="top"
                 editable={!saving}
-                className="bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 min-h-[96px]"
+                className={cn(
+                  "rounded-xl min-h-[96px] bg-background",
+                  fieldErrors.bio && "border-destructive"
+                )}
+                {...ariaInvalid(Boolean(fieldErrors.bio))}
               />
               {fieldErrors.bio && (
-                <Text className="text-xs text-rose-700 mt-1">
+                <Text className="text-xs text-destructive">
                   {fieldErrors.bio}
                 </Text>
               )}
             </View>
 
             {/* Open to rescue invites */}
-            <View>
-              <Text className="text-xs font-semibold text-slate-700 mb-1.5">
-                Open to rescue invites
-              </Text>
-              <View className="flex-row flex-wrap items-center gap-2">
-                <Pressable
-                  onPress={() => setOpenToRescue(true)}
+            <View className="flex-row items-center justify-between gap-3 min-h-11 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5">
+              <View className="flex-1 min-w-0">
+                <Label
+                  nativeID="profile-open-to-rescue-label"
                   disabled={saving}
-                  className={`px-3.5 py-1.5 rounded-full border ${
-                    openToRescue
-                      ? "bg-indigo-600 border-indigo-600"
-                      : "bg-white border-slate-300 active:bg-slate-100"
-                  }`}
+                  onPress={() => {
+                    if (!saving) {
+                      setOpenToRescue((prev) => !prev);
+                    }
+                  }}
                 >
-                  <Text
-                    className={`text-xs font-semibold ${
-                      openToRescue ? "text-white" : "text-slate-700"
-                    }`}
-                  >
-                    Yes
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => setOpenToRescue(false)}
+                  Open to rescue invites
+                </Label>
+              </View>
+              <View className="flex-row items-center gap-2.5 shrink-0">
+                <Text className="text-sm font-medium text-muted-foreground">
+                  {openToRescue ? "Yes" : "No"}
+                </Text>
+                <Switch
+                  aria-labelledby="profile-open-to-rescue-label"
+                  checked={openToRescue}
+                  onCheckedChange={setOpenToRescue}
                   disabled={saving}
-                  className={`px-3.5 py-1.5 rounded-full border ${
-                    !openToRescue
-                      ? "bg-indigo-600 border-indigo-600"
-                      : "bg-white border-slate-300 active:bg-slate-100"
-                  }`}
-                >
-                  <Text
-                    className={`text-xs font-semibold ${
-                      !openToRescue ? "text-white" : "text-slate-700"
-                    }`}
-                  >
-                    No
-                  </Text>
-                </Pressable>
+                  hitSlop={12}
+                />
               </View>
             </View>
 
             {saving && (
-              <View className="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex-row items-center gap-3">
+              <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
                 <ActivityIndicator size="small" color="#4f46e5" />
-                <Text className="text-sm font-medium text-indigo-900 flex-1">
+                <Text className="text-sm font-medium text-accent-foreground flex-1 min-w-0">
                   Saving… the local AI updates your matching profile (up to 30
                   seconds).
                 </Text>
@@ -708,8 +746,8 @@ export default function ProfileScreen() {
             )}
 
             {savedAt && (
-              <View className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
-                <Text className="text-sm font-semibold text-emerald-800">
+              <View className="bg-success/10 border border-success/30 rounded-xl p-3.5">
+                <Text className="text-sm font-semibold text-success">
                   Saved · Updated {formatDate(savedAt)}
                 </Text>
               </View>

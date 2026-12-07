@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
+import { Text } from "@/components/reusables/text";
 import {
   Badge,
   Button,
@@ -13,17 +14,19 @@ import {
   Loading,
   Muted,
   Screen,
+  Separator,
   StatTile,
-} from "../components/ui";
-import { Icon } from "../components/icon";
-import { useSession } from "../lib/session";
-import { api, ApiError } from "../lib/api";
+} from "@/components/ui";
+import { Icon } from "@/components/icon";
+import { useSession } from "@/lib/session";
+import { api, ApiError } from "@/lib/api";
 import {
   MyRescueInviteOut,
   parsePrivateBrief,
   parseRevealed,
-} from "../lib/types";
-import { formatDate, formatMoney } from "../lib/format";
+} from "@/lib/types";
+import { formatDate, formatMoney } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export default function InvitesScreen() {
   const router = useRouter();
@@ -134,14 +137,14 @@ export default function InvitesScreen() {
       ) : invites && invites.length === 0 ? (
         <Card>
           <EmptyState icon="invites" title="No rescue invites yet">
-            <Text className="text-sm text-slate-600 text-center leading-5">
+            <Text className="text-sm text-muted-foreground text-center leading-5">
               Rescue invites go to other freelancers that FreelanceGuard matched
               when a client starts a rescue. They are not sent to the client or
               to the freelancer who went silent.
             </Text>
 
-            <View className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 w-full gap-2 mt-1">
-              <Text className="text-sm font-semibold text-slate-800">
+            <View className="bg-muted border border-border rounded-xl p-3.5 w-full gap-2 mt-1">
+              <Text className="text-sm font-semibold text-foreground">
                 How to see one in the demo
               </Text>
               <View className="gap-1.5">
@@ -152,10 +155,10 @@ export default function InvitesScreen() {
                   "Under Invites sent, tap Demo: open as this freelancer. Their invite shows here.",
                 ].map((step, index) => (
                   <View key={index} className="flex-row items-start gap-2">
-                    <Text className="text-sm font-semibold text-slate-500 shrink-0">
+                    <Text className="text-sm font-semibold text-muted-foreground shrink-0">
                       {index + 1}.
                     </Text>
-                    <Text className="text-sm text-slate-600 flex-1 min-w-0">
+                    <Text className="text-sm text-muted-foreground flex-1 min-w-0">
                       {step}
                     </Text>
                   </View>
@@ -192,7 +195,7 @@ export default function InvitesScreen() {
                 {/* Header */}
                 <View className="flex-row items-start justify-between gap-3 flex-wrap">
                   <View className="flex-row items-start gap-3 flex-1 min-w-[200px]">
-                    <View className="w-10 h-10 rounded-xl bg-rose-50 items-center justify-center shrink-0">
+                    <View className="w-10 h-10 rounded-xl bg-destructive/10 items-center justify-center shrink-0">
                       <Icon name="rescue" size={20} color="#e11d48" />
                     </View>
                     <View className="flex-1 min-w-0">
@@ -202,7 +205,7 @@ export default function InvitesScreen() {
                       </View>
                       <View className="flex-row items-center gap-1.5 min-w-0">
                         <Icon name="clock" size={14} color="#64748b" />
-                        <Text className="text-xs text-slate-500 flex-1 min-w-0">
+                        <Text className="text-xs text-muted-foreground flex-1 min-w-0">
                           Answer by {formatDate(inv.expires_at)}
                         </Text>
                       </View>
@@ -212,11 +215,12 @@ export default function InvitesScreen() {
                   {/* Redaction badge */}
                   {brief && (
                     <View
-                      className={`flex-row items-center gap-1.5 px-2.5 py-1 rounded-full border self-start max-w-full ${
+                      className={cn(
+                        "flex-row items-center gap-1.5 px-2.5 py-1 rounded-full border self-start max-w-full",
                         brief.redaction === "ai"
                           ? "bg-purple-50 border-purple-200"
-                          : "bg-slate-100 border-slate-200"
-                      }`}
+                          : "bg-muted border-border"
+                      )}
                     >
                       <Icon
                         name="shield"
@@ -226,11 +230,12 @@ export default function InvitesScreen() {
                         }
                       />
                       <Text
-                        className={`text-xs font-semibold flex-shrink ${
+                        className={cn(
+                          "text-xs font-semibold flex-shrink",
                           brief.redaction === "ai"
                             ? "text-purple-700"
-                            : "text-slate-700"
-                        }`}
+                            : "text-foreground"
+                        )}
                       >
                         {brief.redaction === "ai"
                           ? "Private brief · redacted by local AI"
@@ -242,11 +247,11 @@ export default function InvitesScreen() {
 
                 {/* Revealed banner (after accepting) */}
                 {revealed && (
-                  <View className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex-row items-start gap-2.5">
+                  <View className="bg-success/10 border border-success/30 rounded-xl p-3.5 flex-row items-start gap-2.5">
                     <View className="pt-0.5 shrink-0">
                       <Icon name="verified" size={18} color="#059669" />
                     </View>
-                    <Text className="text-sm font-semibold text-emerald-800 flex-1 min-w-0">
+                    <Text className="text-sm font-semibold text-success flex-1 min-w-0">
                       Now visible to you: client {revealed.client_display_name},
                       project {revealed.deal_title}
                     </Text>
@@ -255,16 +260,17 @@ export default function InvitesScreen() {
 
                 {brief && (
                   <View className="gap-4">
+                    <Separator />
                     {/* Skills, Budget, Deadline */}
-                    <View className="py-3 border-t border-b border-slate-100 gap-3">
+                    <View className="gap-3">
                       {brief.skills.length > 0 && (
                         <View className="flex-row flex-wrap gap-1.5">
                           {brief.skills.map((skill) => (
                             <View
                               key={skill}
-                              className="bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full"
+                              className="bg-accent border border-primary/20 px-2.5 py-0.5 rounded-full"
                             >
-                              <Text className="text-xs font-medium text-indigo-700">
+                              <Text className="text-xs font-medium text-accent-foreground">
                                 {skill}
                               </Text>
                             </View>
@@ -291,23 +297,24 @@ export default function InvitesScreen() {
                         ) : null}
                       </View>
                     </View>
+                    <Separator />
 
                     {/* The work */}
                     <View className="gap-2">
-                      <Text className="text-sm font-bold text-slate-900">
+                      <Text className="text-sm font-bold text-foreground">
                         The work
                       </Text>
                       {brief.milestones.map((m) => (
                         <View
                           key={m.position}
-                          className="bg-slate-50 border border-slate-200 rounded-xl p-3 gap-1.5"
+                          className="bg-muted border border-border rounded-xl p-3 gap-1.5"
                         >
                           <View className="flex-row items-center justify-between gap-2 flex-wrap">
-                            <Text className="text-sm font-bold text-slate-900 flex-1 min-w-[160px]">
+                            <Text className="text-sm font-bold text-foreground flex-1 min-w-[160px]">
                               Milestone {m.position}: {m.title}
                             </Text>
-                            <View className="bg-slate-200 px-2.5 py-0.5 rounded-full shrink-0">
-                              <Text className="text-xs font-medium text-slate-700">
+                            <View className="bg-card border border-border px-2.5 py-0.5 rounded-full shrink-0">
+                              <Text className="text-xs font-medium text-foreground">
                                 {m.status}
                               </Text>
                             </View>
@@ -320,7 +327,7 @@ export default function InvitesScreen() {
                               <View className="pt-0.5 shrink-0">
                                 <Icon name="check" size={14} color="#059669" />
                               </View>
-                              <Text className="text-xs text-slate-600 flex-1 min-w-0 leading-4">
+                              <Text className="text-xs text-muted-foreground flex-1 min-w-0 leading-4">
                                 {bullet}
                               </Text>
                             </View>
@@ -330,11 +337,11 @@ export default function InvitesScreen() {
                     </View>
 
                     {/* Already done */}
-                    <View className="bg-slate-50 border border-slate-100 rounded-xl p-3">
-                      <Text className="text-xs font-bold text-slate-800 mb-0.5">
+                    <View className="bg-muted border border-border rounded-xl p-3">
+                      <Text className="text-xs font-bold text-foreground mb-0.5">
                         Already done
                       </Text>
-                      <Text className="text-xs text-slate-600">
+                      <Text className="text-xs text-muted-foreground">
                         {brief.delivered.paid_milestones} milestone(s) paid;{" "}
                         {brief.delivered.files_after_confirm} file(s) shared
                         after confirmation
@@ -343,12 +350,12 @@ export default function InvitesScreen() {
 
                     {/* Summary lines if any */}
                     {brief.summary.length > 0 && (
-                      <View className="bg-slate-50 border border-slate-100 rounded-xl p-3 gap-1">
-                        <Text className="text-xs font-bold text-slate-800 mb-0.5">
+                      <View className="bg-muted border border-border rounded-xl p-3 gap-1">
+                        <Text className="text-xs font-bold text-foreground mb-0.5">
                           Summary
                         </Text>
                         {brief.summary.map((line, idx) => (
-                          <Text key={idx} className="text-xs text-slate-600">
+                          <Text key={idx} className="text-xs text-muted-foreground">
                             • {line}
                           </Text>
                         ))}
@@ -357,7 +364,7 @@ export default function InvitesScreen() {
 
                     {/* Note */}
                     {brief.note ? (
-                      <Text className="text-xs text-slate-500 italic">
+                      <Text className="text-xs text-muted-foreground italic">
                         {brief.note}
                       </Text>
                     ) : null}
@@ -366,34 +373,37 @@ export default function InvitesScreen() {
 
                 {/* Actions */}
                 {inv.status === "invited" && (
-                  <View className="flex-row items-center gap-2 pt-3 border-t border-slate-100">
-                    <Button
-                      variant="primary"
-                      icon="check"
-                      onPress={() => handleAnswer(inv.id, true)}
-                      loading={answeringId === inv.id}
-                      disabled={answeringId !== null}
-                      title="Accept"
-                      className="flex-1"
-                    />
-                    <Button
-                      variant="secondary"
-                      icon="close"
-                      onPress={() => handleAnswer(inv.id, false)}
-                      loading={answeringId === inv.id}
-                      disabled={answeringId !== null}
-                      title="Decline"
-                      className="flex-1"
-                    />
-                  </View>
+                  <>
+                    <Separator />
+                    <View className="flex-row items-center gap-2">
+                      <Button
+                        variant="primary"
+                        icon="check"
+                        onPress={() => handleAnswer(inv.id, true)}
+                        loading={answeringId === inv.id}
+                        disabled={answeringId !== null}
+                        title="Accept"
+                        className="flex-1"
+                      />
+                      <Button
+                        variant="secondary"
+                        icon="close"
+                        onPress={() => handleAnswer(inv.id, false)}
+                        loading={answeringId === inv.id}
+                        disabled={answeringId !== null}
+                        title="Decline"
+                        className="flex-1"
+                      />
+                    </View>
+                  </>
                 )}
 
                 {inv.status === "accepted" && (
-                  <View className="bg-emerald-50 border border-emerald-100 rounded-xl p-3 mt-1 flex-row items-start gap-2">
+                  <View className="bg-success/10 border border-success/20 rounded-xl p-3 mt-1 flex-row items-start gap-2">
                     <View className="pt-0.5 shrink-0">
                       <Icon name="verified" size={16} color="#059669" />
                     </View>
-                    <Text className="text-xs font-medium text-emerald-800 flex-1 min-w-0">
+                    <Text className="text-xs font-medium text-success flex-1 min-w-0">
                       Accepted. The client now confirms. Then you get the new
                       contract and the handover.
                     </Text>

@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
+import { Text } from "@/components/reusables/text";
 import {
   Badge,
   Button,
@@ -9,25 +10,27 @@ import {
   H1,
   Loading,
   Muted,
+  Progress,
   Screen,
   SectionTitle,
   StatTile,
-} from "../components/ui";
-import { api, ApiError } from "../lib/api";
-import { formatMoney } from "../lib/format";
-import { useSession } from "../lib/session";
+} from "@/components/ui";
+import { api, ApiError } from "@/lib/api";
+import { formatMoney } from "@/lib/format";
+import { useSession } from "@/lib/session";
 import {
   CurrencySummary,
   DEAL_STATUSES,
   MILESTONE_STATUSES,
   summarize,
-} from "../lib/summary";
+} from "@/lib/summary";
 import {
   DealDetailOut,
   DealStatus,
   MilestoneStatus,
   ProfileOut,
-} from "../lib/types";
+} from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const DEAL_STATUS_LABEL: Record<DealStatus, string> = {
   draft: "Draft",
@@ -37,10 +40,10 @@ const DEAL_STATUS_LABEL: Record<DealStatus, string> = {
 };
 
 const DEAL_STATUS_BAR: Record<DealStatus, string> = {
-  draft: "bg-slate-400",
-  locked: "bg-indigo-500",
-  completed: "bg-emerald-500",
-  cancelled: "bg-slate-400",
+  draft: "bg-muted-foreground",
+  locked: "bg-primary",
+  completed: "bg-success",
+  cancelled: "bg-muted-foreground",
 };
 
 const MILESTONE_STATUS_LABEL: Record<MilestoneStatus, string> = {
@@ -56,15 +59,15 @@ const MILESTONE_STATUS_LABEL: Record<MilestoneStatus, string> = {
 };
 
 const MILESTONE_STATUS_BAR: Record<MilestoneStatus, string> = {
-  draft: "bg-slate-400",
-  funded: "bg-indigo-500",
-  submitted: "bg-amber-500",
-  revision: "bg-amber-500",
-  paid: "bg-emerald-500",
-  disputed: "bg-rose-500",
-  ghosted: "bg-rose-500",
-  refunded: "bg-slate-400",
-  transferred: "bg-slate-400",
+  draft: "bg-muted-foreground",
+  funded: "bg-primary",
+  submitted: "bg-warning",
+  revision: "bg-warning",
+  paid: "bg-success",
+  disputed: "bg-destructive",
+  ghosted: "bg-destructive",
+  refunded: "bg-muted-foreground",
+  transferred: "bg-muted-foreground",
 };
 
 function BarRow({
@@ -86,22 +89,21 @@ function BarRow({
   return (
     <View className="gap-1">
       <View className="flex-row items-center justify-between gap-2">
-        <Text className="text-xs font-medium text-slate-700 flex-1 min-w-0">
+        <Text className="text-xs font-medium text-foreground flex-1 min-w-0">
           {label}
         </Text>
         <Text
-          className="text-xs font-semibold text-slate-900 shrink-0"
+          className="text-xs font-semibold text-foreground shrink-0"
           style={{ fontVariant: ["tabular-nums"] }}
         >
           {count}
         </Text>
       </View>
-      <View className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-        <View
-          className={`h-2 rounded-full ${barClass}`}
-          style={{ width: `${percent}%` }}
-        />
-      </View>
+      <Progress
+        value={percent}
+        className="bg-muted"
+        indicatorClassName={barClass}
+      />
     </View>
   );
 }
@@ -166,22 +168,22 @@ function CurrencySection({ summary }: { summary: CurrencySummary }) {
       <Card className="gap-4">
         <SectionTitle title="Deals" icon="work" />
 
-        <View className="flex-row flex-wrap gap-4 pb-3 border-b border-slate-100">
+        <View className="flex-row flex-wrap gap-4 pb-3 border-b border-border">
           <View className="min-w-[80px] flex-1">
             <Muted className="text-xs">Total</Muted>
-            <Text className="text-base font-bold text-slate-900 mt-0.5">
+            <Text className="text-base font-bold text-foreground mt-0.5">
               {summary.dealCount}
             </Text>
           </View>
           <View className="min-w-[80px] flex-1">
             <Muted className="text-xs">As client</Muted>
-            <Text className="text-base font-bold text-slate-900 mt-0.5">
+            <Text className="text-base font-bold text-foreground mt-0.5">
               {summary.asClient}
             </Text>
           </View>
           <View className="min-w-[80px] flex-1">
             <Muted className="text-xs">As freelancer</Muted>
-            <Text className="text-base font-bold text-slate-900 mt-0.5">
+            <Text className="text-base font-bold text-foreground mt-0.5">
               {summary.asFreelancer}
             </Text>
           </View>
@@ -203,13 +205,16 @@ function CurrencySection({ summary }: { summary: CurrencySummary }) {
       <Card className="gap-4">
         <SectionTitle title="Milestones by status" icon="summary" />
 
-        <View className="flex-row flex-wrap gap-4 pb-3 border-b border-slate-100">
+        <View className="flex-row flex-wrap gap-4 pb-3 border-b border-border">
           <View className="min-w-[110px] flex-1">
             <Muted className="text-xs">Open disputes</Muted>
             <Text
-              className={`text-base font-bold mt-0.5 ${
-                summary.openDisputes > 0 ? "text-rose-700" : "text-slate-900"
-              }`}
+              className={cn(
+                "text-base font-bold mt-0.5",
+                summary.openDisputes > 0
+                  ? "text-destructive"
+                  : "text-foreground"
+              )}
             >
               {summary.openDisputes}
             </Text>
@@ -217,11 +222,12 @@ function CurrencySection({ summary }: { summary: CurrencySummary }) {
           <View className="min-w-[110px] flex-1">
             <Muted className="text-xs">Ghosted milestones</Muted>
             <Text
-              className={`text-base font-bold mt-0.5 ${
+              className={cn(
+                "text-base font-bold mt-0.5",
                 summary.ghostedMilestones > 0
-                  ? "text-rose-700"
-                  : "text-slate-900"
-              }`}
+                  ? "text-destructive"
+                  : "text-foreground"
+              )}
             >
               {summary.ghostedMilestones}
             </Text>
@@ -372,7 +378,7 @@ export default function SummaryScreen() {
         <View className="gap-6">
           {summaries.length === 0 ? (
             <Card className="items-center py-10 gap-2">
-              <Text className="text-base text-slate-600 font-medium">
+              <Text className="text-base text-muted-foreground font-medium">
                 No deals yet.
               </Text>
               <Muted>
@@ -401,21 +407,21 @@ export default function SummaryScreen() {
 
               {(profile.trust.status === "new" ||
                 profile.trust.completed_milestones < 2) && (
-                <Text className="text-sm text-slate-600">
+                <Text className="text-sm text-muted-foreground">
                   Fewer than two completed milestones, so no score yet.
                 </Text>
               )}
 
-              <View className="flex-row flex-wrap gap-4 pt-2 border-t border-slate-100">
+              <View className="flex-row flex-wrap gap-4 pt-2 border-t border-border">
                 <View className="min-w-[120px] flex-1">
                   <Muted>Completed milestones</Muted>
-                  <Text className="text-base font-bold text-slate-900 mt-0.5">
+                  <Text className="text-base font-bold text-foreground mt-0.5">
                     {profile.trust.completed_milestones}
                   </Text>
                 </View>
                 <View className="min-w-[120px] flex-1">
                   <Muted>On time</Muted>
-                  <Text className="text-base font-bold text-slate-900 mt-0.5">
+                  <Text className="text-base font-bold text-foreground mt-0.5">
                     {profile.trust.on_time_percent !== null
                       ? `${profile.trust.on_time_percent}%`
                       : "—"}
@@ -423,7 +429,7 @@ export default function SummaryScreen() {
                 </View>
                 <View className="min-w-[120px] flex-1">
                   <Muted>Deals abandoned</Muted>
-                  <Text className="text-base font-bold text-slate-900 mt-0.5">
+                  <Text className="text-base font-bold text-foreground mt-0.5">
                     {profile.trust.deals_abandoned}
                   </Text>
                 </View>

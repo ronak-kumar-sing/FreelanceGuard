@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
+import { Text } from "@/components/reusables/text";
 import {
   ActionTile,
   Badge,
@@ -10,17 +11,18 @@ import {
   ErrorBox,
   H1,
   IconButton,
-  Loading,
   Muted,
   Screen,
   SectionTitle,
-} from "../components/ui";
-import { Icon } from "../components/icon";
-import { useSession } from "../lib/session";
-import { api, ApiError } from "../lib/api";
-import { DealDetailOut } from "../lib/types";
-import { formatMoney } from "../lib/format";
-import { pendingActions } from "../lib/activity";
+  Separator,
+  Skeleton,
+} from "@/components/ui";
+import { Icon } from "@/components/icon";
+import { useSession } from "@/lib/session";
+import { api, ApiError } from "@/lib/api";
+import { DealDetailOut } from "@/lib/types";
+import { formatMoney } from "@/lib/format";
+import { pendingActions } from "@/lib/activity";
 
 export default function DealsListScreen() {
   const { user } = useSession();
@@ -178,7 +180,7 @@ export default function DealsListScreen() {
         right={
           deals ? (
             <Text
-              className="text-xs font-semibold text-slate-500"
+              className="text-xs font-semibold text-muted-foreground"
               style={{ fontVariant: ["tabular-nums"] }}
             >
               {deals.length}
@@ -188,7 +190,11 @@ export default function DealsListScreen() {
       />
 
       {loading && !deals ? (
-        <Loading message="Loading deals..." />
+        <View className="gap-3">
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
+        </View>
       ) : deals && deals.length === 0 ? (
         <Card>
           <EmptyState icon="work" title="No deals yet">
@@ -236,13 +242,13 @@ export default function DealsListScreen() {
               >
                 <View className="flex-row items-start justify-between gap-3 mb-2">
                   <View className="flex-row items-start gap-3 flex-1 min-w-0">
-                    <View className="w-10 h-10 rounded-xl bg-indigo-50 items-center justify-center shrink-0">
+                    <View className="w-10 h-10 rounded-xl bg-accent items-center justify-center shrink-0">
                       <Icon name="work" size={20} color="#4f46e5" />
                     </View>
                     <View className="flex-1 min-w-0">
                       <Text
                         numberOfLines={2}
-                        className="text-base font-bold text-slate-900 mb-1"
+                        className="text-base font-bold text-foreground mb-1"
                       >
                         {deal.title}
                       </Text>
@@ -253,9 +259,10 @@ export default function DealsListScreen() {
                   </View>
                   <Badge status={deal.status} className="shrink-0" />
                 </View>
-                <View className="flex-row items-center justify-between gap-2 pt-3 border-t border-slate-100 mt-1">
+                <Separator className="mt-1 mb-3" />
+                <View className="flex-row items-center justify-between gap-2">
                   <Text
-                    className="text-sm font-bold text-slate-900 shrink-0"
+                    className="text-sm font-bold text-foreground shrink-0"
                     style={{ fontVariant: ["tabular-nums"] }}
                   >
                     {formatMoney(deal.total_price, deal.currency)}
@@ -263,7 +270,7 @@ export default function DealsListScreen() {
                   <View className="flex-row items-center justify-end gap-2 flex-1 min-w-0">
                     <View className="flex-row items-center gap-1 min-w-0 shrink">
                       <Icon name="people" size={14} color="#64748b" />
-                      <Text className="text-xs font-medium text-slate-500 shrink">
+                      <Text className="text-xs font-medium text-muted-foreground shrink">
                         {roleText}
                       </Text>
                     </View>

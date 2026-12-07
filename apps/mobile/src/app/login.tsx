@@ -1,10 +1,14 @@
 import React, { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Link, useRouter } from "expo-router";
-import { Button, Card, ErrorBox, H1, H2, Screen } from "../components/ui";
-import { ApiError } from "../lib/api";
-import { formatDemoUserLabel } from "../lib/demo-users";
-import { useSession } from "../lib/session";
+import { Input } from "@/components/reusables/input";
+import { Label } from "@/components/reusables/label";
+import { Text } from "@/components/reusables/text";
+import { Button, Card, ErrorBox, H1, H2, Screen } from "@/components/ui";
+import { ApiError } from "@/lib/api";
+import { formatDemoUserLabel } from "@/lib/demo-users";
+import { useSession } from "@/lib/session";
+import { cn } from "@/lib/utils";
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -79,11 +83,10 @@ export default function LoginScreen() {
       </View>
 
       <Card className="mb-6 gap-4">
-        <View>
-          <Text className="text-xs font-semibold text-slate-700 mb-1">
-            Email
-          </Text>
-          <TextInput
+        <View className="gap-1.5">
+          <Label nativeID="login-email-label">Email</Label>
+          <Input
+            aria-labelledby="login-email-label"
             value={email}
             onChangeText={setEmail}
             placeholder="you@example.com"
@@ -93,15 +96,14 @@ export default function LoginScreen() {
             autoComplete="email"
             textContentType="emailAddress"
             editable={!isBusy}
-            className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
+            className={cn("h-11 sm:h-11 rounded-xl")}
           />
         </View>
 
-        <View>
-          <Text className="text-xs font-semibold text-slate-700 mb-1">
-            Password
-          </Text>
-          <TextInput
+        <View className="gap-1.5">
+          <Label nativeID="login-password-label">Password</Label>
+          <Input
+            aria-labelledby="login-password-label"
             value={password}
             onChangeText={setPassword}
             placeholder="Password"
@@ -114,7 +116,7 @@ export default function LoginScreen() {
             onSubmitEditing={() => {
               void handleLogin();
             }}
-            className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
+            className={cn("h-11 sm:h-11 rounded-xl")}
           />
         </View>
 
@@ -130,10 +132,13 @@ export default function LoginScreen() {
           title="Log in"
         />
 
-        <View className="pt-2 border-t border-slate-100 items-center">
+        <View className="pt-2 border-t border-border items-center">
           <Link href="/signup" asChild>
-            <Pressable disabled={isBusy}>
-              <Text className="text-sm font-semibold text-indigo-600">
+            <Pressable
+              disabled={isBusy}
+              className="min-h-11 justify-center px-3 active:opacity-75"
+            >
+              <Text className="text-sm font-semibold text-primary">
                 New here? Create an account
               </Text>
             </Pressable>

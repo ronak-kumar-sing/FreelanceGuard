@@ -1,3 +1,34 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* React Native Reusables theme (HSL values without hsl()).
+   FreelanceGuard brand: indigo for actions, slate for text and borders. */
+@layer base {
+  :root {
+    --background: 210 40% 98%; /* slate-50 */
+    --foreground: 222.2 47.4% 11.2%; /* slate-900 */
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 47.4% 11.2%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 47.4% 11.2%;
+    --primary: 243 75.4% 58.6%; /* indigo-600 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96.1%; /* slate-100 */
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%; /* slate-100 */
+    --muted-foreground: 215.4 16.3% 46.9%; /* slate-500 */
+    --accent: 226 100% 96.7%; /* indigo-50 */
+    --accent-foreground: 243.4 54.5% 51.4%; /* indigo-700 */
+    --destructive: 346.8 77.2% 49.8%; /* rose-600 */
+    --destructive-foreground: 0 0% 100%;
+    --success: 161.4 93.5% 30.4%; /* emerald-700 */
+    --success-foreground: 0 0% 100%;
+    --warning: 32.1 94.6% 43.7%; /* amber-600 */
+    --warning-foreground: 0 0% 100%;
+    --border: 214.3 31.8% 91.4%; /* slate-200 */
+    --input: 212.7 26.8% 83.9%; /* slate-300 */
+    --ring: 238.7 83.5% 66.7%; /* indigo-500 */
+    --radius: 0.75rem;
+  }
+}

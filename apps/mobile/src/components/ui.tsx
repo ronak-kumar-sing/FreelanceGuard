@@ -1,26 +1,35 @@
 import React from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
+import { Badge as UIBadge } from "@/components/reusables/badge";
+import { Button as UIButton } from "@/components/reusables/button";
+import { Card as UICard } from "@/components/reusables/card";
+import { Text as UIText } from "@/components/reusables/text";
+import { cn } from "@/lib/utils";
 import { Icon, type IconName } from "./icon";
+
+export { Avatar, AvatarFallback } from "@/components/reusables/avatar";
+export { Input } from "@/components/reusables/input";
+export { Label } from "@/components/reusables/label";
+export { Progress } from "@/components/reusables/progress";
+export { Separator } from "@/components/reusables/separator";
+export { Skeleton } from "@/components/reusables/skeleton";
+export { Switch } from "@/components/reusables/switch";
+export { Text as UIText } from "@/components/reusables/text";
+export { Textarea } from "@/components/reusables/textarea";
 
 export function Screen({
   children,
-  className = "",
+  className,
 }: {
   children: React.ReactNode;
   className?: string;
 }) {
   return (
     <ScrollView
-      className="flex-1 bg-slate-50"
+      className="flex-1 bg-background"
       contentContainerClassName="items-center px-4 pt-4 sm:px-6 sm:pt-6"
     >
-      <View className={`w-full max-w-[960px] pb-12 ${className}`}>
+      <View className={cn("w-full max-w-[960px] pb-12", className)}>
         {children}
       </View>
     </ScrollView>
@@ -29,146 +38,166 @@ export function Screen({
 
 export function Card({
   children,
-  className = "",
+  className,
   onPress,
 }: {
   children: React.ReactNode;
   className?: string;
   onPress?: () => void;
 }) {
+  const card = (
+    <UICard className={cn("gap-0 py-0 p-4 sm:p-5 rounded-2xl", className)}>
+      {children}
+    </UICard>
+  );
+
   if (onPress) {
     return (
-      <Pressable
-        onPress={onPress}
-        className={`bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm active:bg-slate-50 ${className}`}
-      >
-        {children}
+      <Pressable onPress={onPress} className="active:opacity-90">
+        {card}
       </Pressable>
     );
   }
 
-  return (
-    <View
-      className={`bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm ${className}`}
-    >
-      {children}
-    </View>
-  );
+  return card;
 }
 
 export function H1({
   children,
-  className = "",
+  className,
 }: {
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <Text className={`text-2xl font-bold text-slate-900 ${className}`}>
+    <UIText
+      role="heading"
+      className={cn("text-2xl font-bold text-foreground", className)}
+    >
       {children}
-    </Text>
+    </UIText>
   );
 }
 
 export function H2({
   children,
-  className = "",
+  className,
 }: {
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <Text className={`text-lg font-semibold text-slate-900 ${className}`}>
+    <UIText className={cn("text-lg font-semibold text-foreground", className)}>
       {children}
-    </Text>
+    </UIText>
   );
 }
 
 export function Muted({
   children,
-  className = "",
+  className,
 }: {
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <Text className={`text-sm text-slate-500 ${className}`}>{children}</Text>
+    <UIText
+      variant="muted"
+      className={cn("text-muted-foreground", className)}
+    >
+      {children}
+    </UIText>
   );
 }
+
+const BADGE_INDIGO = {
+  container: "bg-indigo-50 border-indigo-200",
+  text: "text-indigo-700",
+};
+const BADGE_AMBER = {
+  container: "bg-amber-50 border-amber-200",
+  text: "text-amber-700",
+};
+const BADGE_EMERALD = {
+  container: "bg-emerald-50 border-emerald-200",
+  text: "text-emerald-700",
+};
+const BADGE_ROSE = {
+  container: "bg-rose-50 border-rose-200",
+  text: "text-rose-700",
+};
+const BADGE_MUTED = {
+  container: "bg-slate-100 border-slate-200",
+  text: "text-slate-600",
+};
+const BADGE_DEFAULT = {
+  container: "bg-slate-100 border-slate-200",
+  text: "text-slate-700",
+};
+
+const BADGE_STYLES = new Map<string, { container: string; text: string }>([
+  ["locked", BADGE_INDIGO],
+  ["funded", BADGE_INDIGO],
+  ["invited", BADGE_INDIGO],
+  ["matched", BADGE_INDIGO],
+  ["submitted", BADGE_AMBER],
+  ["revision", BADGE_AMBER],
+  ["cannot_check", BADGE_AMBER],
+  ["paid", BADGE_EMERALD],
+  ["completed", BADGE_EMERALD],
+  ["pass", BADGE_EMERALD],
+  ["met", BADGE_EMERALD],
+  ["accepted", BADGE_EMERALD],
+  ["confirmed", BADGE_EMERALD],
+  ["disputed", BADGE_ROSE],
+  ["ghosted", BADGE_ROSE],
+  ["fail", BADGE_ROSE],
+  ["not_met", BADGE_ROSE],
+  ["draft", BADGE_MUTED],
+  ["refunded", BADGE_MUTED],
+  ["cancelled", BADGE_MUTED],
+  ["transferred", BADGE_MUTED],
+  ["no_verdict", BADGE_MUTED],
+  ["declined", BADGE_MUTED],
+  ["expired", BADGE_MUTED],
+  ["withdrawn", BADGE_MUTED],
+  ["closed", BADGE_MUTED],
+]);
 
 export function Badge({
   status,
   label,
-  className = "",
+  className,
 }: {
   status: string;
   label?: string;
   className?: string;
 }) {
-  const norm = status.toLowerCase();
-  let bgBorder = "bg-slate-100 border-slate-200";
-  let textColor = "text-slate-700";
-
-  if (
-    norm === "locked" ||
-    norm === "funded" ||
-    norm === "invited" ||
-    norm === "matched"
-  ) {
-    bgBorder = "bg-indigo-50 border-indigo-200";
-    textColor = "text-indigo-700";
-  } else if (
-    norm === "submitted" ||
-    norm === "revision" ||
-    norm === "cannot_check"
-  ) {
-    bgBorder = "bg-amber-50 border-amber-200";
-    textColor = "text-amber-700";
-  } else if (
-    norm === "paid" ||
-    norm === "completed" ||
-    norm === "pass" ||
-    norm === "met" ||
-    norm === "accepted" ||
-    norm === "confirmed"
-  ) {
-    bgBorder = "bg-emerald-50 border-emerald-200";
-    textColor = "text-emerald-700";
-  } else if (
-    norm === "disputed" ||
-    norm === "ghosted" ||
-    norm === "fail" ||
-    norm === "not_met"
-  ) {
-    bgBorder = "bg-rose-50 border-rose-200";
-    textColor = "text-rose-700";
-  } else if (
-    norm === "draft" ||
-    norm === "refunded" ||
-    norm === "cancelled" ||
-    norm === "transferred" ||
-    norm === "no_verdict" ||
-    norm === "declined" ||
-    norm === "expired" ||
-    norm === "withdrawn" ||
-    norm === "closed"
-  ) {
-    bgBorder = "bg-slate-100 border-slate-200";
-    textColor = "text-slate-600";
-  }
-
+  const tone = BADGE_STYLES.get(status.toLowerCase()) ?? BADGE_DEFAULT;
   const displayText = label ?? status.replace(/_/g, " ");
 
   return (
-    <View
-      className={`self-start px-2.5 py-0.5 rounded-full border ${bgBorder} ${className}`}
+    <UIBadge
+      variant="outline"
+      className={cn("self-start px-2.5", tone.container, className)}
     >
-      <Text className={`text-xs font-medium capitalize ${textColor}`}>
-        {displayText}
-      </Text>
-    </View>
+      <UIText className={cn("capitalize", tone.text)}>{displayText}</UIText>
+    </UIBadge>
   );
 }
+
+const BUTTON_VARIANTS = {
+  primary: "default",
+  secondary: "outline",
+  danger: "destructive",
+} as const;
+
+const BUTTON_SIZES = {
+  md: "h-auto sm:h-auto min-h-11 py-2.5 px-4 rounded-xl",
+  sm: "h-auto sm:h-auto min-h-9 py-1.5 px-3 rounded-lg",
+} as const;
+
+type UIButtonProps = React.ComponentProps<typeof UIButton>;
 
 export function Button({
   title,
@@ -179,7 +208,10 @@ export function Button({
   loading = false,
   disabled = false,
   onPress,
-  className = "",
+  className,
+  accessibilityRole = "button",
+  accessibilityLabel,
+  accessibilityState,
 }: {
   title?: string;
   children?: React.ReactNode;
@@ -190,42 +222,32 @@ export function Button({
   disabled?: boolean;
   onPress?: () => void;
   className?: string;
+  accessibilityRole?: UIButtonProps["accessibilityRole"];
+  accessibilityLabel?: string;
+  accessibilityState?: UIButtonProps["accessibilityState"];
 }) {
   const isDisabled = disabled || loading;
-
-  let bgClass = "bg-indigo-600 active:bg-indigo-700";
-  let textClass = "text-white";
-
-  if (variant === "secondary") {
-    bgClass = "bg-white border border-slate-300 active:bg-slate-100";
-    textClass = "text-slate-700";
-  } else if (variant === "danger") {
-    bgClass = "bg-rose-600 active:bg-rose-700";
-    textClass = "text-white";
-  }
-
-  if (isDisabled) {
-    bgClass = "bg-slate-200";
-    textClass = "text-slate-400";
-  }
-
-  const sizeClass =
-    size === "sm" ? "min-h-[36px] px-3 py-1.5" : "min-h-[44px] px-4 py-2.5";
-
+  const uiVariant = BUTTON_VARIANTS[variant];
   const iconColor = isDisabled
     ? "#94a3b8"
-    : variant === "secondary"
+    : uiVariant === "outline"
       ? "#475569"
       : "#ffffff";
 
   return (
-    <Pressable
+    <UIButton
+      variant={uiVariant}
+      size={size === "sm" ? "sm" : "default"}
       onPress={isDisabled ? undefined : onPress}
       disabled={isDisabled}
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      accessibilityState={{ disabled: isDisabled, busy: loading }}
-      className={`${sizeClass} rounded-xl flex-row items-center justify-center gap-2 ${bgClass} ${className}`}
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityState={{
+        ...accessibilityState,
+        disabled: isDisabled,
+        busy: loading,
+      }}
+      className={cn(BUTTON_SIZES[size], "whitespace-normal", className)}
     >
       {loading ? (
         <ActivityIndicator
@@ -235,12 +257,12 @@ export function Button({
       ) : (
         <>
           {icon ? <Icon name={icon} size={18} color={iconColor} /> : null}
-          <Text className={`font-semibold text-sm text-center ${textClass}`}>
+          <UIText className="font-semibold text-center shrink">
             {title ?? children}
-          </Text>
+          </UIText>
         </>
       )}
-    </Pressable>
+    </UIButton>
   );
 }
 
@@ -251,7 +273,7 @@ export function IconButton({
   onPress,
   loading = false,
   disabled = false,
-  className = "",
+  className,
 }: {
   icon: IconName;
   label: string;
@@ -263,17 +285,15 @@ export function IconButton({
   const isDisabled = disabled || loading;
 
   return (
-    <Pressable
+    <UIButton
+      variant="outline"
+      size="icon"
       onPress={isDisabled ? undefined : onPress}
       disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
-      className={`w-11 h-11 rounded-full items-center justify-center ${
-        isDisabled
-          ? "bg-slate-200"
-          : "bg-white border border-slate-300 active:bg-slate-100"
-      } ${className}`}
+      className={cn("h-11 w-11 sm:h-11 sm:w-11 rounded-full", className)}
     >
       {loading ? (
         <ActivityIndicator size="small" color="#64748b" />
@@ -284,7 +304,7 @@ export function IconButton({
           color={isDisabled ? "#94a3b8" : "#475569"}
         />
       )}
-    </Pressable>
+    </UIButton>
   );
 }
 
@@ -293,7 +313,7 @@ export function EmptyState({
   icon,
   title,
   children,
-  className = "",
+  className,
 }: {
   icon: IconName;
   title: string;
@@ -301,13 +321,15 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <View className={`items-center justify-center py-4 px-2 gap-3 ${className}`}>
-      <View className="w-14 h-14 rounded-full bg-indigo-50 items-center justify-center">
+    <View
+      className={cn("items-center justify-center py-4 px-2 gap-3", className)}
+    >
+      <View className="w-14 h-14 rounded-full bg-accent items-center justify-center">
         <Icon name={icon} size={28} color="#4f46e5" />
       </View>
-      <Text className="text-base font-semibold text-slate-900 text-center">
+      <UIText className="text-base font-semibold text-foreground text-center">
         {title}
-      </Text>
+      </UIText>
       {children}
     </View>
   );
@@ -318,7 +340,7 @@ export function SectionTitle({
   title,
   icon,
   right,
-  className = "",
+  className,
 }: {
   title: string;
   icon?: IconName;
@@ -326,12 +348,14 @@ export function SectionTitle({
   className?: string;
 }) {
   return (
-    <View className={`flex-row items-center justify-between gap-2 ${className}`}>
+    <View
+      className={cn("flex-row items-center justify-between gap-2", className)}
+    >
       <View className="flex-row items-center gap-1.5 flex-1 min-w-0">
         {icon ? <Icon name={icon} size={14} color="#64748b" /> : null}
-        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 flex-1 min-w-0">
+        <UIText className="text-xs font-semibold uppercase tracking-wide text-muted-foreground flex-1 min-w-0">
           {title}
-        </Text>
+        </UIText>
       </View>
       {right ? <View className="shrink-0">{right}</View> : null}
     </View>
@@ -345,7 +369,7 @@ export function ActionTile({
   subtitle,
   count,
   onPress,
-  className = "",
+  className,
 }: {
   icon: IconName;
   title: string;
@@ -361,27 +385,30 @@ export function ActionTile({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={showCount ? `${title}, ${count}` : title}
-      className={`bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3 min-h-[72px] justify-between gap-2 active:bg-slate-50 ${className}`}
+      className={cn(
+        "bg-card rounded-2xl border border-border shadow-sm p-3 min-h-[72px] justify-between gap-2 active:bg-muted",
+        className
+      )}
     >
       <View className="flex-row items-start justify-between gap-2">
-        <View className="w-9 h-9 rounded-xl bg-indigo-50 items-center justify-center">
+        <View className="w-9 h-9 rounded-xl bg-accent items-center justify-center">
           <Icon name={icon} size={18} color="#4f46e5" />
         </View>
         {showCount ? (
-          <View className="bg-rose-600 rounded-full px-2 py-0.5 min-w-[20px] items-center justify-center">
-            <Text
-              className="text-xs font-semibold text-white"
+          <View className="bg-destructive rounded-full px-2 py-0.5 min-w-[20px] items-center justify-center">
+            <UIText
+              className="text-xs font-semibold text-destructive-foreground"
               style={{ fontVariant: ["tabular-nums"] }}
             >
               {count}
-            </Text>
+            </UIText>
           </View>
         ) : null}
       </View>
       <View className="gap-0.5 min-w-0">
-        <Text className="text-sm font-semibold text-slate-900">{title}</Text>
+        <UIText className="text-sm font-semibold text-foreground">{title}</UIText>
         {subtitle ? (
-          <Text className="text-xs text-slate-500">{subtitle}</Text>
+          <UIText className="text-xs text-muted-foreground">{subtitle}</UIText>
         ) : null}
       </View>
     </Pressable>
@@ -391,8 +418,8 @@ export function ActionTile({
 export type StatTone = "slate" | "indigo" | "emerald" | "amber" | "rose";
 
 const STAT_TONES: Record<StatTone, { circle: string; iconColor: string }> = {
-  slate: { circle: "bg-slate-100", iconColor: "#475569" },
-  indigo: { circle: "bg-indigo-50", iconColor: "#4f46e5" },
+  slate: { circle: "bg-muted", iconColor: "#475569" },
+  indigo: { circle: "bg-accent", iconColor: "#4f46e5" },
   emerald: { circle: "bg-emerald-50", iconColor: "#059669" },
   amber: { circle: "bg-amber-50", iconColor: "#d97706" },
   rose: { circle: "bg-rose-50", iconColor: "#e11d48" },
@@ -404,7 +431,7 @@ export function StatTile({
   value,
   icon,
   tone = "slate",
-  className = "",
+  className,
 }: {
   label: string;
   value: string | number;
@@ -416,24 +443,32 @@ export function StatTile({
 
   return (
     <View
-      className={`bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5 gap-2 min-w-0 ${className}`}
+      className={cn(
+        "bg-card rounded-2xl border border-border shadow-sm p-3.5 gap-2 min-w-0",
+        className
+      )}
     >
       <View className="flex-row items-center justify-between gap-2">
-        <Text className="text-xs text-slate-500 flex-1 min-w-0">{label}</Text>
+        <UIText className="text-xs text-muted-foreground flex-1 min-w-0">
+          {label}
+        </UIText>
         {icon ? (
           <View
-            className={`w-8 h-8 rounded-full items-center justify-center shrink-0 ${toneStyle.circle}`}
+            className={cn(
+              "w-8 h-8 rounded-full items-center justify-center shrink-0",
+              toneStyle.circle
+            )}
           >
             <Icon name={icon} size={16} color={toneStyle.iconColor} />
           </View>
         ) : null}
       </View>
-      <Text
-        className="text-lg font-bold text-slate-900"
+      <UIText
+        className="text-lg font-bold text-foreground"
         style={{ fontVariant: ["tabular-nums"] }}
       >
         {value}
-      </Text>
+      </UIText>
     </View>
   );
 }
@@ -441,7 +476,7 @@ export function StatTile({
 export function ErrorBox({
   message,
   children,
-  className = "",
+  className,
 }: {
   message: string;
   children?: React.ReactNode;
@@ -451,11 +486,13 @@ export function ErrorBox({
 
   return (
     <View
-      className={`bg-rose-50 border border-rose-200 rounded-xl p-4 ${
-        children ? "gap-3 " : ""
-      }${className}`}
+      className={cn(
+        "bg-destructive/10 border border-destructive/30 rounded-xl p-4",
+        children ? "gap-3" : undefined,
+        className
+      )}
     >
-      <Text className="text-sm font-medium text-rose-800">{message}</Text>
+      <UIText className="text-sm font-medium text-destructive">{message}</UIText>
       {children}
     </View>
   );
@@ -463,15 +500,17 @@ export function ErrorBox({
 
 export function Loading({
   message = "Loading...",
-  className = "",
+  className,
 }: {
   message?: string;
   className?: string;
 }) {
   return (
-    <View className={`py-12 items-center justify-center gap-3 ${className}`}>
+    <View className={cn("py-12 items-center justify-center gap-3", className)}>
       <ActivityIndicator size="large" color="#4f46e5" />
-      <Text className="text-sm text-slate-500">{message}</Text>
+      <UIText variant="muted" className="text-muted-foreground">
+        {message}
+      </UIText>
     </View>
   );
 }

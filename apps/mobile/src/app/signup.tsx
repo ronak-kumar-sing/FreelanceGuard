@@ -1,9 +1,13 @@
 import React, { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Link, useRouter } from "expo-router";
-import { Button, Card, ErrorBox, H1, Muted, Screen } from "../components/ui";
-import { ApiError } from "../lib/api";
-import { useSession } from "../lib/session";
+import { Input } from "@/components/reusables/input";
+import { Label } from "@/components/reusables/label";
+import { Text } from "@/components/reusables/text";
+import { Button, Card, ErrorBox, H1, Muted, Screen } from "@/components/ui";
+import { ApiError } from "@/lib/api";
+import { useSession } from "@/lib/session";
+import { cn } from "@/lib/utils";
 
 export default function SignupScreen() {
   const router = useRouter();
@@ -43,11 +47,10 @@ export default function SignupScreen() {
       </View>
 
       <Card className="gap-4">
-        <View>
-          <Text className="text-xs font-semibold text-slate-700 mb-1">
-            Email
-          </Text>
-          <TextInput
+        <View className="gap-1.5">
+          <Label nativeID="signup-email-label">Email</Label>
+          <Input
+            aria-labelledby="signup-email-label"
             value={email}
             onChangeText={setEmail}
             placeholder="you@example.com"
@@ -57,15 +60,14 @@ export default function SignupScreen() {
             autoComplete="email"
             textContentType="emailAddress"
             editable={!submitting}
-            className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
+            className={cn("h-11 sm:h-11 rounded-xl")}
           />
         </View>
 
-        <View>
-          <Text className="text-xs font-semibold text-slate-700 mb-1">
-            Display name
-          </Text>
-          <TextInput
+        <View className="gap-1.5">
+          <Label nativeID="signup-display-name-label">Display name</Label>
+          <Input
+            aria-labelledby="signup-display-name-label"
             value={displayName}
             onChangeText={setDisplayName}
             placeholder="Your name"
@@ -73,15 +75,14 @@ export default function SignupScreen() {
             autoComplete="name"
             textContentType="name"
             editable={!submitting}
-            className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
+            className={cn("h-11 sm:h-11 rounded-xl")}
           />
         </View>
 
-        <View>
-          <Text className="text-xs font-semibold text-slate-700 mb-1">
-            Password
-          </Text>
-          <TextInput
+        <View className="gap-1.5">
+          <Label nativeID="signup-password-label">Password</Label>
+          <Input
+            aria-labelledby="signup-password-label"
             value={password}
             onChangeText={setPassword}
             placeholder="Password"
@@ -94,9 +95,9 @@ export default function SignupScreen() {
             onSubmitEditing={() => {
               void handleSignup();
             }}
-            className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
+            className={cn("h-11 sm:h-11 rounded-xl")}
           />
-          <Muted className="text-xs mt-1">
+          <Muted className="text-xs">
             10 or more characters, not a common password
           </Muted>
         </View>
@@ -113,10 +114,13 @@ export default function SignupScreen() {
           title="Create account"
         />
 
-        <View className="pt-2 border-t border-slate-100 items-center">
+        <View className="pt-2 border-t border-border items-center">
           <Link href="/login" asChild>
-            <Pressable disabled={submitting}>
-              <Text className="text-sm font-semibold text-indigo-600">
+            <Pressable
+              disabled={submitting}
+              className="min-h-11 justify-center px-3 active:opacity-75"
+            >
+              <Text className="text-sm font-semibold text-primary">
                 Already have an account? Log in
               </Text>
             </Pressable>
