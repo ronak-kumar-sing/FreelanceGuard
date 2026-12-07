@@ -28,3 +28,6 @@ dist/
 web-build/
 ios/
 android/
+
+# Antigravity workspace skills (local copies, not part of the app)
+.agents/

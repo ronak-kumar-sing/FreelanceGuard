@@ -1226,3 +1226,40 @@ export interface UsageSummaryOut {
   reference_cost_per_deal_micro_usd: number;
   reference_cost_per_deal_display: string;
 }
+
+export interface TrustFactsOut {
+  completed_milestones: number;
+  on_time_percent: number | null;
+  deals_abandoned: number;
+  status: "new" | "has_history";
+}
+
+export interface ProfileOut {
+  user_id: string;
+  headline: string;
+  skills: string[];
+  languages: string[];
+  currency: Currency;
+  rate_min: number;
+  rate_max: number;
+  available_from: string;
+  hours_per_week: number;
+  bio: string | null;
+  open_to_rescue: boolean;
+  embedding_model: string | null;
+  updated_at: string;
+  trust: TrustFactsOut;
+}
+
+export interface ProfileIn {
+  headline: string;
+  skills: string[];
+  languages: string[];
+  currency: Currency;
+  rate_min: number;
+  rate_max: number;
+  available_from: string;
+  hours_per_week: number;
+  bio: string | null;
+  open_to_rescue: boolean;
+}

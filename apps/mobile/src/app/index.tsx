@@ -2,19 +2,25 @@ import React, { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import {
+  ActionTile,
   Badge,
   Button,
   Card,
+  EmptyState,
   ErrorBox,
   H1,
+  IconButton,
   Loading,
   Muted,
   Screen,
+  SectionTitle,
 } from "../components/ui";
+import { Icon } from "../components/icon";
 import { useSession } from "../lib/session";
 import { api, ApiError } from "../lib/api";
 import { DealDetailOut } from "../lib/types";
 import { formatMoney } from "../lib/format";
+import { pendingActions } from "../lib/activity";
 
 export default function DealsListScreen() {
   const { user } = useSession();
@@ -76,29 +82,79 @@ export default function DealsListScreen() {
     return null;
   }
 
+  const pendingCount = deals
+    ? deals.reduce(
+        (sum, deal) => sum + pendingActions(deal, user.id).length,
+        0
+      )
+    : 0;
+
   return (
     <Screen>
-      <View className="flex-row items-center justify-between mb-6 flex-wrap gap-3">
-        <H1>Deals</H1>
-        <View className="flex-row items-center gap-2">
-          <Button
-            variant="secondary"
-            onPress={() => router.push("/invites")}
-            title="My invites"
-          />
-          <Button
-            variant="secondary"
+      <View className="gap-3 mb-5">
+        <View className="flex-row items-start justify-between gap-3">
+          <View className="flex-1 min-w-0">
+            <H1>Deals</H1>
+            <Muted className="mt-0.5">
+              Contracts, milestones and escrow in one place.
+            </Muted>
+          </View>
+          <IconButton
+            icon="refresh"
+            label="Refresh"
             onPress={() => fetchDeals(true)}
             loading={refreshing}
-            title="Refresh"
+            className="shrink-0"
           />
-          {isAsha && (
-            <Button
-              variant="primary"
-              onPress={() => router.push("/deals/new")}
-              title="New deal"
-            />
-          )}
+        </View>
+        {isAsha && (
+          <Button
+            variant="primary"
+            icon="add"
+            onPress={() => router.push("/deals/new")}
+            title="New deal"
+            className="w-full"
+          />
+        )}
+      </View>
+
+      <View className="flex-row flex-wrap -mx-1.5 mb-5">
+        <View className="w-1/2 sm:w-1/4 p-1.5">
+          <ActionTile
+            icon="activity"
+            title="Activity"
+            subtitle="Needs you and recent"
+            count={pendingCount}
+            onPress={() => router.push("/activity")}
+            className="grow"
+          />
+        </View>
+        <View className="w-1/2 sm:w-1/4 p-1.5">
+          <ActionTile
+            icon="summary"
+            title="My summary"
+            subtitle="Money and milestones"
+            onPress={() => router.push("/summary")}
+            className="grow"
+          />
+        </View>
+        <View className="w-1/2 sm:w-1/4 p-1.5">
+          <ActionTile
+            icon="profile"
+            title="Profile"
+            subtitle="Skills and trust"
+            onPress={() => router.push("/profile")}
+            className="grow"
+          />
+        </View>
+        <View className="w-1/2 sm:w-1/4 p-1.5">
+          <ActionTile
+            icon="invites"
+            title="My invites"
+            subtitle="Rescue work offers"
+            onPress={() => router.push("/invites")}
+            className="grow"
+          />
         </View>
       </View>
 
@@ -116,33 +172,47 @@ export default function DealsListScreen() {
         </ErrorBox>
       )}
 
+      <SectionTitle
+        title="Your deals"
+        className="mb-3"
+        right={
+          deals ? (
+            <Text
+              className="text-xs font-semibold text-slate-500"
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
+              {deals.length}
+            </Text>
+          ) : undefined
+        }
+      />
+
       {loading && !deals ? (
         <Loading message="Loading deals..." />
       ) : deals && deals.length === 0 ? (
-        <Card className="items-center py-12 gap-4">
-          <Text className="text-base text-slate-600 font-medium">
-            No deals yet.
-          </Text>
-          <View className="flex-row items-center gap-2">
-            <Button
-              variant="secondary"
-              onPress={() => router.push("/invites")}
-              title="My invites"
-            />
-            <Button
-              variant="secondary"
-              onPress={() => fetchDeals(true)}
-              loading={refreshing}
-              title="Refresh"
-            />
-            {isAsha && (
+        <Card>
+          <EmptyState icon="work" title="No deals yet">
+            <View className="flex-row flex-wrap items-center justify-center gap-2 mt-1">
               <Button
-                variant="primary"
-                onPress={() => router.push("/deals/new")}
-                title="New deal"
+                variant="secondary"
+                onPress={() => router.push("/invites")}
+                title="My invites"
               />
-            )}
-          </View>
+              <Button
+                variant="secondary"
+                onPress={() => fetchDeals(true)}
+                loading={refreshing}
+                title="Refresh"
+              />
+              {isAsha && (
+                <Button
+                  variant="primary"
+                  onPress={() => router.push("/deals/new")}
+                  title="New deal"
+                />
+              )}
+            </View>
+          </EmptyState>
         </Card>
       ) : (
         <View className="gap-3">
@@ -165,23 +235,40 @@ export default function DealsListScreen() {
                 onPress={() => router.push(`/deals/${deal.id}`)}
               >
                 <View className="flex-row items-start justify-between gap-3 mb-2">
-                  <View className="flex-1">
-                    <Text className="text-base font-bold text-slate-900 mb-1">
-                      {deal.title}
-                    </Text>
-                    <Muted>
-                      {deal.country} · {deal.currency} · {milestoneText}
-                    </Muted>
+                  <View className="flex-row items-start gap-3 flex-1 min-w-0">
+                    <View className="w-10 h-10 rounded-xl bg-indigo-50 items-center justify-center shrink-0">
+                      <Icon name="work" size={20} color="#4f46e5" />
+                    </View>
+                    <View className="flex-1 min-w-0">
+                      <Text
+                        numberOfLines={2}
+                        className="text-base font-bold text-slate-900 mb-1"
+                      >
+                        {deal.title}
+                      </Text>
+                      <Muted>
+                        {deal.country} · {deal.currency} · {milestoneText}
+                      </Muted>
+                    </View>
                   </View>
-                  <Badge status={deal.status} />
+                  <Badge status={deal.status} className="shrink-0" />
                 </View>
-                <View className="flex-row items-center justify-between pt-3 border-t border-slate-100 mt-1">
-                  <Text className="text-sm font-semibold text-slate-900">
+                <View className="flex-row items-center justify-between gap-2 pt-3 border-t border-slate-100 mt-1">
+                  <Text
+                    className="text-sm font-bold text-slate-900 shrink-0"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
                     {formatMoney(deal.total_price, deal.currency)}
                   </Text>
-                  <Text className="text-xs font-medium text-slate-500">
-                    {roleText}
-                  </Text>
+                  <View className="flex-row items-center justify-end gap-2 flex-1 min-w-0">
+                    <View className="flex-row items-center gap-1 min-w-0 shrink">
+                      <Icon name="people" size={14} color="#64748b" />
+                      <Text className="text-xs font-medium text-slate-500 shrink">
+                        {roleText}
+                      </Text>
+                    </View>
+                    <Icon name="chevron" size={16} color="#94a3b8" />
+                  </View>
                 </View>
               </Card>
             );

@@ -6,6 +6,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { Icon, type IconName } from "./icon";
 
 export function Screen({
   children,
@@ -17,7 +18,7 @@ export function Screen({
   return (
     <ScrollView
       className="flex-1 bg-slate-50"
-      contentContainerClassName="items-center p-4 sm:p-6"
+      contentContainerClassName="items-center px-4 pt-4 sm:px-6 sm:pt-6"
     >
       <View className={`w-full max-w-[960px] pb-12 ${className}`}>
         {children}
@@ -39,7 +40,7 @@ export function Card({
     return (
       <Pressable
         onPress={onPress}
-        className={`bg-white rounded-xl p-5 border border-slate-200 shadow-sm active:opacity-80 ${className}`}
+        className={`bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm active:bg-slate-50 ${className}`}
       >
         {children}
       </Pressable>
@@ -48,7 +49,7 @@ export function Card({
 
   return (
     <View
-      className={`bg-white rounded-xl p-5 border border-slate-200 shadow-sm ${className}`}
+      className={`bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm ${className}`}
     >
       {children}
     </View>
@@ -173,6 +174,8 @@ export function Button({
   title,
   children,
   variant = "primary",
+  size = "md",
+  icon,
   loading = false,
   disabled = false,
   onPress,
@@ -181,6 +184,8 @@ export function Button({
   title?: string;
   children?: React.ReactNode;
   variant?: "primary" | "secondary" | "danger";
+  size?: "md" | "sm";
+  icon?: IconName;
   loading?: boolean;
   disabled?: boolean;
   onPress?: () => void;
@@ -204,11 +209,23 @@ export function Button({
     textClass = "text-slate-400";
   }
 
+  const sizeClass =
+    size === "sm" ? "min-h-[36px] px-3 py-1.5" : "min-h-[44px] px-4 py-2.5";
+
+  const iconColor = isDisabled
+    ? "#94a3b8"
+    : variant === "secondary"
+      ? "#475569"
+      : "#ffffff";
+
   return (
     <Pressable
       onPress={isDisabled ? undefined : onPress}
       disabled={isDisabled}
-      className={`px-4 py-2.5 rounded-xl flex-row items-center justify-center ${bgClass} ${className}`}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      className={`${sizeClass} rounded-xl flex-row items-center justify-center gap-2 ${bgClass} ${className}`}
     >
       {loading ? (
         <ActivityIndicator
@@ -216,11 +233,208 @@ export function Button({
           color={variant === "secondary" ? "#64748b" : "#ffffff"}
         />
       ) : (
-        <Text className={`font-semibold text-sm ${textClass}`}>
-          {title ?? children}
-        </Text>
+        <>
+          {icon ? <Icon name={icon} size={18} color={iconColor} /> : null}
+          <Text className={`font-semibold text-sm text-center ${textClass}`}>
+            {title ?? children}
+          </Text>
+        </>
       )}
     </Pressable>
+  );
+}
+
+/** 44x44 round secondary icon-only button for header and toolbar actions. */
+export function IconButton({
+  icon,
+  label,
+  onPress,
+  loading = false,
+  disabled = false,
+  className = "",
+}: {
+  icon: IconName;
+  label: string;
+  onPress?: () => void;
+  loading?: boolean;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const isDisabled = disabled || loading;
+
+  return (
+    <Pressable
+      onPress={isDisabled ? undefined : onPress}
+      disabled={isDisabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      className={`w-11 h-11 rounded-full items-center justify-center ${
+        isDisabled
+          ? "bg-slate-200"
+          : "bg-white border border-slate-300 active:bg-slate-100"
+      } ${className}`}
+    >
+      {loading ? (
+        <ActivityIndicator size="small" color="#64748b" />
+      ) : (
+        <Icon
+          name={icon}
+          size={20}
+          color={isDisabled ? "#94a3b8" : "#475569"}
+        />
+      )}
+    </Pressable>
+  );
+}
+
+/** Centered empty state block with an icon badge, title, and action/copy slot. */
+export function EmptyState({
+  icon,
+  title,
+  children,
+  className = "",
+}: {
+  icon: IconName;
+  title: string;
+  children?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <View className={`items-center justify-center py-4 px-2 gap-3 ${className}`}>
+      <View className="w-14 h-14 rounded-full bg-indigo-50 items-center justify-center">
+        <Icon name={icon} size={28} color="#4f46e5" />
+      </View>
+      <Text className="text-base font-semibold text-slate-900 text-center">
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
+/** Uppercase section header row with an optional leading icon and trailing node. */
+export function SectionTitle({
+  title,
+  icon,
+  right,
+  className = "",
+}: {
+  title: string;
+  icon?: IconName;
+  right?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <View className={`flex-row items-center justify-between gap-2 ${className}`}>
+      <View className="flex-row items-center gap-1.5 flex-1 min-w-0">
+        {icon ? <Icon name={icon} size={14} color="#64748b" /> : null}
+        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 flex-1 min-w-0">
+          {title}
+        </Text>
+      </View>
+      {right ? <View className="shrink-0">{right}</View> : null}
+    </View>
+  );
+}
+
+/** Pressable 2-column grid action tile with optional subtitle and badge count. */
+export function ActionTile({
+  icon,
+  title,
+  subtitle,
+  count,
+  onPress,
+  className = "",
+}: {
+  icon: IconName;
+  title: string;
+  subtitle?: string;
+  count?: number;
+  onPress?: () => void;
+  className?: string;
+}) {
+  const showCount = typeof count === "number" && count > 0;
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={showCount ? `${title}, ${count}` : title}
+      className={`bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3 min-h-[72px] justify-between gap-2 active:bg-slate-50 ${className}`}
+    >
+      <View className="flex-row items-start justify-between gap-2">
+        <View className="w-9 h-9 rounded-xl bg-indigo-50 items-center justify-center">
+          <Icon name={icon} size={18} color="#4f46e5" />
+        </View>
+        {showCount ? (
+          <View className="bg-rose-600 rounded-full px-2 py-0.5 min-w-[20px] items-center justify-center">
+            <Text
+              className="text-xs font-semibold text-white"
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
+              {count}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      <View className="gap-0.5 min-w-0">
+        <Text className="text-sm font-semibold text-slate-900">{title}</Text>
+        {subtitle ? (
+          <Text className="text-xs text-slate-500">{subtitle}</Text>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+export type StatTone = "slate" | "indigo" | "emerald" | "amber" | "rose";
+
+const STAT_TONES: Record<StatTone, { circle: string; iconColor: string }> = {
+  slate: { circle: "bg-slate-100", iconColor: "#475569" },
+  indigo: { circle: "bg-indigo-50", iconColor: "#4f46e5" },
+  emerald: { circle: "bg-emerald-50", iconColor: "#059669" },
+  amber: { circle: "bg-amber-50", iconColor: "#d97706" },
+  rose: { circle: "bg-rose-50", iconColor: "#e11d48" },
+};
+
+/** Compact summary stat card with a label, tabular value, and toned icon circle. */
+export function StatTile({
+  label,
+  value,
+  icon,
+  tone = "slate",
+  className = "",
+}: {
+  label: string;
+  value: string | number;
+  icon?: IconName;
+  tone?: StatTone;
+  className?: string;
+}) {
+  const toneStyle = STAT_TONES[tone];
+
+  return (
+    <View
+      className={`bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5 gap-2 min-w-0 ${className}`}
+    >
+      <View className="flex-row items-center justify-between gap-2">
+        <Text className="text-xs text-slate-500 flex-1 min-w-0">{label}</Text>
+        {icon ? (
+          <View
+            className={`w-8 h-8 rounded-full items-center justify-center shrink-0 ${toneStyle.circle}`}
+          >
+            <Icon name={icon} size={16} color={toneStyle.iconColor} />
+          </View>
+        ) : null}
+      </View>
+      <Text
+        className="text-lg font-bold text-slate-900"
+        style={{ fontVariant: ["tabular-nums"] }}
+      >
+        {value}
+      </Text>
+    </View>
   );
 }
 

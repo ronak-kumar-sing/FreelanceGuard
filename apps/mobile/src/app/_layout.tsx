@@ -99,6 +99,24 @@ function RootNavigator() {
         }}
       />
       <Stack.Screen
+        name="activity"
+        options={{
+          title: "Activity",
+        }}
+      />
+      <Stack.Screen
+        name="summary"
+        options={{
+          title: "My summary",
+        }}
+      />
+      <Stack.Screen
+        name="profile"
+        options={{
+          title: "My profile",
+        }}
+      />
+      <Stack.Screen
         name="inbox"
         options={{
           title: "Demo inbox",
