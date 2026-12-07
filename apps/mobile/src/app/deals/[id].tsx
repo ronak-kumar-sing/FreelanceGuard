@@ -310,8 +310,10 @@ export default function DealDetailScreen() {
     isLocked && deal.milestones
       ? deal.milestones.find(
           (m) =>
-            (m.status === "funded" || m.status === "revision") &&
-            m.due_date < todayStr
+            // A ghosted milestone (marked by the daily timer) can be rescued too.
+            m.status === "ghosted" ||
+            ((m.status === "funded" || m.status === "revision") &&
+              m.due_date < todayStr)
         )
       : null;
 
