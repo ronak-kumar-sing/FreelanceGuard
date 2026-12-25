@@ -33,6 +33,10 @@ const ICONS = {
   ai: { ios: "sparkles", android: "auto_awesome" },
   people: { ios: "person.2", android: "group" },
   work: { ios: "briefcase", android: "work" },
+  menu_account: { ios: "person.crop.circle", android: "account_circle" },
+  back: { ios: "chevron.left", android: "chevron_left" },
+  link: { ios: "link", android: "link" },
+  swap: { ios: "arrow.left.arrow.right", android: "swap_horiz" },
 } as const satisfies Record<string, { ios: SFSymbol; android: AndroidSymbol }>;
 
 export type IconName = keyof typeof ICONS;
