@@ -1,7 +1,7 @@
 """Deal and milestone request and response schemas for the FreelanceGuard API."""
 
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Final
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -11,11 +11,16 @@ from app.domain.country import Country
 from app.domain.deal import Deal, Milestone, MilestoneStatus
 from app.domain.money import Currency, Money
 
+# 10^12 is 10 billion rupees (in paise) or 1 trillion yen: far above any real deal and far
+# below the database's integer limit.
+MAX_AMOUNT: Final = 10**12
+
 PriceInt = Annotated[
     int,
     Field(
         strict=True,
         ge=1,
+        le=MAX_AMOUNT,
         description="Price in the smallest unit: paise for INR, yen for JPY",
     ),
 ]
@@ -30,15 +35,19 @@ class MilestoneIn(BaseModel):
     due_date: date
 
 
+# Contract terms are days or revision counts; a year is more than enough.
+TermInt = Annotated[int, Field(strict=True, ge=1, le=365)]
+
+
 class TermsIn(BaseModel):
     """Schema for configurable contract terms input."""
 
-    revisions_per_milestone: Annotated[int, Field(strict=True, ge=1)] | None = None
-    auto_release_days: Annotated[int, Field(strict=True, ge=1)] | None = None
-    reply_within_working_days: Annotated[int, Field(strict=True, ge=1)] | None = None
-    check_in_every_days: Annotated[int, Field(strict=True, ge=1)] | None = None
-    abandonment_grace_days: Annotated[int, Field(strict=True, ge=1)] | None = None
-    payment_due_max_days: Annotated[int, Field(strict=True, ge=1)] | None = None
+    revisions_per_milestone: TermInt | None = None
+    auto_release_days: TermInt | None = None
+    reply_within_working_days: TermInt | None = None
+    check_in_every_days: TermInt | None = None
+    abandonment_grace_days: TermInt | None = None
+    payment_due_max_days: TermInt | None = None
 
     def to_domain(self) -> ContractTerms:
         """Convert to the ContractTerms domain model."""

@@ -186,9 +186,21 @@ class BalancesOut(BaseModel):
     """Account balances for a deal across wallets and escrow."""
 
     currency: Currency
-    client_wallet: int
-    freelancer_wallet: int
+    client_wallet: int | None
+    freelancer_wallet: int | None
     escrow: dict[UUID, int]
+
+    def for_viewer(self, deal: DealRow, user_id: UUID) -> "BalancesOut":
+        """Hide the other side's wallet, which holds money from all of their deals.
+
+        The caller must already have checked that the user may see this deal. An admin
+        is neither side and sees both.
+        """
+        if user_id == deal.client_id:
+            return self.model_copy(update={"freelancer_wallet": None})
+        if user_id == deal.freelancer_id:
+            return self.model_copy(update={"client_wallet": None})
+        return self
 
     @classmethod
     def from_deal(cls, session: Session, deal: DealRow) -> "BalancesOut":

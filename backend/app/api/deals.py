@@ -10,6 +10,7 @@ from app.api.deps import CurrentUserId, DbSession, Now, VerifiedUserId
 from app.db.models import Deal as DealRow
 from app.db.models import DealVersion, EventRow
 from app.domain.contract import deal_from_content
+from app.domain.state_machine import Action
 from app.schemas.api import (
     AcceptIn,
     ActionIn,
@@ -22,6 +23,7 @@ from app.schemas.api import (
 )
 from app.schemas.deal import ClauseOut, DealIn
 from app.services.contracts import (
+    ContractError,
     accept_version,
     create_deal,
     propose_version,
@@ -183,7 +185,7 @@ def top_up_deal(
     )
     deal = _get_deal_or_404(session, deal_id)
     logger.info("Deal %s topped up by %s", deal_id, body.amount)
-    return BalancesOut.from_deal(session, deal)
+    return BalancesOut.from_deal(session, deal).for_viewer(deal, current_user)
 
 
 @router.post("/{deal_id}/milestones/{milestone_id}/actions", response_model=DealDetailOut)
@@ -196,6 +198,10 @@ def perform_milestone_action(
     current_user: CurrentUserId,
 ) -> DealDetailOut:
     """Perform a state transition action on a milestone."""
+    # "submit" must go through /submissions, which needs a note, link or file. A bare
+    # submit would let the 7-day timer count from an older delivery and pay at once.
+    if body.action is Action.SUBMIT:
+        raise ContractError("Send your work as a submission with a note, a link or a file")
     perform_action(
         session=session,
         deal_id=deal_id,
@@ -218,7 +224,7 @@ def get_deal_balances(
     """Retrieve balances across wallets and escrow for a deal."""
     deal = _get_deal_or_404(session, deal_id)
     role_in_deal(session, deal, current_user)
-    return BalancesOut.from_deal(session, deal)
+    return BalancesOut.from_deal(session, deal).for_viewer(deal, current_user)
 
 
 @router.get("/{deal_id}/events", response_model=list[EventOut])
