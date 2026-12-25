@@ -6,6 +6,7 @@ import {
   type ColorValue,
 } from "react-native";
 import { Tabs } from "expo-router/js-tabs";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon, type IconName } from "@/components/icon";
 import { Text } from "@/components/reusables/text";
 import { AccountButton } from "@/components/user-switcher";
@@ -25,6 +26,7 @@ function tabIcon(name: IconName) {
 
 export default function TabsLayout() {
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const isSideBar = width >= 900;
 
   return (
@@ -40,22 +42,38 @@ export default function TabsLayout() {
         tabBarPosition: isSideBar ? "left" : "bottom",
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.mutedForeground,
+        ...(isSideBar
+          ? {
+              tabBarActiveBackgroundColor: colors.accent,
+              tabBarInactiveBackgroundColor: "transparent",
+            }
+          : {}),
         tabBarLabelStyle: {
           fontFamily: "Manrope_600SemiBold",
-          fontSize: 11,
+          fontSize: isSideBar ? 14 : 11,
+          lineHeight: isSideBar ? 20 : 14,
         },
         tabBarStyle: {
           backgroundColor: colors.card,
-          borderTopColor: colors.border,
-          borderTopWidth: StyleSheet.hairlineWidth,
           elevation: 0,
           shadowOpacity: 0,
           ...(isSideBar
             ? {
+                width: 220,
+                minWidth: 220,
+                paddingTop: 12,
+                borderTopWidth: 0,
                 borderRightColor: colors.border,
                 borderRightWidth: StyleSheet.hairlineWidth,
               }
-            : {}),
+            : {
+                // Icon 28 + label 14 + library padding 10 + bar padding 12, plus the border.
+                height: 66 + insets.bottom,
+                paddingTop: 6,
+                paddingBottom: insets.bottom + 6,
+                borderTopColor: colors.border,
+                borderTopWidth: StyleSheet.hairlineWidth,
+              }),
         },
         headerStyle: {
           backgroundColor: colors.background,
@@ -77,7 +95,7 @@ export default function TabsLayout() {
           </View>
         ),
         headerRight: () => (
-          <View className="mr-3">
+          <View className="mr-4">
             <AccountButton />
           </View>
         ),

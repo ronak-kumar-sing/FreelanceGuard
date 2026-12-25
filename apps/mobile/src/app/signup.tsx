@@ -83,7 +83,7 @@ export default function SignupScreen() {
                 autoComplete="email"
                 textContentType="emailAddress"
                 editable={!submitting}
-                className={cn("h-12 sm:h-12 rounded-xl shadow-none")}
+                className={cn("h-12 sm:h-12 rounded-xl bg-card shadow-none")}
               />
             </View>
 
@@ -98,7 +98,7 @@ export default function SignupScreen() {
                 autoComplete="name"
                 textContentType="name"
                 editable={!submitting}
-                className={cn("h-12 sm:h-12 rounded-xl shadow-none")}
+                className={cn("h-12 sm:h-12 rounded-xl bg-card shadow-none")}
               />
             </View>
 
@@ -118,7 +118,7 @@ export default function SignupScreen() {
                 onSubmitEditing={() => {
                   void handleSignup();
                 }}
-                className={cn("h-12 sm:h-12 rounded-xl shadow-none")}
+                className={cn("h-12 sm:h-12 rounded-xl bg-card shadow-none")}
               />
               <Muted className="text-xs">
                 10 or more characters, not a common password

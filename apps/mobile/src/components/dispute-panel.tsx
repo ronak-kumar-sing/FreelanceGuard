@@ -276,7 +276,7 @@ export function DisputePanel({
           <View className="gap-3">
             <View className="flex-row flex-wrap items-center gap-2">
               <Button
-                variant="primary"
+                variant="secondary"
                 onPress={() => {
                   setResolveError(null);
                   setPendingDecision("resolve_pay");
@@ -317,9 +317,7 @@ export function DisputePanel({
                     title="Cancel"
                   />
                   <Button
-                    variant={
-                      pendingDecision === "resolve_pay" ? "primary" : "danger"
-                    }
+                    variant="primary"
                     size="sm"
                     onPress={() => {
                       void handleResolve(pendingDecision);

@@ -29,6 +29,7 @@ import {
   SharedHandoverOut,
 } from "../../lib/types";
 import { formatDate, formatMoney, toMinorUnits } from "../../lib/format";
+import { summarize } from "../../lib/summary";
 import { DEMO_USERS, shortDemoName } from "../../lib/demo-users";
 import { SubmitWork } from "../../components/submit-work";
 import { SubmissionReport } from "../../components/submission-report";
@@ -499,31 +500,31 @@ export default function DealDetailScreen() {
   const topUpLabel =
     deal.currency === "INR" ? "Amount (₹)" : "Amount (¥, whole yen)";
 
-  const moneySegments: MoneySegment[] = balances
-    ? [
-        {
-          key: "client",
-          label: "Client wallet",
-          value: balances.client_wallet,
-          text: formatMoney(balances.client_wallet, balances.currency),
-          tone: "open",
-        },
-        {
-          key: "escrow",
-          label: "Escrow",
-          value: totalEscrow,
-          text: formatMoney(totalEscrow, balances.currency),
-          tone: "escrow",
-        },
-        {
-          key: "freelancer",
-          label: "Freelancer",
-          value: balances.freelancer_wallet,
-          text: formatMoney(balances.freelancer_wallet, balances.currency),
-          tone: "paid",
-        },
-      ]
-    : [];
+  const dealSummary = summarize([deal], user.id)[0];
+
+  const moneySegments: MoneySegment[] = [
+    {
+      key: "paid",
+      label: "Paid",
+      value: dealSummary.paidValue,
+      text: formatMoney(dealSummary.paidValue, deal.currency),
+      tone: "paid",
+    },
+    {
+      key: "escrow",
+      label: "In escrow",
+      value: dealSummary.escrowValue,
+      text: formatMoney(dealSummary.escrowValue, deal.currency),
+      tone: "escrow",
+    },
+    {
+      key: "open",
+      label: "Not funded",
+      value: dealSummary.notFundedValue,
+      text: formatMoney(dealSummary.notFundedValue, deal.currency),
+      tone: "open",
+    },
+  ];
 
   return (
     <Screen>
@@ -558,6 +559,36 @@ export default function DealDetailScreen() {
             segments={moneySegments}
             note="Simulated ledger: no real money moves."
           />
+
+          <View className="gap-1.5">
+            <View className="flex-row flex-wrap gap-6">
+              <View>
+                <Text className="text-xs text-muted-foreground">
+                  Client wallet
+                </Text>
+                <Text
+                  className="text-sm font-semibold text-foreground mt-0.5"
+                  style={{ fontVariant: ["tabular-nums"] }}
+                >
+                  {formatMoney(balances.client_wallet, balances.currency)}
+                </Text>
+              </View>
+              <View>
+                <Text className="text-xs text-muted-foreground">
+                  Freelancer wallet
+                </Text>
+                <Text
+                  className="text-sm font-semibold text-foreground mt-0.5"
+                  style={{ fontVariant: ["tabular-nums"] }}
+                >
+                  {formatMoney(balances.freelancer_wallet, balances.currency)}
+                </Text>
+              </View>
+            </View>
+            <Text className="text-xs text-muted-foreground">
+              Wallets cover all of a person's deals.
+            </Text>
+          </View>
 
           {role === "client" && isLocked && (
             <View className="gap-2 pt-1">
@@ -1102,6 +1133,7 @@ export default function DealDetailScreen() {
                                   actingMilestoneId !== null
                                 }
                                 accessibilityLabel="Open a dispute"
+                                className="-ml-3 self-start"
                               >
                                 <Text className="text-sm font-semibold text-destructive">
                                   Open a dispute

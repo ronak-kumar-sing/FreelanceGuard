@@ -22,24 +22,11 @@ import { MoneyPanel, type MoneySegment } from "@/components/money-panel";
 import { MilestoneTrack } from "@/components/milestone-track";
 import { useSession } from "@/lib/session";
 import { api, ApiError } from "@/lib/api";
-import { Currency, DealDetailOut } from "@/lib/types";
+import { DealDetailOut } from "@/lib/types";
 import { formatMoney } from "@/lib/format";
 import { pendingActions } from "@/lib/activity";
 import { summarize } from "@/lib/summary";
 import { colors } from "@/lib/theme";
-
-function notFundedValue(deals: DealDetailOut[], currency: Currency): number {
-  let total = 0;
-  for (const deal of deals) {
-    if (deal.currency !== currency || deal.status === "cancelled") continue;
-    for (const milestone of deal.milestones) {
-      if (milestone.status === "draft") {
-        total += milestone.price;
-      }
-    }
-  }
-  return Math.max(0, total);
-}
 
 export default function DealsListScreen() {
   const { user } = useSession();
@@ -129,10 +116,24 @@ export default function DealsListScreen() {
         />
       </View>
 
+      {pendingCount > 0 && (
+        <ListGroup className="mb-6">
+          <ListRow
+            title={
+              pendingCount === 1
+                ? "1 thing needs you"
+                : `${pendingCount} things need you`
+            }
+            subtitle="Open Activity"
+            left={<Icon name="activity" size={20} color={colors.warning} />}
+            onPress={() => router.push("/activity")}
+          />
+        </ListGroup>
+      )}
+
       {showMoneyPanels && summaries.length > 0 && (
         <View className="gap-3 mb-6">
-          {summaries.map((summary) => {
-            const notFunded = notFundedValue(deals, summary.currency);
+          {summaries.map((summary, index) => {
             const segments: MoneySegment[] = [
               {
                 key: "paid",
@@ -150,9 +151,9 @@ export default function DealsListScreen() {
               },
               {
                 key: "open",
-                label: "Not funded yet",
-                value: notFunded,
-                text: formatMoney(notFunded, summary.currency),
+                label: "Not funded",
+                value: summary.notFundedValue,
+                text: formatMoney(summary.notFundedValue, summary.currency),
                 tone: "open",
               },
             ];
@@ -167,26 +168,15 @@ export default function DealsListScreen() {
                 label={label}
                 amount={formatMoney(summary.escrowValue, summary.currency)}
                 segments={segments}
-                note="Simulated money"
+                note={
+                  index === summaries.length - 1
+                    ? "Simulated money"
+                    : undefined
+                }
               />
             );
           })}
         </View>
-      )}
-
-      {pendingCount > 0 && (
-        <ListGroup className="mb-6">
-          <ListRow
-            title={
-              pendingCount === 1
-                ? "1 thing needs you"
-                : `${pendingCount} things need you`
-            }
-            subtitle="Open Activity"
-            left={<Icon name="activity" size={20} color={colors.warning} />}
-            onPress={() => router.push("/activity")}
-          />
-        </ListGroup>
       )}
 
       {error && (
@@ -303,7 +293,9 @@ export default function DealsListScreen() {
                         className="text-xs text-muted-foreground"
                         style={{ fontVariant: ["tabular-nums"] }}
                       >
-                        {paidCount} of {milestoneCount} paid
+                        {milestoneCount === 0
+                          ? "Not locked yet"
+                          : `${paidCount} of ${milestoneCount} paid`}
                       </Text>
                     </View>
 

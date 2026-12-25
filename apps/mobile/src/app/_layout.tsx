@@ -1,6 +1,6 @@
 import "../tailwind.css";
 import React from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
 import { useFonts } from "expo-font";
 import { Manrope_400Regular } from "@expo-google-fonts/manrope/400Regular";
 import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
@@ -14,7 +14,7 @@ import { VerifyBanner } from "../components/verify-banner";
 import { colors } from "@/lib/theme";
 
 export const unstable_settings = {
-  initialRouteName: "(tabs)",
+  anchor: "(tabs)",
 };
 
 function RootNavigator() {
@@ -67,7 +67,11 @@ function RootNavigator() {
         },
         headerShadowVisible: false,
         headerTintColor: colors.primary,
-        headerRight: () => <AccountButton />,
+        headerRight: () => (
+          <View className={Platform.OS === "web" ? "mr-4" : undefined}>
+            <AccountButton />
+          </View>
+        ),
       }}
     >
       <Stack.Screen

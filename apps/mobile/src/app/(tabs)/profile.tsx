@@ -429,7 +429,7 @@ export default function ProfileScreen() {
                 placeholder="e.g. Full-stack React Native and FastAPI developer"
                 editable={!saving}
                 className={cn(
-                  "h-12 sm:h-12 rounded-xl shadow-none",
+                  "h-12 sm:h-12 rounded-xl bg-card shadow-none",
                   fieldErrors.headline && "border-destructive"
                 )}
                 {...ariaInvalid(Boolean(fieldErrors.headline))}
@@ -512,7 +512,7 @@ export default function ProfileScreen() {
                 placeholder="e.g. English, Japanese"
                 editable={!saving}
                 className={cn(
-                  "h-12 sm:h-12 rounded-xl shadow-none",
+                  "h-12 sm:h-12 rounded-xl bg-card shadow-none",
                   fieldErrors.languages && "border-destructive"
                 )}
                 {...ariaInvalid(Boolean(fieldErrors.languages))}
@@ -545,7 +545,7 @@ export default function ProfileScreen() {
                 textAlignVertical="top"
                 editable={!saving}
                 className={cn(
-                  "rounded-xl shadow-none min-h-[96px] bg-background",
+                  "rounded-xl shadow-none min-h-[96px] bg-card",
                   fieldErrors.bio && "border-destructive"
                 )}
                 {...ariaInvalid(Boolean(fieldErrors.bio))}
@@ -625,7 +625,7 @@ export default function ProfileScreen() {
                     keyboardType="numeric"
                     editable={!saving}
                     className={cn(
-                      "h-12 sm:h-12 rounded-xl shadow-none",
+                      "h-12 sm:h-12 rounded-xl bg-card shadow-none",
                       fieldErrors.rateMin && "border-destructive"
                     )}
                     {...ariaInvalid(Boolean(fieldErrors.rateMin))}
@@ -652,7 +652,7 @@ export default function ProfileScreen() {
                     keyboardType="numeric"
                     editable={!saving}
                     className={cn(
-                      "h-12 sm:h-12 rounded-xl shadow-none",
+                      "h-12 sm:h-12 rounded-xl bg-card shadow-none",
                       fieldErrors.rateMax && "border-destructive"
                     )}
                     {...ariaInvalid(Boolean(fieldErrors.rateMax))}
@@ -695,7 +695,7 @@ export default function ProfileScreen() {
                   placeholder="2026-12-15"
                   editable={!saving}
                   className={cn(
-                    "h-12 sm:h-12 rounded-xl shadow-none",
+                    "h-12 sm:h-12 rounded-xl bg-card shadow-none",
                     fieldErrors.availableFrom && "border-destructive"
                   )}
                   {...ariaInvalid(Boolean(fieldErrors.availableFrom))}
@@ -722,7 +722,7 @@ export default function ProfileScreen() {
                   keyboardType="numeric"
                   editable={!saving}
                   className={cn(
-                    "h-12 sm:h-12 rounded-xl shadow-none",
+                    "h-12 sm:h-12 rounded-xl bg-card shadow-none",
                     fieldErrors.hoursPerWeek && "border-destructive"
                   )}
                   {...ariaInvalid(Boolean(fieldErrors.hoursPerWeek))}

@@ -44,6 +44,7 @@ export interface CurrencySummary {
   totalContractValue: number;
   paidValue: number;
   escrowValue: number;
+  notFundedValue: number;
   refundedValue: number;
   openDisputes: number;
   ghostedMilestones: number;
@@ -65,6 +66,7 @@ function emptyCurrencySummary(currency: Currency): CurrencySummary {
     totalContractValue: 0,
     paidValue: 0,
     escrowValue: 0,
+    notFundedValue: 0,
     refundedValue: 0,
     openDisputes: 0,
     ghostedMilestones: 0,
@@ -102,6 +104,10 @@ export function summarize(
 
     entry.totalContractValue += deal.total_price;
 
+    if (deal.status === "draft" && deal.milestones.length === 0) {
+      entry.notFundedValue += deal.total_price;
+    }
+
     for (const milestone of deal.milestones) {
       entry.milestonesByStatus[milestone.status] =
         (entry.milestonesByStatus[milestone.status] ?? 0) + 1;
@@ -112,6 +118,8 @@ export function summarize(
         entry.escrowValue += milestone.price;
       } else if (milestone.status === "refunded") {
         entry.refundedValue += milestone.price;
+      } else if (milestone.status === "draft" && deal.status !== "cancelled") {
+        entry.notFundedValue += milestone.price;
       }
 
       if (milestone.status === "disputed") {

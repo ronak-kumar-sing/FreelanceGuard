@@ -56,6 +56,23 @@ export function formatDate(iso: string): string {
 }
 
 /**
+ * Format ISO date-time string into local time like "26 Dec 2026, 01:45".
+ */
+export function formatDateTime(iso: string): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(date);
+}
+
+/**
  * Convert user-entered price/amount string to minor units.
  * - JPY: whole yen ("12000" -> 12000)
  * - INR: rupees with up to 2 decimals -> paise ("1234.5" -> 123450)

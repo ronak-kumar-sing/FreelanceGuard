@@ -97,7 +97,10 @@ export function MoneyPanel({
                     SEGMENT_TONES[segment.tone]
                   )}
                 />
-                <UIText className="text-xs text-ink-muted shrink">
+                <UIText
+                  numberOfLines={1}
+                  className="text-xs text-ink-muted shrink"
+                >
                   {segment.label}
                 </UIText>
               </View>

@@ -19,6 +19,7 @@ import { useSession } from "@/lib/session";
 import { api, ApiError } from "@/lib/api";
 import { DealDetailOut, EventOut } from "@/lib/types";
 import { describeEvent, pendingActions } from "@/lib/activity";
+import { formatDateTime } from "@/lib/format";
 import { colors } from "@/lib/theme";
 import { Text } from "@/components/reusables/text";
 
@@ -233,10 +234,7 @@ export default function ActivityScreen() {
             ) : (
               <ListGroup>
                 {events.map(({ ev, deal }) => {
-                  const dateObj = new Date(ev.created_at);
-                  const timestamp = isNaN(dateObj.getTime())
-                    ? ev.created_at
-                    : dateObj.toLocaleString();
+                  const timestamp = formatDateTime(ev.created_at);
                   const visual = getEventVisual(ev.event_type);
                   const description = describeEvent(ev, deal, user.id);
 

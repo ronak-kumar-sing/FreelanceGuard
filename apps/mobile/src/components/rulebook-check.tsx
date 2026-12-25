@@ -153,7 +153,7 @@ export function RulebookCheck({ dealId }: RulebookCheckProps) {
 
       <View className="items-start">
         <Button
-          variant="primary"
+          variant="secondary"
           onPress={() => {
             void handleRunCheck();
           }}

@@ -379,7 +379,7 @@ export default function NewDealScreen() {
                 multiline
                 numberOfLines={6}
                 textAlignVertical="top"
-                className={cn("min-h-[120px] rounded-xl shadow-none")}
+                className={cn("min-h-[120px] rounded-xl bg-card shadow-none")}
               />
             </View>
 
@@ -434,7 +434,7 @@ export default function NewDealScreen() {
                 value={title}
                 onChangeText={setTitle}
                 placeholder="e.g. Ramen Shop Website"
-                className={cn("h-12 sm:h-12 rounded-xl shadow-none")}
+                className={cn("h-12 sm:h-12 rounded-xl bg-card shadow-none")}
               />
             </View>
 
@@ -554,7 +554,9 @@ export default function NewDealScreen() {
                               updateMilestone(idx, "title", val)
                             }
                             placeholder="e.g. Home page"
-                            className={cn("h-12 sm:h-12 rounded-xl shadow-none")}
+                            className={cn(
+                              "h-12 sm:h-12 rounded-xl bg-card shadow-none"
+                            )}
                           />
                         </View>
 
@@ -574,7 +576,7 @@ export default function NewDealScreen() {
                             numberOfLines={3}
                             textAlignVertical="top"
                             className={cn(
-                              "min-h-[96px] rounded-xl shadow-none"
+                              "min-h-[96px] rounded-xl bg-card shadow-none"
                             )}
                           />
                         </View>
@@ -598,7 +600,7 @@ export default function NewDealScreen() {
                               }
                               keyboardType="numeric"
                               className={cn(
-                                "h-12 sm:h-12 rounded-xl shadow-none"
+                                "h-12 sm:h-12 rounded-xl bg-card shadow-none"
                               )}
                             />
                           </View>
@@ -614,7 +616,7 @@ export default function NewDealScreen() {
                               }
                               placeholder="2026-12-15"
                               className={cn(
-                                "h-12 sm:h-12 rounded-xl shadow-none"
+                                "h-12 sm:h-12 rounded-xl bg-card shadow-none"
                               )}
                             />
                           </View>

@@ -247,7 +247,7 @@ export function DealAssistant({
       {canRun && (
         <View className="items-start">
           <Button
-            variant="primary"
+            variant="secondary"
             onPress={() => {
               void handleRunAssistant();
             }}

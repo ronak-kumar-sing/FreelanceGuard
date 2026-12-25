@@ -27,7 +27,6 @@ import {
   summarize,
 } from "@/lib/summary";
 import {
-  Currency,
   DealDetailOut,
   DealStatus,
   MilestoneStatus,
@@ -44,7 +43,7 @@ const DEAL_STATUS_LABEL: Record<DealStatus, string> = {
 
 const DEAL_STATUS_BAR: Record<DealStatus, string> = {
   draft: "bg-muted-foreground",
-  locked: "bg-primary",
+  locked: "bg-brass-bright",
   completed: "bg-success",
   cancelled: "bg-muted-foreground",
 };
@@ -63,7 +62,7 @@ const MILESTONE_STATUS_LABEL: Record<MilestoneStatus, string> = {
 
 const MILESTONE_STATUS_BAR: Record<MilestoneStatus, string> = {
   draft: "bg-muted-foreground",
-  funded: "bg-primary",
+  funded: "bg-brass-bright",
   submitted: "bg-warning",
   revision: "bg-warning",
   paid: "bg-success",
@@ -111,30 +110,14 @@ function BarRow({
   );
 }
 
-function computeNotFundedValue(
-  deals: DealDetailOut[],
-  currency: Currency
-): number {
-  let total = 0;
-  for (const deal of deals) {
-    if (deal.currency !== currency || deal.status === "cancelled") continue;
-    for (const milestone of deal.milestones) {
-      if (milestone.status === "draft") {
-        total += milestone.price;
-      }
-    }
-  }
-  return total;
-}
-
 function CurrencySection({
   summary,
-  notFundedValue,
   showCurrencyInLabel,
+  showSimulatedNote,
 }: {
   summary: CurrencySummary;
-  notFundedValue: number;
   showCurrencyInLabel: boolean;
+  showSimulatedNote: boolean;
 }) {
   const dealEntries = DEAL_STATUSES.map((status) => ({
     status,
@@ -171,9 +154,9 @@ function CurrencySection({
     },
     {
       key: "open",
-      label: "Not funded yet",
-      value: notFundedValue,
-      text: formatMoney(notFundedValue, summary.currency),
+      label: "Not funded",
+      value: summary.notFundedValue,
+      text: formatMoney(summary.notFundedValue, summary.currency),
       tone: "open",
     },
   ];
@@ -188,7 +171,7 @@ function CurrencySection({
         }
         amount={formatMoney(summary.escrowValue, summary.currency)}
         segments={segments}
-        note="Simulated money"
+        note={showSimulatedNote ? "Simulated money" : undefined}
       />
 
       <View className="flex-row gap-3">
@@ -437,12 +420,12 @@ export default function SummaryScreen() {
               </Muted>
             </Card>
           ) : (
-            summaries.map((item) => (
+            summaries.map((item, index) => (
               <CurrencySection
                 key={item.currency}
                 summary={item}
-                notFundedValue={computeNotFundedValue(deals ?? [], item.currency)}
                 showCurrencyInLabel={summaries.length > 1}
+                showSimulatedNote={index === summaries.length - 1}
               />
             ))
           )}

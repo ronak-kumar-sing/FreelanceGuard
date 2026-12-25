@@ -129,7 +129,7 @@ export default function LoginScreen() {
                 autoComplete="email"
                 textContentType="emailAddress"
                 editable={!isBusy}
-                className={cn("h-12 sm:h-12 rounded-xl shadow-none")}
+                className={cn("h-12 sm:h-12 rounded-xl bg-card shadow-none")}
               />
             </View>
 
@@ -149,7 +149,7 @@ export default function LoginScreen() {
                 onSubmitEditing={() => {
                   void handleLogin();
                 }}
-                className={cn("h-12 sm:h-12 rounded-xl shadow-none")}
+                className={cn("h-12 sm:h-12 rounded-xl bg-card shadow-none")}
               />
             </View>
 

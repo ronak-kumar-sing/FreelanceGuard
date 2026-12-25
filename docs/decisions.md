@@ -427,3 +427,16 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   daily budget is stored in Postgres (`ai_budget_usage`, one atomic upsert per request), so it
   survives restarts. Behind Render's proxy the client IP comes from `X-Forwarded-For`
   (`TRUST_PROXY_HEADERS=true`).
+
+## D29 — Premium look: navy + brass, Manrope, bottom tabs (2026-12-26)
+
+- **Context:** The app worked, but it looked like a template: indigo everywhere, three bars at the
+  top, and a box around everything. Jyoti asked for a premium look.
+- **Decision:** Deep navy is the main colour. Brass is used only for escrow and locked contracts, so
+  the colour has a meaning. One font, Manrope, because it has both ₹ and ¥. All colours are tokens
+  (`src/tailwind.css`, mirrored in `src/lib/theme.ts`); screens never use raw colours.
+- **Navigation:** five tabs (Deals, Activity, Invites, Summary, Profile) at the bottom on phones and
+  at the side from 900 px. The account menu holds the demo users and Log out.
+- **Neutral admin choice:** "Pay the freelancer" and "Refund the client" look the same, so the
+  design does not push the admin (golden rule 1).
+- **Trade-off:** Manrope adds one package and four font files to load before the first screen.
