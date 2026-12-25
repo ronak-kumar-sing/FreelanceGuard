@@ -445,3 +445,9 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   503.
 - **The demo seed makes one React Native freelancer available today**, so a rescue on the demo deal
   finds candidates. The eval fixtures do not change.
+
+## D30 — The project is credited to Ronak Kumar Singh (2026-12-25)
+
+- The README and the design document byline now name Ronak Kumar Singh, the name on the GitHub
+  profile, instead of "Jyoti". Older working notes keep the old name.
+- The README also points to the capstone report, which names a team of five.
