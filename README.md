@@ -247,11 +247,15 @@ only. It needs your own Render, Neon and Gemini accounts.
 
 ## How it was built
 
-Built step by step by Jyoti with Claude (Anthropic) as planner and reviewer, and Antigravity
-(Gemini) workers writing each small slice from a written brief (`docs/briefs/`). Every slice was
-reviewed, tested (Ruff, pytest, TypeScript) and checked in the browser before commit. Decisions are
-recorded in [`docs/decisions.md`](docs/decisions.md); learning notes and quizzes in
+Built step by step by Ronak Kumar Singh with Claude (Anthropic) as planner and reviewer, and
+Antigravity (Gemini) workers writing each small slice from a written brief (`docs/briefs/`). Every
+slice was reviewed, tested (Ruff, pytest, TypeScript) and checked in the browser before commit.
+Decisions are recorded in [`docs/decisions.md`](docs/decisions.md); learning notes and quizzes in
 [`docs/LEARNING.md`](docs/LEARNING.md).
+
+It is also a Capstone Project-I at Lovely Professional University. The
+[project report](docs/FreelanceGuard_Capstone_Project-I_Report_v2.pdf) names the five students on
+the team.
 
 | Document | What is in it |
 | --- | --- |

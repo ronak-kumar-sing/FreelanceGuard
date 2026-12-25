@@ -114,7 +114,7 @@ Rescue notes:
   code template was used. The app says so honestly.
 - After confirming, the **new contract repeats the original milestone text** (the new freelancer
   is now revealed, so names are allowed). But it also copies the fake attack line from the old
-  contract. This is an open design question for Jyoti (clean the text at confirm, or keep the
+  contract. This is an open design question (clean the text at confirm, or keep the
   contract exactly as agreed).
 - The AI handover summary can state a wrong status (a known M7 issue in PROGRESS).
   Say: "The summary is AI-written and can be wrong; the agreed milestones and files below it come
