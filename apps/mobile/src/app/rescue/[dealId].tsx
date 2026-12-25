@@ -1,16 +1,21 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { Icon } from "@/components/icon";
+import { Text } from "@/components/reusables/text";
+import { colors } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 import {
   Badge,
   Button,
   Card,
   ErrorBox,
   H1,
-  H2,
+  ListGroup,
   Loading,
   Muted,
   Screen,
+  SectionTitle,
 } from "../../components/ui";
 import { useSession } from "../../lib/session";
 import { api, ApiError } from "../../lib/api";
@@ -25,7 +30,6 @@ import {
 } from "../../lib/types";
 import { formatDate, formatMoney } from "../../lib/format";
 import { SKILLS } from "../../lib/skills";
-import { Text } from "@/components/reusables/text";
 
 export default function RescueScreen() {
   const { dealId } = useLocalSearchParams<{ dealId: string }>();
@@ -177,6 +181,7 @@ export default function RescueScreen() {
           <H1>Rescue</H1>
           <Button
             variant="secondary"
+            size="sm"
             onPress={() => router.push(`/deals/${dealId}`)}
             title="Back to deal"
           />
@@ -372,30 +377,37 @@ export default function RescueScreen() {
         <View className="flex-row items-center gap-2">
           <Button
             variant="secondary"
+            size="sm"
             onPress={() => loadData(true)}
             loading={refreshing}
             disabled={
-              refreshing || startingRescue || savingSkills || matching || sendingInvites
+              refreshing ||
+              startingRescue ||
+              savingSkills ||
+              matching ||
+              sendingInvites
             }
             title="Refresh"
           />
           <Button
             variant="secondary"
+            size="sm"
             onPress={() => router.push(`/deals/${dealId}`)}
             title="Back to deal"
           />
         </View>
       </View>
 
-      {error && <ErrorBox message={error} className="mb-4" />}
+      {error && <ErrorBox message={error} className="mb-6" />}
 
       {/* A. No rescue yet */}
       {!rescue && (
-        <Card className="mb-4">
-          <H2 className="mb-2">Find a replacement freelancer</H2>
-          <Text className="text-sm text-foreground leading-relaxed mb-4">
-            FreelanceGuard finds a replacement freelancer from an opt-in pool. You choose who is
-            invited. Each person reads a private brief with no names, contacts or files.
+        <Card className="gap-4 mb-6">
+          <SectionTitle title="Find a replacement freelancer" />
+          <Text className="text-sm text-foreground leading-relaxed">
+            FreelanceGuard finds a replacement freelancer from an opt-in pool.
+            You choose who is invited. Each person reads a private brief with
+            no names, contacts or files.
           </Text>
           <Button
             variant="primary"
@@ -405,26 +417,33 @@ export default function RescueScreen() {
             title="Start the rescue"
           />
           {startingRescue && (
-            <Text className="text-xs text-muted-foreground mt-3">
-              The local AI is reading the unfinished work to suggest skills (about 30 seconds).
-            </Text>
+            <View className="flex-row items-start gap-2">
+              <Icon name="ai" size={16} color={colors.primary} />
+              <Text className="text-xs text-muted-foreground flex-1">
+                The local AI is reading the unfinished work to suggest skills
+                (about 30 seconds).
+              </Text>
+            </View>
           )}
         </Card>
       )}
 
       {/* B. Status draft */}
       {rescue && rescue.status === "draft" && role && (
-        <View className="gap-4 mb-4">
-          <Card>
-            <View className="flex-row items-center justify-between gap-3 mb-3">
-              <H2>Rescue role</H2>
-              <Badge status={rescue.status} />
-            </View>
+        <View className="gap-6 mb-6">
+          <Card className="gap-4">
+            <SectionTitle
+              title="Rescue role"
+              right={<Badge status={rescue.status} />}
+            />
 
-            <View className="flex-row flex-wrap items-center justify-between gap-4 py-3 border-t border-b border-border mb-4">
+            <View className="flex-row flex-wrap items-center justify-between gap-4 py-3 border-t border-b border-border">
               <View>
                 <Muted>Budget left</Muted>
-                <Text className="text-base font-bold text-foreground mt-0.5">
+                <Text
+                  className="text-base font-bold text-foreground mt-0.5"
+                  style={{ fontVariant: ["tabular-nums"] }}
+                >
                   {formatMoney(role.budget_left, role.currency)}
                 </Text>
               </View>
@@ -436,51 +455,72 @@ export default function RescueScreen() {
               </View>
             </View>
 
-            <Text className="text-sm font-bold text-foreground mb-2">Unfinished work</Text>
-            {role.milestones.map((m) => (
-              <View
-                key={m.position}
-                className="bg-muted border border-border rounded-xl p-3 mb-3"
-              >
-                <View className="flex-row items-center justify-between mb-2 gap-2 flex-wrap">
-                  <Text className="text-sm font-bold text-foreground">
-                    Milestone {m.position}: {m.title}
-                  </Text>
-                  {m.movable ? (
-                    <View className="bg-success-soft border border-success/20 px-2.5 py-0.5 rounded-full">
-                      <Text className="text-xs font-semibold text-success">
-                        Moves to the new freelancer
-                      </Text>
-                    </View>
-                  ) : (
-                    <View className="bg-warning-soft border border-warning/20 px-2.5 py-0.5 rounded-full">
-                      <Text className="text-xs font-semibold text-warning">
-                        {m.blocked_reason ?? "Blocked"}
-                      </Text>
-                    </View>
+            <View className="gap-3">
+              <Text className="text-sm font-semibold text-foreground">
+                Unfinished work
+              </Text>
+              {role.milestones.map((m, idx) => (
+                <View
+                  key={m.position}
+                  className={cn(
+                    "gap-2",
+                    idx > 0 && "pt-3 border-t border-border"
                   )}
-                </View>
-                <View className="gap-1 mt-1">
-                  {m.done_when.map((dw, i) => (
-                    <Text key={i} className="text-xs text-muted-foreground">
-                      • {dw}
+                >
+                  <View className="flex-row items-center justify-between gap-2 flex-wrap">
+                    <Text className="text-sm font-semibold text-foreground flex-1 min-w-0">
+                      Milestone {m.position}: {m.title}
                     </Text>
-                  ))}
+                    {m.movable ? (
+                      <View className="bg-success-soft px-2.5 py-1 rounded-full shrink-0">
+                        <Text className="text-xs font-semibold text-success">
+                          Moves to the new freelancer
+                        </Text>
+                      </View>
+                    ) : (
+                      <View className="bg-warning-soft px-2.5 py-1 rounded-full shrink-0">
+                        <Text className="text-xs font-semibold text-warning">
+                          {m.blocked_reason ?? "Blocked"}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                  <View className="gap-1">
+                    {m.done_when.map((dw, i) => (
+                      <View key={i} className="flex-row items-start gap-2">
+                        <View className="w-1.5 h-1.5 rounded-full bg-muted-foreground mt-1.5 shrink-0" />
+                        <Text className="text-xs text-muted-foreground flex-1">
+                          {dw}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
                 </View>
-              </View>
-            ))}
+              ))}
+            </View>
 
-            <View className="mt-2 pt-3 border-t border-border">
-              <View className="flex-row items-center justify-between mb-2">
-                <View className="flex-row items-center gap-2">
-                  <Text className="text-sm font-bold text-foreground">Skills</Text>
+            <View className="pt-4 border-t border-border gap-3">
+              <View className="flex-row items-center justify-between gap-2">
+                <View className="flex-row items-center gap-2 flex-1 min-w-0 flex-wrap">
+                  {role.skills_source !== "client" ? (
+                    <Icon name="ai" size={16} color={colors.primary} />
+                  ) : null}
+                  <Text className="text-sm font-semibold text-foreground">
+                    Skills
+                  </Text>
                   <Text className="text-xs text-muted-foreground">
-                    ({role.skills_source === "client" ? "Set by you" : "Suggested by AI"})
+                    (
+                    {role.skills_source === "client"
+                      ? "Set by you"
+                      : "Suggested by AI"}
+                    )
                   </Text>
                 </View>
                 <Pressable
                   onPress={() => setIsEditingSkills(!isEditingSkills)}
                   disabled={savingSkills}
+                  accessibilityRole="button"
+                  className="min-h-11 justify-center px-2 active:opacity-75"
                 >
                   <Text className="text-xs font-semibold text-primary">
                     {isEditingSkills ? "Cancel" : "Edit skills"}
@@ -488,43 +528,53 @@ export default function RescueScreen() {
                 </Pressable>
               </View>
 
-              <View className="flex-row flex-wrap gap-1.5 mb-3">
+              <View className="flex-row flex-wrap gap-1.5">
                 {role.skills.length === 0 ? (
-                  <Text className="text-xs text-muted-foreground">No skills set.</Text>
+                  <Text className="text-xs text-muted-foreground">
+                    No skills set.
+                  </Text>
                 ) : (
                   role.skills.map((skill) => (
                     <View
                       key={skill}
-                      className="bg-accent border border-primary/20 px-2.5 py-1 rounded-full"
+                      className="bg-accent px-2.5 py-1 rounded-full"
                     >
-                      <Text className="text-xs font-medium text-primary">{skill}</Text>
+                      <Text className="text-xs font-medium text-primary">
+                        {skill}
+                      </Text>
                     </View>
                   ))
                 )}
               </View>
 
               {isEditingSkills && (
-                <View className="bg-muted border border-border rounded-xl p-3 mb-3">
-                  <Text className="text-xs text-muted-foreground mb-2 font-medium">
+                <View className="pt-3 border-t border-border gap-3">
+                  <Text className="text-xs text-muted-foreground font-medium">
                     Select 1 to 5 skills: ({selectedSkills.length}/5 selected)
                   </Text>
-                  <View className="flex-row flex-wrap gap-1.5 mb-3">
+                  <View className="flex-row flex-wrap gap-2">
                     {SKILLS.map((skill) => {
                       const isSelected = selectedSkills.includes(skill);
                       return (
                         <Pressable
                           key={skill}
                           onPress={() => handleToggleSkill(skill)}
-                          className={`px-2.5 py-1 rounded-full border ${
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: isSelected }}
+                          className={cn(
+                            "min-h-11 justify-center px-3.5 rounded-full border",
                             isSelected
                               ? "bg-primary border-primary"
-                              : "bg-card border-border active:bg-accent"
-                          }`}
+                              : "bg-card border-input active:bg-muted"
+                          )}
                         >
                           <Text
-                            className={`text-xs font-medium ${
-                              isSelected ? "text-primary-foreground" : "text-foreground"
-                            }`}
+                            className={cn(
+                              "text-xs font-medium",
+                              isSelected
+                                ? "text-primary-foreground"
+                                : "text-foreground"
+                            )}
                           >
                             {skill}
                           </Text>
@@ -532,20 +582,25 @@ export default function RescueScreen() {
                       );
                     })}
                   </View>
-                  <Button
-                    variant="primary"
-                    onPress={handleSaveSkills}
-                    loading={savingSkills}
-                    disabled={
-                      savingSkills || selectedSkills.length < 1 || selectedSkills.length > 5
-                    }
-                    title="Save skills"
-                  />
+                  <View className="items-start">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onPress={handleSaveSkills}
+                      loading={savingSkills}
+                      disabled={
+                        savingSkills ||
+                        selectedSkills.length < 1 ||
+                        selectedSkills.length > 5
+                      }
+                      title="Save skills"
+                    />
+                  </View>
                 </View>
               )}
             </View>
 
-            <View className="mt-4 pt-3 border-t border-border">
+            <View className="pt-4 border-t border-border gap-3">
               <Button
                 variant="primary"
                 onPress={handleMatch}
@@ -554,10 +609,13 @@ export default function RescueScreen() {
                 title="Find replacement freelancers"
               />
               {matching && (
-                <Text className="text-xs text-muted-foreground mt-3">
-                  Searching the opt-in pool with embeddings, then the local AI writes why each
-                  person fits (about 1 minute).
-                </Text>
+                <View className="flex-row items-start gap-2">
+                  <Icon name="ai" size={16} color={colors.primary} />
+                  <Text className="text-xs text-muted-foreground flex-1">
+                    Searching the opt-in pool with embeddings, then the local AI
+                    writes why each person fits (about 1 minute).
+                  </Text>
+                </View>
               )}
             </View>
           </Card>
@@ -566,42 +624,55 @@ export default function RescueScreen() {
 
       {/* C. Status matched */}
       {rescue && rescue.status === "matched" && (
-        <View className="gap-4 mb-4">
-          <Card>
-            <View className="flex-row items-center justify-between gap-3 mb-2">
-              <H2>Matched candidates</H2>
-              <Badge status={rescue.status} />
+        <View className="gap-6 mb-6">
+          <Card className="gap-4">
+            <SectionTitle
+              title="Matched candidates"
+              right={<Badge status={rescue.status} />}
+            />
+            <View className="flex-row items-start gap-2">
+              <Icon name="ai" size={16} color={colors.primary} />
+              <Text className="text-xs text-muted-foreground flex-1">
+                AI ranked candidates based on profile similarity, skill overlap,
+                and trust history. Select up to 3 to send private invites.
+              </Text>
             </View>
-            <Text className="text-xs text-muted-foreground mb-4">
-              AI ranked candidates based on profile similarity, skill overlap, and trust history.
-              Select up to 3 to send private invites.
-            </Text>
 
             {candidates.length === 0 ? (
               <Text className="text-sm text-muted-foreground py-4">
                 No matching candidates found. Try adjusting role skills.
               </Text>
             ) : (
-              <View className="gap-3">
-                {candidates.map((c) => {
+              <View className="gap-4">
+                {candidates.map((c, idx) => {
                   const isSelected = selectedRanks.includes(c.rank);
                   const neededSkills = role?.skills ?? [];
                   const scorePercent = Math.round(c.score * 100);
+                  const isInviteDisabled =
+                    !isSelected && selectedRanks.length >= 3;
 
                   return (
                     <View
                       key={c.rank}
-                      className="bg-card border border-border rounded-xl p-4 gap-3 shadow-sm"
+                      className={cn(
+                        "gap-3",
+                        idx > 0 && "pt-4 border-t border-border"
+                      )}
                     >
-                      <View className="flex-row items-start justify-between gap-2">
-                        <View className="flex-1">
+                      <View className="flex-row items-start justify-between gap-3">
+                        <View className="flex-1 min-w-0">
                           <View className="flex-row items-center gap-2 mb-1 flex-wrap">
-                            <Text className="text-sm font-bold text-primary">#{c.rank}</Text>
-                            <Text className="text-base font-bold text-foreground flex-1">
+                            <Text className="text-sm font-bold text-primary">
+                              #{c.rank}
+                            </Text>
+                            <Text className="text-base font-semibold text-foreground flex-1 min-w-0">
                               {c.headline}
                             </Text>
                           </View>
-                          <Text className="text-xs font-semibold text-success">
+                          <Text
+                            className="text-xs font-semibold text-success"
+                            style={{ fontVariant: ["tabular-nums"] }}
+                          >
                             {scorePercent}% match
                           </Text>
                         </View>
@@ -609,21 +680,37 @@ export default function RescueScreen() {
                         {/* Invite checkbox toggle */}
                         <Pressable
                           onPress={() => handleToggleRank(c.rank)}
-                          disabled={!isSelected && selectedRanks.length >= 3}
-                          className={`px-3 py-1.5 rounded-lg border flex-row items-center gap-1.5 ${
+                          disabled={isInviteDisabled}
+                          accessibilityRole="button"
+                          accessibilityState={{
+                            selected: isSelected,
+                            disabled: isInviteDisabled,
+                          }}
+                          className={cn(
+                            "min-h-11 px-3.5 rounded-xl border flex-row items-center gap-1.5 shrink-0",
                             isSelected
                               ? "bg-primary border-primary"
-                              : selectedRanks.length >= 3
-                              ? "bg-muted border-border opacity-50"
-                              : "bg-card border-input active:bg-accent"
-                          }`}
+                              : isInviteDisabled
+                                ? "bg-muted border-border opacity-50"
+                                : "bg-card border-input active:bg-muted"
+                          )}
                         >
+                          {isSelected ? (
+                            <Icon
+                              name="check"
+                              size={14}
+                              color={colors.primaryForeground}
+                            />
+                          ) : null}
                           <Text
-                            className={`text-xs font-semibold ${
-                              isSelected ? "text-primary-foreground" : "text-foreground"
-                            }`}
+                            className={cn(
+                              "text-xs font-semibold",
+                              isSelected
+                                ? "text-primary-foreground"
+                                : "text-foreground"
+                            )}
                           >
-                            {isSelected ? "✓ Invited" : "Invite"}
+                            {isSelected ? "Invited" : "Invite"}
                           </Text>
                         </Pressable>
                       </View>
@@ -635,18 +722,20 @@ export default function RescueScreen() {
                           return (
                             <View
                               key={skill}
-                              className={`px-2 py-0.5 rounded-full border ${
+                              className={cn(
+                                "px-2.5 py-0.5 rounded-full border",
                                 isNeeded
                                   ? "bg-accent border-primary/20"
-                                  : "bg-muted border-border"
-                              }`}
+                                  : "bg-card border-border"
+                              )}
                             >
                               <Text
-                                className={`text-xs ${
+                                className={cn(
+                                  "text-xs",
                                   isNeeded
                                     ? "font-semibold text-primary"
                                     : "text-muted-foreground"
-                                }`}
+                                )}
                               >
                                 {skill}
                               </Text>
@@ -657,29 +746,49 @@ export default function RescueScreen() {
 
                       {/* Why AI or Rule */}
                       {c.why ? (
-                        <View className="bg-muted border border-border rounded-lg p-2.5">
-                          <Text className="text-xs font-semibold text-foreground">
-                            {c.why_source === "ai" ? "Why (AI):" : "Why (rule):"}
+                        <View className="gap-1">
+                          <View className="flex-row items-center gap-1.5">
+                            {c.why_source === "ai" ? (
+                              <Icon name="ai" size={14} color={colors.primary} />
+                            ) : null}
+                            <Text className="text-xs font-semibold text-foreground">
+                              {c.why_source === "ai"
+                                ? "Why (AI):"
+                                : "Why (rule):"}
+                            </Text>
+                          </View>
+                          <Text className="text-xs text-muted-foreground leading-relaxed">
+                            {c.why}
                           </Text>
-                          <Text className="text-xs italic text-muted-foreground mt-0.5">{c.why}</Text>
                         </View>
                       ) : null}
 
                       {/* Trust facts, rate, hours, languages */}
-                      <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1 text-xs pt-1 border-t border-border">
+                      <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t border-border">
                         {c.trust ? (
-                          <Text className="text-xs text-muted-foreground font-medium">
+                          <Text
+                            className="text-xs text-muted-foreground font-medium"
+                            style={{ fontVariant: ["tabular-nums"] }}
+                          >
                             {c.trust.completed_milestones ?? 0} milestones
                             {typeof c.trust.on_time_percent === "number"
                               ? ` · ${c.trust.on_time_percent}% on-time`
                               : ""}
                           </Text>
                         ) : null}
-                        <Text className="text-xs text-muted-foreground">
+                        <Text
+                          className="text-xs text-muted-foreground"
+                          style={{ fontVariant: ["tabular-nums"] }}
+                        >
                           {formatMoney(c.rate_min, deal.currency)} -{" "}
                           {formatMoney(c.rate_max, deal.currency)}
                         </Text>
-                        <Text className="text-xs text-muted-foreground">{c.hours_per_week} hrs/wk</Text>
+                        <Text
+                          className="text-xs text-muted-foreground"
+                          style={{ fontVariant: ["tabular-nums"] }}
+                        >
+                          {c.hours_per_week} hrs/wk
+                        </Text>
                         <Text className="text-xs text-muted-foreground">
                           Lang: {c.languages.join(", ")}
                         </Text>
@@ -690,7 +799,7 @@ export default function RescueScreen() {
               </View>
             )}
 
-            <View className="mt-4 pt-3 border-t border-border">
+            <View className="pt-4 border-t border-border gap-2">
               <Button
                 variant="primary"
                 onPress={handleSendInvites}
@@ -698,40 +807,43 @@ export default function RescueScreen() {
                 disabled={sendingInvites || selectedRanks.length === 0}
                 title={`Send private invites (${selectedRanks.length})`}
               />
-              <Text className="text-xs text-muted-foreground mt-2">
-                Each person gets a private brief. Your name, contacts and files are shared only
-                after they accept and you confirm.
+              <Text className="text-xs text-muted-foreground">
+                Each person gets a private brief. Your name, contacts and files
+                are shared only after they accept and you confirm.
               </Text>
             </View>
           </Card>
 
           {/* Invites list */}
           {invites && invites.length > 0 && (
-            <Card>
-              <H2 className="mb-3">Invites sent</H2>
-              <View className="gap-2.5">
+            <View className="gap-3">
+              <SectionTitle title="Invites sent" />
+              <ListGroup>
                 {invites.map((inv) => (
-                  <View
-                    key={inv.id}
-                    className="p-3 bg-muted border border-border rounded-xl gap-2"
-                  >
+                  <View key={inv.id} className="p-4 gap-2.5">
                     <View className="flex-row items-center justify-between gap-2 flex-wrap">
-                      <View className="flex-row items-center gap-2">
-                        <Text className="text-xs font-bold text-primary">#{inv.rank}</Text>
-                        <Text className="text-sm font-semibold text-foreground">
+                      <View className="flex-row items-center gap-2 flex-1 min-w-0">
+                        <Text className="text-xs font-bold text-primary shrink-0">
+                          #{inv.rank}
+                        </Text>
+                        <Text className="text-sm font-semibold text-foreground flex-1 min-w-0">
                           {inv.headline}
                         </Text>
                       </View>
                       <Badge status={inv.status} />
                     </View>
-                    <View className="flex-row items-center justify-between gap-2 pt-1 border-t border-border flex-wrap">
+
+                    <View className="flex-row items-center justify-between gap-2 pt-2 border-t border-border flex-wrap">
                       <Text className="text-xs text-muted-foreground">
                         Expires {formatDate(inv.expires_at)}
                       </Text>
                       <Button
                         variant="secondary"
+                        size="sm"
                         onPress={async () => {
-                          const cand = candidates.find((c) => c.rank === inv.rank);
+                          const cand = candidates.find(
+                            (c) => c.rank === inv.rank
+                          );
                           const candUserId = cand?.user_id;
                           if (!candUserId) return;
                           try {
@@ -752,9 +864,9 @@ export default function RescueScreen() {
                           }
                         }}
                         title="Demo: open as this freelancer"
-                        className="py-1 px-2.5"
                       />
                     </View>
+
                     {inv.status === "accepted" && rescue.status === "matched" && (
                       <View className="gap-2 pt-2 border-t border-border">
                         <Button
@@ -765,61 +877,68 @@ export default function RescueScreen() {
                           title={`Confirm ${inv.display_name || `Candidate #${inv.rank}`}`}
                         />
                         <Text className="text-xs text-muted-foreground">
-                          Confirming creates a new contract with this freelancer for the
-                          unfinished work. The money in escrow moves to it when they accept.
+                          Confirming creates a new contract with this freelancer
+                          for the unfinished work. The money in escrow moves to
+                          it when they accept.
                         </Text>
                       </View>
                     )}
                   </View>
                 ))}
-              </View>
-              <Text className="text-xs text-muted-foreground mt-3">
+              </ListGroup>
+              <Text className="text-xs text-muted-foreground">
                 Demo only: in the real app each freelancer logs in themselves.
               </Text>
-            </Card>
+            </View>
           )}
 
-          <Text className="text-xs text-muted-foreground text-center mt-1">
-            AI suggests. You choose who to invite.
-          </Text>
+          <View className="flex-row items-center justify-center gap-1.5">
+            <Icon name="ai" size={14} color={colors.primary} />
+            <Text className="text-xs text-muted-foreground text-center">
+              AI suggests. You choose who to invite.
+            </Text>
+          </View>
         </View>
       )}
 
       {/* D. Status confirmed or closed */}
-      {rescue && (rescue.status === "confirmed" || rescue.status === "closed") && (
-        <Card className="mb-4">
-          <View className="flex-row items-center justify-between gap-3 mb-3">
-            <H2>Rescue status</H2>
-            <Badge status={rescue.status} />
-          </View>
-          <Text className="text-sm text-foreground mb-4">
-            This rescue is {rescue.status}.
-          </Text>
-
-          {rescue.status === "confirmed" && (
-            <View className="bg-accent border border-primary/20 rounded-xl p-3.5 mb-4 gap-2.5">
-              <Text className="text-xs font-medium text-primary leading-relaxed">
-                Next: approve sharing the Handover Pack on this deal page, so the new freelancer can see the delivered work.
-              </Text>
-              <View className="flex-row">
-                <Button
-                  variant="secondary"
-                  onPress={() => router.push(`/deals/${dealId}`)}
-                  title="Go to the deal"
-                />
-              </View>
-            </View>
-          )}
-
-          {rescue.new_deal_id && (
-            <Button
-              variant="primary"
-              onPress={() => router.push(`/deals/${rescue.new_deal_id}`)}
-              title="Open the new deal"
+      {rescue &&
+        (rescue.status === "confirmed" || rescue.status === "closed") && (
+          <Card className="gap-4 mb-6">
+            <SectionTitle
+              title="Rescue status"
+              right={<Badge status={rescue.status} />}
             />
-          )}
-        </Card>
-      )}
+            <Text className="text-sm text-foreground">
+              This rescue is {rescue.status}.
+            </Text>
+
+            {rescue.status === "confirmed" && (
+              <View className="bg-accent border border-primary/20 rounded-xl p-3.5 gap-2.5">
+                <Text className="text-xs font-medium text-primary leading-relaxed">
+                  Next: approve sharing the Handover Pack on this deal page, so
+                  the new freelancer can see the delivered work.
+                </Text>
+                <View className="flex-row">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onPress={() => router.push(`/deals/${dealId}`)}
+                    title="Go to the deal"
+                  />
+                </View>
+              </View>
+            )}
+
+            {rescue.new_deal_id && (
+              <Button
+                variant="primary"
+                onPress={() => router.push(`/deals/${rescue.new_deal_id}`)}
+                title="Open the new deal"
+              />
+            )}
+          </Card>
+        )}
     </Screen>
   );
 }

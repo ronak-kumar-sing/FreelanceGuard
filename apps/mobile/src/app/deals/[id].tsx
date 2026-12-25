@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { TextInput, View } from "react-native";
+import { View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import {
   Badge,
@@ -7,11 +7,16 @@ import {
   Card,
   ErrorBox,
   H1,
-  H2,
+  IconButton,
+  Input,
+  Label,
   Loading,
   Muted,
   Screen,
+  SectionTitle,
 } from "../../components/ui";
+import { Icon } from "@/components/icon";
+import { MoneyPanel, type MoneySegment } from "@/components/money-panel";
 import { useSession } from "../../lib/session";
 import { api, ApiError } from "../../lib/api";
 import {
@@ -35,6 +40,8 @@ import { DealAssistant } from "../../components/deal-assistant";
 import { DisputePanel } from "../../components/dispute-panel";
 import { BreachNotice } from "../../components/breach-notice";
 import { Text } from "@/components/reusables/text";
+import { colors } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 
 function doneWhenByPosition(content: Record<string, unknown>): string[][] {
   const raw = content.milestones;
@@ -304,6 +311,15 @@ export default function DealDetailScreen() {
       ? "freelancer"
       : "viewer";
 
+  const roleLabel =
+    user.isAdmin || user.roleLabel === "Admin"
+      ? "Admin"
+      : role === "client"
+      ? "You are the client"
+      : role === "freelancer"
+      ? "You are the freelancer"
+      : "Viewer";
+
   const isLocked = deal.locked_version_number !== null;
 
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -317,10 +333,6 @@ export default function DealDetailScreen() {
               m.due_date < todayStr)
         )
       : null;
-
-  const lockedVersionText = isLocked
-    ? `v${deal.locked_version_number}`
-    : "Not locked yet";
 
   const hasFundByTransfer = events
     ? events.some((evt) => evt.event_type === "milestone_fund_by_transfer")
@@ -484,96 +496,84 @@ export default function DealDetailScreen() {
     }
   };
 
+  const topUpLabel =
+    deal.currency === "INR" ? "Amount (₹)" : "Amount (¥, whole yen)";
+
+  const moneySegments: MoneySegment[] = balances
+    ? [
+        {
+          key: "client",
+          label: "Client wallet",
+          value: balances.client_wallet,
+          text: formatMoney(balances.client_wallet, balances.currency),
+          tone: "open",
+        },
+        {
+          key: "escrow",
+          label: "Escrow",
+          value: totalEscrow,
+          text: formatMoney(totalEscrow, balances.currency),
+          tone: "escrow",
+        },
+        {
+          key: "freelancer",
+          label: "Freelancer",
+          value: balances.freelancer_wallet,
+          text: formatMoney(balances.freelancer_wallet, balances.currency),
+          tone: "paid",
+        },
+      ]
+    : [];
+
   return (
     <Screen>
-      <View className="flex-row items-center justify-between mb-6 flex-wrap gap-3">
-        <H1>Deal</H1>
-        <Button
-          variant="secondary"
+      {/* Title block (no card) */}
+      <View className="flex-row items-start justify-between gap-3 mb-6">
+        <View className="flex-1 min-w-0 gap-2">
+          <H1>{deal.title}</H1>
+          <View className="flex-row flex-wrap items-center gap-2">
+            <Badge status={deal.status} />
+            <Text className="text-sm text-muted-foreground">
+              {deal.country} · {deal.currency} · {roleLabel}
+            </Text>
+          </View>
+        </View>
+        <IconButton
+          icon="refresh"
+          label="Refresh"
           onPress={() => loadDealData(true)}
           loading={refreshing}
-          title="Refresh"
+          className="shrink-0"
         />
       </View>
 
-      {error && <ErrorBox message={error} className="mb-4" />}
+      {error && <ErrorBox message={error} className="mb-6" />}
 
-      {/* Header card */}
-      <Card className="mb-4">
-        <View className="flex-row items-start justify-between gap-3 mb-3">
-          <View className="flex-1">
-            <Text className="text-xl font-bold text-foreground mb-1">
-              {deal.title}
-            </Text>
-            <Muted>
-              {deal.country} · {deal.currency}
-            </Muted>
-          </View>
-          <Badge status={deal.status} />
-        </View>
-        <View className="flex-row flex-wrap items-center justify-between pt-3 border-t border-border gap-3">
-          <View>
-            <Muted>Total</Muted>
-            <Text className="text-lg font-bold text-foreground">
-              {formatMoney(deal.total_price, deal.currency)}
-            </Text>
-          </View>
-          <View>
-            <Muted>Locked version</Muted>
-            <Text className="text-sm font-semibold text-foreground">
-              {lockedVersionText}
-            </Text>
-          </View>
-          <View>
-            <Muted>Your role</Muted>
-            <Text className="text-sm font-semibold text-primary capitalize">
-              {user.isAdmin || user.roleLabel === "Admin" ? "admin" : role}
-            </Text>
-          </View>
-        </View>
-      </Card>
-
-      {/* Money card */}
+      {/* Money panel + top-up + transfer notice */}
       {balances && (
-        <Card className="mb-4">
-          <H2 className="mb-3">Money</H2>
-          <View className="flex-row flex-wrap justify-between gap-4">
-            <View className="flex-1 min-w-[120px]">
-              <Muted>Client wallet</Muted>
-              <Text className="text-base font-bold text-foreground mt-1">
-                {formatMoney(balances.client_wallet, balances.currency)}
-              </Text>
-            </View>
-            <View className="flex-1 min-w-[120px]">
-              <Muted>Escrow</Muted>
-              <Text className="text-base font-bold text-foreground mt-1">
-                {formatMoney(totalEscrow, balances.currency)}
-              </Text>
-            </View>
-            <View className="flex-1 min-w-[120px]">
-              <Muted>Freelancer wallet</Muted>
-              <Text className="text-base font-bold text-foreground mt-1">
-                {formatMoney(balances.freelancer_wallet, balances.currency)}
-              </Text>
-            </View>
-          </View>
+        <View className="gap-3 mb-6">
+          <MoneyPanel
+            label="Held in escrow"
+            amount={formatMoney(totalEscrow, balances.currency)}
+            segments={moneySegments}
+            note="Simulated ledger: no real money moves."
+          />
 
           {role === "client" && isLocked && (
-            <View className="mt-4 pt-4 border-t border-border">
-              <Text className="text-xs font-semibold text-foreground mb-1">
-                {deal.currency === "INR"
-                  ? "Amount (₹)"
-                  : "Amount (¥, whole yen)"}
-              </Text>
+            <View className="gap-2 pt-1">
+              <Label className="text-xs font-semibold text-foreground">
+                {topUpLabel}
+              </Label>
               <View className="flex-row flex-wrap items-center gap-2">
-                <TextInput
+                <Input
                   value={topUpAmount}
                   onChangeText={setTopUpAmount}
                   placeholder={
                     deal.currency === "INR" ? "e.g. 5000.00" : "e.g. 50000"
                   }
                   keyboardType="numeric"
-                  className="bg-card border border-input rounded-lg px-3 py-2 text-sm text-foreground flex-1 min-w-[140px]"
+                  accessibilityLabel={topUpLabel}
+                  className="h-12 sm:h-12 rounded-xl shadow-none bg-card flex-1 min-w-[140px]"
                 />
                 <Button
                   variant="primary"
@@ -590,37 +590,48 @@ export default function DealDetailScreen() {
             </View>
           )}
 
-          {topUpError && <ErrorBox message={topUpError} className="mt-3" />}
+          {topUpError && <ErrorBox message={topUpError} />}
 
           {hasFundByTransfer && (
-            <View className="mt-3 bg-accent border border-primary/20 rounded-lg p-2.5">
-              <Text className="text-xs font-medium text-primary">
+            <View className="bg-accent border border-primary/20 rounded-xl p-3 flex-row items-center gap-2">
+              <Icon name="swap" size={16} color={colors.primary} />
+              <Text className="text-xs font-medium text-primary flex-1 min-w-0">
                 Escrow moved from the original deal (simulated transfer).
               </Text>
             </View>
           )}
-
-          <Text className="text-xs text-muted-foreground mt-3">
-            Simulated ledger: no real money moves (golden rule 2).
-          </Text>
-        </Card>
+        </View>
       )}
 
       {/* Contract card */}
-      <Card className="mb-4">
-        <View className="flex-row items-center justify-between gap-3 mb-3">
-          <View>
-            <H2>Contract version {deal.latest_version.number}</H2>
-            <Muted className="font-mono mt-0.5">
-              Hash: {deal.latest_version.content_hash.slice(0, 12)}
-            </Muted>
-          </View>
-          {isLocked && <Badge status="pass" label="Locked" />}
+      <Card className="mb-6 gap-3">
+        <View className="flex-row items-center justify-between gap-3">
+          <Text className="text-base font-semibold text-foreground flex-1 min-w-0">
+            Contract version {deal.latest_version.number}
+          </Text>
+          {isLocked && (
+            <Badge status="locked" label="Locked" className="shrink-0" />
+          )}
         </View>
 
-        <View className="flex-row flex-wrap items-center gap-6 py-2 border-t border-b border-border my-2">
+        <View className="flex-row flex-wrap items-start gap-6 py-3 border-t border-b border-border">
           <View>
-            <Muted>Client accepted</Muted>
+            <Muted className="text-xs">Total</Muted>
+            <Text
+              className="text-sm font-bold text-foreground mt-0.5"
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
+              {formatMoney(deal.total_price, deal.currency)}
+            </Text>
+          </View>
+          <View>
+            <Muted className="text-xs">Locked version</Muted>
+            <Text className="text-sm font-semibold text-foreground mt-0.5">
+              {isLocked ? `v${deal.locked_version_number}` : "Not locked yet"}
+            </Text>
+          </View>
+          <View>
+            <Muted className="text-xs">Client accepted</Muted>
             <Text className="text-sm font-semibold text-foreground mt-0.5">
               {deal.latest_version.client_accepted_at
                 ? formatDate(deal.latest_version.client_accepted_at)
@@ -628,7 +639,7 @@ export default function DealDetailScreen() {
             </Text>
           </View>
           <View>
-            <Muted>Freelancer accepted</Muted>
+            <Muted className="text-xs">Freelancer accepted</Muted>
             <Text className="text-sm font-semibold text-foreground mt-0.5">
               {deal.latest_version.freelancer_accepted_at
                 ? formatDate(deal.latest_version.freelancer_accepted_at)
@@ -637,21 +648,23 @@ export default function DealDetailScreen() {
           </View>
         </View>
 
-        {contractError && <ErrorBox message={contractError} className="mb-3" />}
+        <Text className="font-mono text-xs text-muted-foreground">
+          Hash: {deal.latest_version.content_hash.slice(0, 12)}
+        </Text>
+
+        {contractError && <ErrorBox message={contractError} />}
 
         {canAcceptContract && (
-          <View className="mt-2">
-            <Button
-              variant="primary"
-              onPress={handleAcceptContract}
-              loading={acceptingContract}
-              disabled={acceptingContract}
-              title={`Accept contract v${deal.latest_version.number}`}
-            />
-          </View>
+          <Button
+            variant="primary"
+            onPress={handleAcceptContract}
+            loading={acceptingContract}
+            disabled={acceptingContract}
+            title={`Accept contract v${deal.latest_version.number}`}
+          />
         )}
 
-        <Text className="text-xs text-muted-foreground mt-2">
+        <Text className="text-xs text-muted-foreground">
           Accepting locks the contract. After the lock, nobody can change it
           without a new version.
         </Text>
@@ -671,33 +684,33 @@ export default function DealDetailScreen() {
 
       {/* Handover card on a rescued deal */}
       {(handover || handoverError) && (
-        <Card className="mb-4">
-          <H2 className="mb-1">Handover from the previous freelancer</H2>
-          <Text className="text-xs text-muted-foreground mb-3">
-            Only work from paid milestones is shared (contract clause 7).
-          </Text>
+        <Card className="mb-6 gap-3">
+          <View className="gap-1">
+            <SectionTitle title="Handover from the previous freelancer" />
+            <Text className="text-xs text-muted-foreground">
+              Only work from paid milestones is shared (contract clause 7).
+            </Text>
+          </View>
 
-          {handoverError && (
-            <ErrorBox message={handoverError} className="mb-3" />
-          )}
+          {handoverError && <ErrorBox message={handoverError} />}
 
           {handover && (
-            <View className="gap-3">
+            <View className="gap-4">
               {/* Summary */}
               {handover.summary && handover.summary.length > 0 && (
-                <View className="bg-muted border border-border rounded-lg p-3 gap-1">
-                  <Text className="text-xs font-bold text-foreground mb-0.5">
+                <View className="border-t border-border pt-3 gap-1.5">
+                  <Text className="text-xs font-semibold text-foreground">
                     Summary
                   </Text>
                   {handover.summary.map((item, idx) => {
                     const text = extractHandoverText(item, "text");
                     return text ? (
-                      <Text
-                        key={idx}
-                        className="text-xs text-foreground leading-relaxed"
-                      >
-                        • {text}
-                      </Text>
+                      <View key={idx} className="flex-row items-start gap-2">
+                        <View className="w-1.5 h-1.5 rounded-full bg-muted-foreground mt-1.5 shrink-0" />
+                        <Text className="text-xs text-foreground flex-1 min-w-0 leading-relaxed">
+                          {text}
+                        </Text>
+                      </View>
                     ) : null;
                   })}
                 </View>
@@ -705,29 +718,29 @@ export default function DealDetailScreen() {
 
               {/* Agreed */}
               {handover.agreed && handover.agreed.length > 0 && (
-                <View className="gap-1.5">
-                  <Text className="text-xs font-bold text-foreground">
+                <View className="border-t border-border pt-3 gap-2">
+                  <Text className="text-xs font-semibold text-foreground">
                     Agreed milestones
                   </Text>
                   {handover.agreed.map((item, idx) => {
                     const { position, title, doneWhen } =
                       extractAgreedItem(item);
                     return (
-                      <View
-                        key={idx}
-                        className="bg-muted border border-border rounded-lg p-2.5 gap-1"
-                      >
-                        <Text className="text-xs font-bold text-foreground">
+                      <View key={idx} className="gap-1">
+                        <Text className="text-xs font-semibold text-foreground">
                           {position ? `Milestone ${position}: ` : ""}
                           {title}
                         </Text>
                         {doneWhen.map((dw, dIdx) => (
-                          <Text
+                          <View
                             key={dIdx}
-                            className="text-xs text-muted-foreground pl-1"
+                            className="flex-row items-start gap-2 pl-2"
                           >
-                            • {dw}
-                          </Text>
+                            <View className="w-1.5 h-1.5 rounded-full bg-muted-foreground mt-1.5 shrink-0" />
+                            <Text className="text-xs text-muted-foreground flex-1 min-w-0">
+                              {dw}
+                            </Text>
+                          </View>
                         ))}
                       </View>
                     );
@@ -737,20 +750,24 @@ export default function DealDetailScreen() {
 
               {/* Files shared */}
               {handover.files_shared && handover.files_shared.length > 0 && (
-                <View className="gap-1.5">
-                  <Text className="text-xs font-bold text-foreground">
+                <View className="border-t border-border pt-3 gap-2">
+                  <Text className="text-xs font-semibold text-foreground">
                     Shared files
                   </Text>
-                  <View className="gap-1">
+                  <View className="gap-1.5">
                     {handover.files_shared.map((item, idx) => {
                       const fname = extractHandoverText(item, "filename");
                       return (
                         <View
                           key={idx}
-                          className="flex-row items-center gap-1.5 bg-muted border border-border rounded-lg px-2.5 py-1.5"
+                          className="flex-row items-center gap-2"
                         >
-                          <Text className="text-xs text-muted-foreground">📄</Text>
-                          <Text className="text-xs font-medium text-foreground">
+                          <Icon
+                            name="document"
+                            size={16}
+                            color={colors.mutedForeground}
+                          />
+                          <Text className="text-xs font-medium text-foreground flex-1 min-w-0">
                             {fname || "Shared file"}
                           </Text>
                         </View>
@@ -762,20 +779,20 @@ export default function DealDetailScreen() {
 
               {/* Links shared */}
               {handover.links_shared && handover.links_shared.length > 0 && (
-                <View className="gap-1.5">
-                  <Text className="text-xs font-bold text-foreground">
+                <View className="border-t border-border pt-3 gap-2">
+                  <Text className="text-xs font-semibold text-foreground">
                     Shared links
                   </Text>
-                  <View className="gap-1">
+                  <View className="gap-1.5">
                     {handover.links_shared.map((item, idx) => {
                       const link = extractHandoverText(item, "text");
                       return (
                         <View
                           key={idx}
-                          className="flex-row items-center gap-1.5 bg-muted border border-border rounded-lg px-2.5 py-1.5"
+                          className="flex-row items-center gap-2"
                         >
-                          <Text className="text-xs text-muted-foreground">🔗</Text>
-                          <Text className="text-xs font-medium text-primary">
+                          <Icon name="link" size={16} color={colors.primary} />
+                          <Text className="text-xs font-medium text-primary flex-1 min-w-0">
                             {link}
                           </Text>
                         </View>
@@ -792,22 +809,23 @@ export default function DealDetailScreen() {
       {/* Rescue card (only for client) */}
       {role === "client" && (rescue || overdueMilestone || rescueError) && (
         <Card
-          className={`mb-4 ${
-            !rescue && overdueMilestone ? "bg-destructive-soft border-destructive/20" : ""
-          }`}
+          className={cn(
+            "mb-6",
+            !rescue &&
+              overdueMilestone &&
+              "bg-destructive-soft border-destructive/20"
+          )}
         >
           {rescue ? (
-            <View>
-              <View className="flex-row items-center justify-between gap-3 mb-3">
-                <View>
-                  <H2>Rescue</H2>
-                  <Muted>Replacement freelancer search</Muted>
+            <View className="gap-3">
+              <View className="flex-row items-center justify-between gap-3">
+                <View className="flex-1 min-w-0">
+                  <SectionTitle title="Rescue" />
+                  <Muted className="mt-0.5">Replacement freelancer search</Muted>
                 </View>
-                <Badge status={rescue.status} />
+                <Badge status={rescue.status} className="shrink-0" />
               </View>
-              {rescueError && (
-                <ErrorBox message={rescueError} className="mb-3" />
-              )}
+              {rescueError && <ErrorBox message={rescueError} />}
               <Button
                 variant="primary"
                 onPress={() => router.push(`/rescue/${deal.id}`)}
@@ -815,16 +833,15 @@ export default function DealDetailScreen() {
               />
             </View>
           ) : overdueMilestone ? (
-            <View>
-              <View className="mb-3">
-                <Text className="text-sm font-semibold text-destructive">
+            <View className="gap-3">
+              <View className="flex-row items-start gap-2">
+                <Icon name="warning" size={18} color={colors.destructive} />
+                <Text className="text-sm font-semibold text-destructive flex-1 min-w-0">
                   Milestone {overdueMilestone.position} is overdue with no word
                   from the freelancer.
                 </Text>
               </View>
-              {rescueError && (
-                <ErrorBox message={rescueError} className="mb-3" />
-              )}
+              {rescueError && <ErrorBox message={rescueError} />}
               <Button
                 variant="danger"
                 onPress={() => router.push(`/rescue/${deal.id}`)}
@@ -832,24 +849,33 @@ export default function DealDetailScreen() {
               />
             </View>
           ) : (
-            <View>
-              <H2 className="mb-2">Rescue</H2>
+            <View className="gap-2">
+              <SectionTitle title="Rescue" />
               {rescueError && <ErrorBox message={rescueError} />}
             </View>
           )}
         </Card>
       )}
 
-      {/* Milestones */}
-      <View className="mb-4">
-        <H2 className="mb-3">Milestones</H2>
+      {/* Milestones as a timeline */}
+      <View className="mb-6">
+        <SectionTitle title="Milestones" className="mb-3" />
         {deal.milestones.length === 0 ? (
           <Card>
             <Muted>No milestones yet.</Muted>
           </Card>
         ) : (
-          <View className="gap-3">
-            {deal.milestones.map((m) => {
+          <View>
+            {deal.milestones.map((m, index) => {
+              const isLast = index === deal.milestones.length - 1;
+              const isPaid = m.status === "paid";
+              const isInProgress =
+                m.status === "funded" ||
+                m.status === "submitted" ||
+                m.status === "revision";
+              const isAlert =
+                m.status === "disputed" || m.status === "ghosted";
+
               const doneWhen = doneWhenList[m.position - 1] ?? [];
               const milestoneError = milestoneErrors[m.id];
               const showReport =
@@ -880,195 +906,249 @@ export default function DealDetailScreen() {
                 canDraftBreachNotice || hasVisibleBreachNotice;
 
               return (
-                <Card key={m.id}>
-                  <View className="flex-row items-start justify-between gap-2 mb-2">
-                    <View className="flex-1">
-                      <Text className="text-xs font-semibold uppercase tracking-wider text-primary mb-0.5">
-                        Milestone {m.position}
-                      </Text>
-                      <Text className="text-base font-bold text-foreground">
+                <View
+                  key={m.id}
+                  className={cn(
+                    "flex-row items-stretch gap-3",
+                    !isLast && "pb-3"
+                  )}
+                >
+                  {/* Timeline rail */}
+                  <View className="w-7 items-center">
+                    {isPaid ? (
+                      <View className="h-7 w-7 rounded-full bg-success-soft items-center justify-center shrink-0">
+                        <Icon name="check" size={16} color={colors.success} />
+                      </View>
+                    ) : (
+                      <View
+                        className={cn(
+                          "h-7 w-7 rounded-full items-center justify-center border shrink-0",
+                          isInProgress
+                            ? "bg-brass-soft border-brass/30"
+                            : isAlert
+                            ? "bg-destructive-soft border-destructive/30"
+                            : "bg-card border-border"
+                        )}
+                      >
+                        <Text
+                          className={cn(
+                            "text-xs font-bold",
+                            isInProgress
+                              ? "text-brass"
+                              : isAlert
+                              ? "text-destructive"
+                              : "text-foreground"
+                          )}
+                          style={{ fontVariant: ["tabular-nums"] }}
+                        >
+                          {m.position}
+                        </Text>
+                      </View>
+                    )}
+                    {!isLast && (
+                      <View className="w-0.5 flex-1 bg-border mt-1.5" />
+                    )}
+                  </View>
+
+                  {/* Milestone card */}
+                  <Card className="flex-1 min-w-0">
+                    <View className="flex-row items-start justify-between gap-2 mb-1.5">
+                      <Text className="text-base font-semibold text-foreground flex-1 min-w-0">
                         {m.title}
                       </Text>
+                      <Badge status={m.status} className="shrink-0" />
                     </View>
-                    <Badge status={m.status} />
-                  </View>
-                  <View className="flex-row items-center gap-4 mb-3">
-                    <Text className="text-sm font-semibold text-foreground">
-                      {formatMoney(m.price, deal.currency)}
-                    </Text>
-                    {m.due_date ? (
-                      <Muted>Due {formatDate(m.due_date)}</Muted>
-                    ) : null}
-                  </View>
-                  {doneWhen.length > 0 && (
-                    <View className="bg-muted rounded-lg p-3 mb-3 border border-border">
-                      <Text className="text-xs font-semibold text-foreground mb-1.5">
-                        Done when:
+
+                    <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
+                      <Text
+                        className="text-sm font-semibold text-foreground"
+                        style={{ fontVariant: ["tabular-nums"] }}
+                      >
+                        {formatMoney(m.price, deal.currency)}
                       </Text>
-                      {doneWhen.map((bullet, idx) => (
-                        <View
-                          key={idx}
-                          className="flex-row items-start gap-2 mb-1"
-                        >
-                          <Text className="text-sm text-muted-foreground leading-tight">•</Text>
-                          <Text className="text-sm text-muted-foreground flex-1 leading-tight">
-                            {bullet}
-                          </Text>
-                        </View>
-                      ))}
+                      {m.due_date ? (
+                        <Text className="text-xs text-muted-foreground">
+                          Due {formatDate(m.due_date)}
+                        </Text>
+                      ) : null}
                     </View>
-                  )}
 
-                  {/* AI Submission Check report: shown when submitted, revision, or paid */}
-                  {showReport && (
-                    <View className="pt-3 border-t border-border mb-3">
-                      <SubmissionReport
-                        dealId={deal.id}
-                        milestoneId={m.id}
-                        milestoneStatus={m.status}
-                        userRole={role}
-                        onReloadDeal={() => loadDealData(true)}
-                      />
-                    </View>
-                  )}
-
-                  {/* Breach Notice (Clause 6): client draft/send or sent notice */}
-                  {showBreachNotice && (
-                    <View className="pt-3 border-t border-border mb-3">
-                      <BreachNotice
-                        dealId={deal.id}
-                        milestoneId={m.id}
-                        milestoneStatus={m.status}
-                        dueDate={m.due_date}
-                        userRole={role}
-                        isLocked={isLocked}
-                        documents={documents}
-                        onReloadDeal={() => loadDealData(true)}
-                      />
-                    </View>
-                  )}
-
-                  {/* Dispute panel: shown when disputed */}
-                  {m.status === "disputed" && (
-                    <View className="pt-3 border-t border-border mb-3">
-                      <DisputePanel
-                        dealId={deal.id}
-                        milestoneId={m.id}
-                        onReloadDeal={() => loadDealData(true)}
-                      />
-                    </View>
-                  )}
-
-                  {/* Milestone actions */}
-                  <View className="pt-2 border-t border-border">
-                    {role === "client" && isLocked && m.status === "draft" ? (
-                      <View className="flex-row items-center justify-between flex-wrap gap-2">
-                        <Button
-                          variant="primary"
-                          onPress={() => handleFundMilestone(m.id)}
-                          loading={actingMilestoneId === m.id}
-                          disabled={
-                            actingMilestoneId !== null ||
-                            disputingMilestoneId !== null
-                          }
-                          title="Fund milestone"
-                        />
+                    {doneWhen.length > 0 && (
+                      <View className="mt-3 gap-1">
+                        <Text className="text-xs font-semibold text-foreground">
+                          Done when:
+                        </Text>
+                        {doneWhen.map((bullet, idx) => (
+                          <View
+                            key={idx}
+                            className="flex-row items-start gap-2"
+                          >
+                            <View className="w-1.5 h-1.5 rounded-full bg-muted-foreground mt-1.5 shrink-0" />
+                            <Text className="text-sm text-muted-foreground flex-1 min-w-0 leading-snug">
+                              {bullet}
+                            </Text>
+                          </View>
+                        ))}
                       </View>
-                    ) : role === "client" && m.status === "submitted" ? (
-                      /* M9-03: review */
-                      <ReviewActions
-                        dealId={deal.id}
-                        milestoneId={m.id}
-                        freelancerName={freelancerName}
-                        onSuccess={() => loadDealData(true)}
-                      />
-                    ) : role === "freelancer" &&
-                      (m.status === "funded" || m.status === "revision") ? (
-                      /* M9-03: submit */
-                      <SubmitWork
-                        dealId={deal.id}
-                        milestoneId={m.id}
-                        onSuccess={() => loadDealData(true)}
-                      />
-                    ) : (
-                      <Muted className="text-xs">
-                        {m.status === "draft"
-                          ? isLocked
-                            ? "Waiting for the client to fund"
-                            : "Waiting for contract acceptance"
-                          : m.status === "submitted"
-                          ? "Waiting for client review"
-                          : m.status === "funded" || m.status === "revision"
-                          ? `Waiting for ${freelancerName} to submit`
-                          : m.status === "paid"
-                          ? "Milestone completed"
-                          : m.status === "disputed"
-                          ? "Milestone in dispute"
-                          : m.status === "ghosted"
-                          ? "Milestone marked as ghosted"
-                          : m.status === "refunded"
-                          ? "Milestone refunded"
-                          : m.status === "transferred"
-                          ? "Milestone transferred"
-                          : ""}
-                      </Muted>
                     )}
 
-                    {canOpenDispute && (
-                      <View className="mt-3">
-                        {!isDisputeConfirmOpen ? (
-                          <View className="items-start">
-                            <Button
-                              variant="danger"
-                              onPress={() => setConfirmDisputeMilestoneId(m.id)}
-                              disabled={
-                                disputingMilestoneId !== null ||
-                                actingMilestoneId !== null
-                              }
-                              title="Open a dispute"
-                              className="py-1.5 px-3"
-                            />
-                          </View>
-                        ) : (
-                          <View className="bg-destructive-soft border border-destructive/20 rounded-xl p-3 gap-2.5">
-                            <Text className="text-xs font-medium text-destructive">
-                              A neutral admin will decide. Money stays in escrow
-                              until then.
-                            </Text>
-                            <View className="flex-row flex-wrap items-center gap-2">
+                    {/* AI Submission Check report: shown when submitted, revision, or paid */}
+                    {showReport && (
+                      <View className="border-t border-border pt-4 mt-4">
+                        <SubmissionReport
+                          dealId={deal.id}
+                          milestoneId={m.id}
+                          milestoneStatus={m.status}
+                          userRole={role}
+                          onReloadDeal={() => loadDealData(true)}
+                        />
+                      </View>
+                    )}
+
+                    {/* Breach Notice (Clause 6): client draft/send or sent notice */}
+                    {showBreachNotice && (
+                      <View className="border-t border-border pt-4 mt-4">
+                        <BreachNotice
+                          dealId={deal.id}
+                          milestoneId={m.id}
+                          milestoneStatus={m.status}
+                          dueDate={m.due_date}
+                          userRole={role}
+                          isLocked={isLocked}
+                          documents={documents}
+                          onReloadDeal={() => loadDealData(true)}
+                        />
+                      </View>
+                    )}
+
+                    {/* Dispute panel: shown when disputed */}
+                    {m.status === "disputed" && (
+                      <View className="border-t border-border pt-4 mt-4">
+                        <DisputePanel
+                          dealId={deal.id}
+                          milestoneId={m.id}
+                          onReloadDeal={() => loadDealData(true)}
+                        />
+                      </View>
+                    )}
+
+                    {/* Milestone actions */}
+                    <View className="border-t border-border pt-4 mt-4">
+                      {role === "client" && isLocked && m.status === "draft" ? (
+                        <View className="flex-row items-center justify-between flex-wrap gap-2">
+                          <Button
+                            variant="primary"
+                            onPress={() => handleFundMilestone(m.id)}
+                            loading={actingMilestoneId === m.id}
+                            disabled={
+                              actingMilestoneId !== null ||
+                              disputingMilestoneId !== null
+                            }
+                            title="Fund milestone"
+                          />
+                        </View>
+                      ) : role === "client" && m.status === "submitted" ? (
+                        /* M9-03: review */
+                        <ReviewActions
+                          dealId={deal.id}
+                          milestoneId={m.id}
+                          freelancerName={freelancerName}
+                          onSuccess={() => loadDealData(true)}
+                        />
+                      ) : role === "freelancer" &&
+                        (m.status === "funded" || m.status === "revision") ? (
+                        /* M9-03: submit */
+                        <SubmitWork
+                          dealId={deal.id}
+                          milestoneId={m.id}
+                          onSuccess={() => loadDealData(true)}
+                        />
+                      ) : (
+                        <Muted className="text-xs">
+                          {m.status === "draft"
+                            ? isLocked
+                              ? "Waiting for the client to fund"
+                              : "Waiting for contract acceptance"
+                            : m.status === "submitted"
+                            ? "Waiting for client review"
+                            : m.status === "funded" || m.status === "revision"
+                            ? `Waiting for ${freelancerName} to submit`
+                            : m.status === "paid"
+                            ? "Milestone completed"
+                            : m.status === "disputed"
+                            ? "Milestone in dispute"
+                            : m.status === "ghosted"
+                            ? "Milestone marked as ghosted"
+                            : m.status === "refunded"
+                            ? "Milestone refunded"
+                            : m.status === "transferred"
+                            ? "Milestone transferred"
+                            : ""}
+                        </Muted>
+                      )}
+
+                      {canOpenDispute && (
+                        <View className="mt-3">
+                          {!isDisputeConfirmOpen ? (
+                            <View className="items-start">
                               <Button
-                                variant="secondary"
+                                variant="ghost"
+                                size="sm"
                                 onPress={() =>
-                                  setConfirmDisputeMilestoneId(null)
+                                  setConfirmDisputeMilestoneId(m.id)
                                 }
-                                disabled={disputingMilestoneId !== null}
-                                title="Cancel"
-                                className="py-1.5 px-3"
-                              />
-                              <Button
-                                variant="danger"
-                                onPress={() => {
-                                  void handleOpenDispute(m.id);
-                                }}
-                                loading={disputingMilestoneId === m.id}
                                 disabled={
                                   disputingMilestoneId !== null ||
                                   actingMilestoneId !== null
                                 }
-                                title="Confirm"
-                                className="py-1.5 px-3"
-                              />
+                                accessibilityLabel="Open a dispute"
+                              >
+                                <Text className="text-sm font-semibold text-destructive">
+                                  Open a dispute
+                                </Text>
+                              </Button>
                             </View>
-                          </View>
-                        )}
-                      </View>
-                    )}
+                          ) : (
+                            <View className="bg-destructive-soft border border-destructive/20 rounded-xl p-3 gap-2.5">
+                              <Text className="text-xs font-medium text-destructive">
+                                A neutral admin will decide. Money stays in
+                                escrow until then.
+                              </Text>
+                              <View className="flex-row flex-wrap items-center gap-2">
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  onPress={() =>
+                                    setConfirmDisputeMilestoneId(null)
+                                  }
+                                  disabled={disputingMilestoneId !== null}
+                                  title="Cancel"
+                                />
+                                <Button
+                                  variant="danger"
+                                  size="sm"
+                                  onPress={() => {
+                                    void handleOpenDispute(m.id);
+                                  }}
+                                  loading={disputingMilestoneId === m.id}
+                                  disabled={
+                                    disputingMilestoneId !== null ||
+                                    actingMilestoneId !== null
+                                  }
+                                  title="Confirm"
+                                />
+                              </View>
+                            </View>
+                          )}
+                        </View>
+                      )}
 
-                    {milestoneError ? (
-                      <ErrorBox message={milestoneError} className="mt-2" />
-                    ) : null}
-                  </View>
-                </Card>
+                      {milestoneError ? (
+                        <ErrorBox message={milestoneError} className="mt-2" />
+                      ) : null}
+                    </View>
+                  </Card>
+                </View>
               );
             })}
           </View>
@@ -1076,8 +1156,8 @@ export default function DealDetailScreen() {
       </View>
 
       {/* Deal tools */}
-      <View className="mb-4 gap-4">
-        <H2>Deal tools</H2>
+      <View className="mb-6 gap-4">
+        <SectionTitle title="Deal tools" />
         <RulebookCheck dealId={deal.id} />
         {deal.status === "locked" && (
           <>
@@ -1100,28 +1180,31 @@ export default function DealDetailScreen() {
 
       {/* Trust card */}
       <Card className="mb-4">
-        <H2 className="mb-3">Trust</H2>
+        <SectionTitle title="Trust" className="mb-3" />
         <View className="flex-row items-center justify-between flex-wrap gap-3">
           <View className="flex-row items-center gap-2">
             {isVerified ? (
-              <View className="flex-row items-center gap-1.5 bg-success-soft border border-success/20 px-3 py-1.5 rounded-full">
-                <Text className="text-sm text-success font-bold">✓</Text>
+              <View className="flex-row items-center gap-1.5">
+                <Icon name="verified" size={18} color={colors.success} />
                 <Text className="text-sm font-semibold text-success">
                   Event log verified
                 </Text>
               </View>
             ) : (
-              <View className="flex-row items-center gap-1.5 bg-destructive-soft border border-destructive/20 px-3 py-1.5 rounded-full">
-                <Text className="text-sm text-destructive font-bold">⚠️</Text>
+              <View className="flex-row items-center gap-1.5">
+                <Icon name="warning" size={18} color={colors.destructive} />
                 <Text className="text-sm font-semibold text-destructive">
                   Event log verification warning
                 </Text>
               </View>
             )}
           </View>
-          <Muted>
+          <Text
+            className="text-xs text-muted-foreground"
+            style={{ fontVariant: ["tabular-nums"] }}
+          >
             {eventCount} {eventCount === 1 ? "event" : "events"} in audit chain
-          </Muted>
+          </Text>
         </View>
 
         {/* M9-03: Event log toggle */}
@@ -1129,52 +1212,53 @@ export default function DealDetailScreen() {
           <View className="flex-row items-center justify-between mb-2">
             <Button
               variant="secondary"
+              size="sm"
               onPress={() => setShowEventLog((prev) => !prev)}
               title={showEventLog ? "Hide event log" : "Show event log"}
-              className="py-1 px-3"
             />
           </View>
 
           {showEventLog && (
             <View className="gap-2.5 mt-2">
-              <Text className="text-sm font-bold text-foreground">
+              <Text className="text-sm font-semibold text-foreground">
                 Event log (hash-chained: each event includes the hash of the one
                 before)
               </Text>
               {sortedEvents.length === 0 ? (
                 <Muted className="text-xs">No events yet.</Muted>
               ) : (
-                <View className="gap-2">
+                <View className="border-t border-border">
                   {sortedEvents.map((evt) => (
                     <View
                       key={evt.seq}
-                      className="bg-muted border border-border rounded-lg p-3"
+                      className="py-2.5 border-b border-border gap-1"
                     >
-                      <View className="flex-row items-center justify-between flex-wrap gap-2 mb-1">
-                        <View className="flex-row items-center gap-2">
-                          <View className="bg-accent px-2 py-0.5 rounded-full">
-                            <Text className="text-xs font-mono font-bold text-foreground">
-                              #{evt.seq}
-                            </Text>
-                          </View>
-                          <Text className="text-xs font-bold text-foreground">
+                      <View className="flex-row items-center justify-between flex-wrap gap-2">
+                        <View className="flex-row items-center gap-2 min-w-0 flex-1">
+                          <Text
+                            className="text-xs font-mono font-semibold text-muted-foreground"
+                            style={{ fontVariant: ["tabular-nums"] }}
+                          >
+                            #{evt.seq}
+                          </Text>
+                          <Text className="text-xs font-semibold text-foreground flex-1 min-w-0">
                             {evt.event_type}
                           </Text>
                         </View>
-                        <Text className="text-xs text-muted-foreground">
+                        <Text className="text-xs text-muted-foreground shrink-0">
                           {formatDate(evt.created_at)}
                         </Text>
                       </View>
-                      <View className="flex-row flex-wrap items-center gap-4 mt-1">
+                      <View className="flex-row flex-wrap items-center gap-4">
                         <Text className="text-xs font-mono text-muted-foreground">
                           hash:{" "}
-                          <Text className="text-xs font-semibold text-foreground">
+                          <Text className="text-xs font-mono font-semibold text-foreground">
                             {evt.hash.slice(0, 10)}
                           </Text>
                         </Text>
                         <Text className="text-xs font-mono text-muted-foreground">
                           prev:{" "}
-                          <Text className="text-xs font-semibold text-foreground">
+                          <Text className="text-xs font-mono font-semibold text-foreground">
                             {evt.prev_hash.slice(0, 10)}
                           </Text>
                         </Text>

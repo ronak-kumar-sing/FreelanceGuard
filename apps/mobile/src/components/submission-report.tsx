@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { Badge, Button, ErrorBox, Muted } from "./ui";
+import { Icon } from "./icon";
 import { api, ApiError } from "../lib/api";
 import {
   AiDocumentOut,
@@ -12,6 +13,7 @@ import {
 import { formatDate } from "../lib/format";
 import { useSession } from "../lib/session";
 import { colors } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 import { Text } from "@/components/reusables/text";
 
 interface SubmissionReportProps {
@@ -152,9 +154,9 @@ export function SubmissionReport({
     <View className="gap-3">
       {/* Latest round info */}
       {latestSub ? (
-        <View className="bg-muted border border-border rounded-lg p-3">
-          <View className="flex-row items-center justify-between mb-1.5 flex-wrap gap-1">
-            <Text className="text-xs font-bold uppercase tracking-wider text-foreground">
+        <View className="gap-2">
+          <View className="flex-row items-center justify-between flex-wrap gap-1">
+            <Text className="text-sm font-semibold text-foreground">
               Latest delivery · Round {latestSub.round}
             </Text>
             <Text className="text-xs text-muted-foreground">
@@ -163,12 +165,14 @@ export function SubmissionReport({
           </View>
 
           {latestSub.note ? (
-            <Text className="text-sm text-foreground mb-2">
-              <Text className="text-xs font-semibold text-foreground">Note: </Text>
+            <Text className="text-sm text-foreground">
+              <Text className="text-sm font-semibold text-foreground">
+                Note:{" "}
+              </Text>
               {latestSub.note}
             </Text>
           ) : (
-            <Text className="text-xs text-muted-foreground italic mb-2">
+            <Text className="text-xs text-muted-foreground italic">
               No note included
             </Text>
           )}
@@ -181,8 +185,13 @@ export function SubmissionReport({
               {latestSub.files.map((file) => (
                 <View
                   key={file.id}
-                  className="bg-card border border-border rounded px-2 py-0.5"
+                  className="flex-row items-center gap-1.5 bg-muted rounded-md px-2 py-1"
                 >
+                  <Icon
+                    name="document"
+                    size={14}
+                    color={colors.mutedForeground}
+                  />
                   <Text className="text-xs font-mono text-foreground">
                     {file.filename}
                   </Text>
@@ -212,7 +221,7 @@ export function SubmissionReport({
       {checking && (
         <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
           <ActivityIndicator size="small" color={colors.primary} />
-          <Text className="text-sm font-medium text-primary flex-1">
+          <Text className="text-sm font-medium text-primary flex-1 min-w-0">
             The local AI is checking the work against the contract. This can take
             1–2 minutes.
           </Text>
@@ -223,24 +232,36 @@ export function SubmissionReport({
 
       {/* Report view */}
       {report && (
-        <View className="bg-card border border-border rounded-xl p-4 gap-3 mt-1 shadow-sm">
-          <View className="flex-row items-center justify-between pb-2 border-b border-border flex-wrap gap-2">
-            <Text className="text-sm font-bold text-foreground">
-              AI Submission Check
-            </Text>
+        <View className="border-t border-border pt-3 gap-3">
+          <View className="flex-row items-center justify-between flex-wrap gap-2">
+            <View className="flex-row items-center gap-1.5">
+              <Icon name="ai" size={16} color={colors.primary} />
+              <Text className="text-base font-semibold text-foreground">
+                AI Submission Check
+              </Text>
+            </View>
             {report.summary && (
-              <View className="flex-row items-center gap-2">
-                <Text className="text-xs text-success font-semibold">
+              <View className="flex-row items-center gap-2 flex-wrap">
+                <Text
+                  className="text-xs text-success font-semibold"
+                  style={{ fontVariant: ["tabular-nums"] }}
+                >
                   {report.summary.met} met
                 </Text>
                 <Text className="text-xs text-muted-foreground">·</Text>
-                <Text className="text-xs text-destructive font-semibold">
+                <Text
+                  className="text-xs text-destructive font-semibold"
+                  style={{ fontVariant: ["tabular-nums"] }}
+                >
                   {report.summary.not_met} not met
                 </Text>
                 {report.summary.cannot_check > 0 && (
                   <>
                     <Text className="text-xs text-muted-foreground">·</Text>
-                    <Text className="text-xs text-warning font-semibold">
+                    <Text
+                      className="text-xs text-warning font-semibold"
+                      style={{ fontVariant: ["tabular-nums"] }}
+                    >
                       {report.summary.cannot_check} cannot check
                     </Text>
                   </>
@@ -251,22 +272,29 @@ export function SubmissionReport({
 
           {/* Rose banner for injection warning */}
           {report.injection_warning ? (
-            <View className="bg-destructive-soft border border-destructive/20 rounded-xl p-3.5">
-              {injectionWarningText ? (
-                <Text className="text-xs font-semibold text-destructive mb-1">
-                  {injectionWarningText}
-                </Text>
-              ) : null}
-              <Text className="text-xs text-destructive">
-                FreelanceGuard removed lines that looked like instructions to the AI.
-              </Text>
+            <View className="bg-destructive-soft border border-destructive/20 rounded-xl p-3.5 gap-1.5">
+              <View className="flex-row items-start gap-2">
+                <Icon name="warning" size={16} color={colors.destructive} />
+                <View className="flex-1 min-w-0 gap-1">
+                  {injectionWarningText ? (
+                    <Text className="text-xs font-semibold text-destructive">
+                      {injectionWarningText}
+                    </Text>
+                  ) : null}
+                  <Text className="text-xs text-destructive">
+                    FreelanceGuard removed lines that looked like instructions
+                    to the AI.
+                  </Text>
+                </View>
+              </View>
             </View>
           ) : null}
 
           {/* Amber banner for review banner */}
           {report.review_banner ? (
-            <View className="bg-warning-soft border border-warning/20 rounded-xl p-3.5">
-              <Text className="text-xs font-semibold text-warning">
+            <View className="bg-warning-soft border border-warning/20 rounded-xl p-3.5 flex-row items-start gap-2">
+              <Icon name="warning" size={16} color={colors.warning} />
+              <Text className="text-xs font-semibold text-warning flex-1 min-w-0">
                 {report.review_banner}
               </Text>
             </View>
@@ -274,8 +302,9 @@ export function SubmissionReport({
 
           {/* Notice when AI verdicts are unavailable */}
           {!report.ai_verdicts_available && (
-            <View className="bg-warning-soft border border-warning/20 rounded-xl p-3.5">
-              <Text className="text-xs font-semibold text-warning">
+            <View className="bg-warning-soft border border-warning/20 rounded-xl p-3.5 flex-row items-start gap-2">
+              <Icon name="warning" size={16} color={colors.warning} />
+              <Text className="text-xs font-semibold text-warning flex-1 min-w-0">
                 The AI could not give verdicts this time. Please review the work
                 yourself.
               </Text>
@@ -284,7 +313,7 @@ export function SubmissionReport({
 
           {/* Checklist items */}
           <View className="gap-3">
-            {report.items.map((item) => {
+            {report.items.map((item, idx) => {
               const verdictStatus =
                 item.verdict === "met"
                   ? "met"
@@ -306,11 +335,14 @@ export function SubmissionReport({
               return (
                 <View
                   key={item.item}
-                  className="bg-muted border border-border rounded-lg p-3.5"
+                  className={cn(
+                    "gap-2",
+                    idx > 0 && "border-t border-border pt-3"
+                  )}
                 >
-                  <View className="flex-row items-start justify-between gap-2 mb-2">
-                    <View className="flex-1">
-                      <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-0.5">
+                  <View className="flex-row items-start justify-between gap-2">
+                    <View className="flex-1 min-w-0 gap-0.5">
+                      <Text className="text-xs font-semibold text-muted-foreground">
                         Criterion {item.item}
                       </Text>
                       <Text className="text-sm font-semibold text-foreground">
@@ -321,20 +353,20 @@ export function SubmissionReport({
                   </View>
 
                   {/* Reason */}
-                  <Text className="text-xs text-foreground mb-2">
+                  <Text className="text-sm text-foreground leading-relaxed">
                     {item.reason}
                   </Text>
 
                   {/* Evidence quotes */}
                   {item.evidence && item.evidence.length > 0 && (
-                    <View className="gap-1.5 mt-1">
+                    <View className="gap-2">
                       {item.evidence.map((ev, evIdx) => (
                         <View
                           key={evIdx}
-                          className="bg-accent border border-border rounded-md p-2.5"
+                          className="border-l-2 border-border pl-3 gap-0.5"
                         >
                           {ev.filename ? (
-                            <Text className="text-xs font-mono font-semibold text-muted-foreground mb-0.5">
+                            <Text className="text-xs font-mono font-semibold text-muted-foreground">
                               {ev.filename}
                             </Text>
                           ) : null}
@@ -348,7 +380,8 @@ export function SubmissionReport({
 
                   {/* Needs review amber tag */}
                   {item.needs_review && (
-                    <View className="self-start mt-2 px-2.5 py-0.5 rounded-full bg-warning-soft border border-warning/20">
+                    <View className="self-start flex-row items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-soft">
+                      <Icon name="warning" size={12} color={colors.warning} />
                       <Text className="text-xs font-semibold text-warning">
                         Needs human review
                       </Text>
@@ -361,23 +394,23 @@ export function SubmissionReport({
 
           {/* Sources summary if present */}
           {report.sources && report.sources.length > 0 && (
-            <View className="pt-2 border-t border-border flex-row flex-wrap items-center gap-1.5">
+            <View className="pt-3 border-t border-border flex-row flex-wrap items-center gap-1.5">
               <Text className="text-xs font-semibold text-muted-foreground">
                 Sources:
               </Text>
               {report.sources.map((src, sIdx) => (
                 <View
                   key={sIdx}
-                  className={`px-2 py-0.5 rounded border ${
-                    src.removed
-                      ? "bg-destructive-soft border-destructive/20"
-                      : "bg-muted border-border"
-                  }`}
+                  className={cn(
+                    "px-2 py-0.5 rounded-md",
+                    src.removed ? "bg-destructive-soft" : "bg-muted"
+                  )}
                 >
                   <Text
-                    className={`text-xs font-mono ${
+                    className={cn(
+                      "text-xs font-mono",
                       src.removed ? "text-destructive" : "text-foreground"
-                    }`}
+                    )}
                   >
                     {src.filename}
                     {src.removed ? " (removed)" : ""}
@@ -388,12 +421,12 @@ export function SubmissionReport({
           )}
 
           {/* Bottom disclaimer and bold notice */}
-          <View className="pt-3 border-t border-border">
+          <View className="pt-3 border-t border-border gap-1">
             <Text className="text-xs text-muted-foreground">
               {report.disclaimer ||
                 "Advice only. The client decides whether to approve."}
             </Text>
-            <Text className="text-xs font-bold text-foreground mt-1">
+            <Text className="text-xs font-semibold text-foreground">
               The AI advises. You decide.
             </Text>
           </View>

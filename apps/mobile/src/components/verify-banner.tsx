@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { api, ApiError } from "../lib/api";
 import { useSession } from "../lib/session";
 import { Text } from "@/components/reusables/text";
+import { Button } from "@/components/ui";
 
 export function VerifyBanner() {
   const { user } = useSession();
@@ -43,35 +44,27 @@ export function VerifyBanner() {
   };
 
   return (
-    <View className="w-full bg-accent border-b border-primary/20 px-4 py-2.5 gap-1.5">
+    <View className="w-full bg-accent border-b border-border px-4 py-2.5 gap-1.5">
       <View className="flex-row flex-wrap items-center justify-between gap-2">
         <Text className="text-xs font-medium text-primary flex-1 min-w-[200px]">
           Verify your email to create deals and accept contracts.
         </Text>
         <View className="flex-row flex-wrap items-center gap-2">
-          <Pressable
+          <Button
+            size="sm"
+            variant="primary"
+            title="Open demo inbox"
             onPress={() => router.push("/inbox")}
-            accessibilityRole="button"
-            className="px-2.5 py-1 rounded-full bg-primary active:bg-primary/90"
-          >
-            <Text className="text-xs font-semibold text-primary-foreground">
-              Open demo inbox
-            </Text>
-          </Pressable>
-          <Pressable
+          />
+          <Button
+            size="sm"
+            variant="secondary"
+            title={sending ? "Sending..." : "Resend email"}
+            disabled={sending}
             onPress={() => {
               void handleResend();
             }}
-            disabled={sending}
-            accessibilityRole="button"
-            className={`px-2.5 py-1 rounded-full border border-primary/20 bg-card ${
-              sending ? "opacity-60" : "active:bg-accent"
-            }`}
-          >
-            <Text className="text-xs font-semibold text-primary">
-              {sending ? "Sending..." : "Resend email"}
-            </Text>
-          </Pressable>
+          />
           {sent ? (
             <Text className="text-xs font-semibold text-success">Sent.</Text>
           ) : null}

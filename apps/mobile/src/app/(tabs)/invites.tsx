@@ -14,8 +14,6 @@ import {
   Loading,
   Muted,
   Screen,
-  Separator,
-  StatTile,
 } from "@/components/ui";
 import { Icon } from "@/components/icon";
 import { useSession } from "@/lib/session";
@@ -144,7 +142,7 @@ export default function InvitesScreen() {
               to the freelancer who went silent.
             </Text>
 
-            <View className="bg-muted border border-border rounded-xl p-3.5 w-full gap-2 mt-1">
+            <View className="border-t border-border pt-3 w-full gap-2 mt-1">
               <Text className="text-sm font-semibold text-foreground">
                 How to see one in the demo
               </Text>
@@ -196,7 +194,7 @@ export default function InvitesScreen() {
                 {/* Header */}
                 <View className="flex-row items-start justify-between gap-3 flex-wrap">
                   <View className="flex-row items-start gap-3 flex-1 min-w-[200px]">
-                    <View className="w-10 h-10 rounded-xl bg-destructive/10 items-center justify-center shrink-0">
+                    <View className="pt-1 shrink-0">
                       <Icon name="rescue" size={20} color={colors.destructive} />
                     </View>
                     <View className="flex-1 min-w-0">
@@ -217,10 +215,8 @@ export default function InvitesScreen() {
                   {brief && (
                     <View
                       className={cn(
-                        "flex-row items-center gap-1.5 px-2.5 py-1 rounded-full border self-start max-w-full",
-                        brief.redaction === "ai"
-                          ? "bg-accent border-primary/20"
-                          : "bg-muted border-border"
+                        "flex-row items-center gap-1.5 px-2.5 py-1 rounded-full self-start max-w-full",
+                        brief.redaction === "ai" ? "bg-accent" : "bg-muted"
                       )}
                     >
                       <Icon
@@ -248,7 +244,7 @@ export default function InvitesScreen() {
 
                 {/* Revealed banner (after accepting) */}
                 {revealed && (
-                  <View className="bg-success/10 border border-success/30 rounded-xl p-3.5 flex-row items-start gap-2.5">
+                  <View className="border-t border-border pt-3 flex-row items-start gap-2.5">
                     <View className="pt-0.5 shrink-0">
                       <Icon name="verified" size={18} color={colors.success} />
                     </View>
@@ -261,15 +257,14 @@ export default function InvitesScreen() {
 
                 {brief && (
                   <View className="gap-4">
-                    <Separator />
                     {/* Skills, Budget, Deadline */}
-                    <View className="gap-3">
+                    <View className="border-t border-border pt-3 gap-3">
                       {brief.skills.length > 0 && (
                         <View className="flex-row flex-wrap gap-1.5">
                           {brief.skills.map((skill) => (
                             <View
                               key={skill}
-                              className="bg-accent border border-primary/20 px-2.5 py-0.5 rounded-full"
+                              className="bg-accent px-2.5 py-1 rounded-full"
                             >
                               <Text className="text-xs font-medium text-accent-foreground">
                                 {skill}
@@ -279,50 +274,57 @@ export default function InvitesScreen() {
                         </View>
                       )}
 
-                      <View className="flex-row flex-wrap gap-3">
-                        <StatTile
-                          label="Budget left"
-                          value={formatMoney(brief.budget_left, brief.currency)}
-                          icon="wallet"
-                          tone="indigo"
-                          className="flex-1 min-w-[135px]"
-                        />
+                      <View className="flex-row flex-wrap gap-4">
+                        <View className="min-w-[120px] flex-1 gap-0.5">
+                          <Text className="text-xs text-muted-foreground">
+                            Budget left
+                          </Text>
+                          <Text
+                            className="text-base font-bold text-foreground"
+                            style={{ fontVariant: ["tabular-nums"] }}
+                          >
+                            {formatMoney(brief.budget_left, brief.currency)}
+                          </Text>
+                        </View>
                         {brief.deadline ? (
-                          <StatTile
-                            label="Deadline"
-                            value={formatDate(brief.deadline)}
-                            icon="clock"
-                            tone="amber"
-                            className="flex-1 min-w-[135px]"
-                          />
+                          <View className="min-w-[120px] flex-1 gap-0.5">
+                            <Text className="text-xs text-muted-foreground">
+                              Deadline
+                            </Text>
+                            <Text className="text-base font-bold text-foreground">
+                              {formatDate(brief.deadline)}
+                            </Text>
+                          </View>
                         ) : null}
                       </View>
                     </View>
-                    <Separator />
 
                     {/* The work */}
-                    <View className="gap-2">
-                      <Text className="text-sm font-bold text-foreground">
+                    <View className="border-t border-border pt-3 gap-2.5">
+                      <Text className="text-sm font-semibold text-foreground">
                         The work
                       </Text>
-                      {brief.milestones.map((m) => (
+                      {brief.milestones.map((m, idx) => (
                         <View
                           key={m.position}
-                          className="bg-muted border border-border rounded-xl p-3 gap-1.5"
+                          className={cn(
+                            "gap-1.5",
+                            idx > 0 && "border-t border-border pt-2.5"
+                          )}
                         >
                           <View className="flex-row items-center justify-between gap-2 flex-wrap">
-                            <Text className="text-sm font-bold text-foreground flex-1 min-w-[160px]">
+                            <Text className="text-sm font-semibold text-foreground flex-1 min-w-[160px]">
                               Milestone {m.position}: {m.title}
                             </Text>
-                            <View className="bg-card border border-border px-2.5 py-0.5 rounded-full shrink-0">
+                            <View className="bg-muted px-2.5 py-0.5 rounded-full shrink-0">
                               <Text className="text-xs font-medium text-foreground">
                                 {m.status}
                               </Text>
                             </View>
                           </View>
-                          {m.done_when.map((bullet, idx) => (
+                          {m.done_when.map((bullet, bIdx) => (
                             <View
-                              key={idx}
+                              key={bIdx}
                               className="flex-row items-start gap-2 pl-0.5"
                             >
                               <View className="pt-0.5 shrink-0">
@@ -338,8 +340,8 @@ export default function InvitesScreen() {
                     </View>
 
                     {/* Already done */}
-                    <View className="bg-muted border border-border rounded-xl p-3">
-                      <Text className="text-xs font-bold text-foreground mb-0.5">
+                    <View className="border-t border-border pt-3 gap-0.5">
+                      <Text className="text-xs font-semibold text-foreground">
                         Already done
                       </Text>
                       <Text className="text-xs text-muted-foreground">
@@ -351,14 +353,17 @@ export default function InvitesScreen() {
 
                     {/* Summary lines if any */}
                     {brief.summary.length > 0 && (
-                      <View className="bg-muted border border-border rounded-xl p-3 gap-1">
-                        <Text className="text-xs font-bold text-foreground mb-0.5">
+                      <View className="border-t border-border pt-3 gap-1.5">
+                        <Text className="text-xs font-semibold text-foreground">
                           Summary
                         </Text>
                         {brief.summary.map((line, idx) => (
-                          <Text key={idx} className="text-xs text-muted-foreground">
-                            • {line}
-                          </Text>
+                          <View key={idx} className="flex-row items-start gap-2">
+                            <View className="w-1.5 h-1.5 rounded-full bg-muted-foreground mt-1.5 shrink-0" />
+                            <Text className="text-xs text-muted-foreground flex-1 min-w-0">
+                              {line}
+                            </Text>
+                          </View>
                         ))}
                       </View>
                     )}
@@ -374,33 +379,30 @@ export default function InvitesScreen() {
 
                 {/* Actions */}
                 {inv.status === "invited" && (
-                  <>
-                    <Separator />
-                    <View className="flex-row items-center gap-2">
-                      <Button
-                        variant="primary"
-                        icon="check"
-                        onPress={() => handleAnswer(inv.id, true)}
-                        loading={answeringId === inv.id}
-                        disabled={answeringId !== null}
-                        title="Accept"
-                        className="flex-1"
-                      />
-                      <Button
-                        variant="secondary"
-                        icon="close"
-                        onPress={() => handleAnswer(inv.id, false)}
-                        loading={answeringId === inv.id}
-                        disabled={answeringId !== null}
-                        title="Decline"
-                        className="flex-1"
-                      />
-                    </View>
-                  </>
+                  <View className="border-t border-border pt-3 flex-row items-center gap-2">
+                    <Button
+                      variant="primary"
+                      icon="check"
+                      onPress={() => handleAnswer(inv.id, true)}
+                      loading={answeringId === inv.id}
+                      disabled={answeringId !== null}
+                      title="Accept"
+                      className="flex-1"
+                    />
+                    <Button
+                      variant="secondary"
+                      icon="close"
+                      onPress={() => handleAnswer(inv.id, false)}
+                      loading={answeringId === inv.id}
+                      disabled={answeringId !== null}
+                      title="Decline"
+                      className="flex-1"
+                    />
+                  </View>
                 )}
 
                 {inv.status === "accepted" && (
-                  <View className="bg-success/10 border border-success/20 rounded-xl p-3 mt-1 flex-row items-start gap-2">
+                  <View className="border-t border-border pt-3 flex-row items-start gap-2">
                     <View className="pt-0.5 shrink-0">
                       <Icon name="verified" size={16} color={colors.success} />
                     </View>

@@ -1,15 +1,22 @@
 import React, { useState } from "react";
-import { ActivityIndicator, Pressable, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
+import { Icon } from "@/components/icon";
+import { Text } from "@/components/reusables/text";
+import { colors } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 import {
   Badge,
   Button,
   Card,
   ErrorBox,
   H1,
-  H2,
+  Input,
+  Label,
   Muted,
   Screen,
+  SectionTitle,
+  Textarea,
 } from "../../components/ui";
 import { useSession } from "../../lib/session";
 import { api, ApiError } from "../../lib/api";
@@ -25,8 +32,6 @@ import {
 import { fromMinorUnits, toMinorUnits } from "../../lib/format";
 import { SAMPLE_CHAT } from "../../lib/sample-data";
 import { DEMO_USERS } from "../../lib/demo-users";
-import { colors } from "@/lib/theme";
-import { Text } from "@/components/reusables/text";
 
 interface FormMilestone {
   id: string;
@@ -74,7 +79,7 @@ export default function NewDealScreen() {
   const currency: Currency | null =
     country === "IN" ? "INR" : country === "JP" ? "JPY" : null;
 
-  // Step 3: Clarity check state
+  // Clarity check state
   const [checkingClarity, setCheckingClarity] = useState(false);
   const [clarityError, setClarityError] = useState<string | null>(null);
   const [clarityResults, setClarityResults] = useState<ClarityOut[] | null>(
@@ -82,7 +87,7 @@ export default function NewDealScreen() {
   );
   const [checkedSignature, setCheckedSignature] = useState<string | null>(null);
 
-  // Step 4: create deal state
+  // Step 3: create deal state
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [createNeedsVerify, setCreateNeedsVerify] = useState(false);
@@ -197,7 +202,7 @@ export default function NewDealScreen() {
     });
   };
 
-  // Step 3: Clarity Check
+  // Clarity Check
   const handleCheckClarity = async () => {
     if (milestones.length === 0) {
       setClarityError("Add at least one milestone to check clarity.");
@@ -247,7 +252,7 @@ export default function NewDealScreen() {
     });
   };
 
-  // Step 4: Validate and create deal
+  // Step 3: Validate and create deal
   const currentSignature = computeSignature(milestones);
   const isSignatureMatching =
     checkedSignature !== null && currentSignature === checkedSignature;
@@ -357,361 +362,414 @@ export default function NewDealScreen() {
         <H1>New deal</H1>
       </View>
 
-      {/* Step 1: The chat */}
-      <Card className="mb-6">
-        <H2 className="mb-2">Step 1: The chat</H2>
-        <Text className="text-sm text-foreground font-medium mb-2">
-          Paste your chat with the freelancer
-        </Text>
-        <TextInput
-          value={chatText}
-          onChangeText={setChatText}
-          placeholder="Paste your chat here..."
-          multiline
-          numberOfLines={6}
-          textAlignVertical="top"
-          className="bg-card border border-input rounded-xl p-3 text-sm text-foreground mb-3 min-h-[120px]"
-        />
-
-        <View className="flex-row flex-wrap items-center gap-3">
-          <Button
-            variant="secondary"
-            onPress={() => setChatText(SAMPLE_CHAT)}
-            title="Use sample chat"
-            disabled={drafting}
-          />
-          <Button
-            variant="primary"
-            onPress={handleDraftFromChat}
-            title="Draft the deal with AI"
-            loading={drafting}
-            disabled={drafting || !chatText.trim()}
-          />
-        </View>
-
-        {drafting && (
-          <View className="bg-accent border border-primary/20 rounded-xl p-3.5 mt-3 flex-row items-center gap-3">
-            <ActivityIndicator size="small" color={colors.primary} />
-            <Text className="text-sm font-medium text-primary flex-1">
-              The local AI (Ollama) is reading the chat. This can take about a
-              minute.
-            </Text>
-          </View>
-        )}
-
-        {draftError && <ErrorBox message={draftError} className="mt-3" />}
-      </Card>
-
-      {/* Step 2: The editable draft */}
-      <Card className="mb-6">
-        <H2 className="mb-3">Step 2: The editable draft</H2>
-
-        {missingInfo.length > 0 && (
-          <View className="bg-warning-soft border border-warning/20 rounded-xl p-3.5 mb-4">
-            <Text className="text-sm font-medium text-warning">
-              The AI could not find: {missingInfo.join("; ")}
-            </Text>
-          </View>
-        )}
-
-        {/* Title */}
-        <View className="mb-4">
-          <Text className="text-xs font-semibold text-foreground mb-1">
-            Deal title
-          </Text>
-          <TextInput
-            value={title}
-            onChangeText={setTitle}
-            placeholder="e.g. Ramen Shop Website"
-            className="bg-card border border-input rounded-lg px-3 py-2 text-sm text-foreground"
-          />
-        </View>
-
-        {/* Country and Currency */}
-        <View className="flex-row flex-wrap items-center gap-6 mb-4">
-          <View>
-            <Text className="text-xs font-semibold text-foreground mb-1">
-              Country
-            </Text>
-            <View className="flex-row items-center gap-2">
-              <Pressable
-                onPress={() => handleCountryChange("JP")}
-                className={`px-3 py-1.5 rounded-full border ${
-                  country === "JP"
-                    ? "bg-primary border-primary"
-                    : "bg-card border-input active:bg-accent"
-                }`}
-              >
-                <Text
-                  className={`text-xs font-semibold ${
-                    country === "JP" ? "text-primary-foreground" : "text-foreground"
-                  }`}
-                >
-                  Japan
-                </Text>
-              </Pressable>
-              <Pressable
-                onPress={() => handleCountryChange("IN")}
-                className={`px-3 py-1.5 rounded-full border ${
-                  country === "IN"
-                    ? "bg-primary border-primary"
-                    : "bg-card border-input active:bg-accent"
-                }`}
-              >
-                <Text
-                  className={`text-xs font-semibold ${
-                    country === "IN" ? "text-primary-foreground" : "text-foreground"
-                  }`}
-                >
-                  India
-                </Text>
-              </Pressable>
+      <View className="gap-6">
+        {/* Step 1: Paste the chat */}
+        <View className="gap-3">
+          <SectionTitle title="1. Paste the chat" />
+          <Card className="gap-4">
+            <View className="gap-1.5">
+              <Label nativeID="new-deal-chat-label">
+                Paste your chat with the freelancer
+              </Label>
+              <Textarea
+                aria-labelledby="new-deal-chat-label"
+                value={chatText}
+                onChangeText={setChatText}
+                placeholder="Paste your chat here..."
+                multiline
+                numberOfLines={6}
+                textAlignVertical="top"
+                className={cn("min-h-[120px] rounded-xl shadow-none")}
+              />
             </View>
-          </View>
 
-          <View>
-            <Text className="text-xs font-semibold text-foreground mb-1">
-              Currency (read-only)
-            </Text>
-            <View className="bg-muted border border-border rounded-lg px-3 py-1.5 self-start">
-              <Text className="text-sm font-semibold text-foreground">
-                {currency ?? "—"}
-              </Text>
+            <View className="flex-row flex-wrap items-center gap-3">
+              <Button
+                variant="secondary"
+                onPress={() => setChatText(SAMPLE_CHAT)}
+                title="Use sample chat"
+                disabled={drafting}
+              />
+              <Button
+                variant="primary"
+                onPress={handleDraftFromChat}
+                title="Draft the deal with AI"
+                loading={drafting}
+                disabled={drafting || !chatText.trim()}
+              />
             </View>
-            {currency === null && (
-              <Muted className="text-xs mt-1">Pick a country first.</Muted>
+
+            {drafting && (
+              <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
+                <ActivityIndicator size="small" color={colors.primary} />
+                <Text className="text-sm font-medium text-primary flex-1">
+                  The local AI (Ollama) is reading the chat. This can take about
+                  a minute.
+                </Text>
+              </View>
             )}
-          </View>
+
+            {draftError && <ErrorBox message={draftError} />}
+          </Card>
         </View>
 
-        {/* Milestones list */}
-        <View className="mb-4">
-          <Text className="text-sm font-semibold text-foreground mb-2">
-            Milestones
-          </Text>
+        {/* Step 2: Check the draft */}
+        <View className="gap-3">
+          <SectionTitle title="2. Check the draft" />
+          <Card className="gap-4">
+            {missingInfo.length > 0 && (
+              <View className="bg-warning-soft border border-warning/20 rounded-xl p-3.5 flex-row items-start gap-2.5">
+                <Icon name="ai" size={16} color={colors.primary} />
+                <Text className="text-sm font-medium text-warning flex-1">
+                  The AI could not find: {missingInfo.join("; ")}
+                </Text>
+              </View>
+            )}
 
-          {milestones.length === 0 ? (
-            <View className="bg-muted border border-border border-dashed rounded-xl p-4 items-center">
-              <Muted>No milestones yet. Draft with AI or add one below.</Muted>
+            {/* Title */}
+            <View className="gap-1.5">
+              <Label nativeID="new-deal-title-label">Deal title</Label>
+              <Input
+                aria-labelledby="new-deal-title-label"
+                value={title}
+                onChangeText={setTitle}
+                placeholder="e.g. Ramen Shop Website"
+                className={cn("h-12 sm:h-12 rounded-xl shadow-none")}
+              />
             </View>
-          ) : (
-            <View className="gap-4">
-              {milestones.map((m, idx) => {
-                const clarityResult = clarityResults ? clarityResults[idx] : null;
 
-                return (
-                  <View
-                    key={m.id}
-                    className="bg-muted border border-border rounded-xl p-4 gap-3"
-                  >
-                    <View className="flex-row items-center justify-between">
-                      <Text className="text-xs font-bold uppercase tracking-wider text-primary">
-                        Milestone {idx + 1}
-                      </Text>
-                      <Button
-                        variant="secondary"
-                        onPress={() => removeMilestone(idx)}
-                        title="Remove"
-                        className="py-1 px-2.5"
-                      />
-                    </View>
-
-                    {/* Milestone title */}
-                    <View>
-                      <Text className="text-xs font-semibold text-foreground mb-1">
-                        Title
-                      </Text>
-                      <TextInput
-                        value={m.title}
-                        onChangeText={(val) =>
-                          updateMilestone(idx, "title", val)
-                        }
-                        placeholder="e.g. Home page"
-                        className="bg-card border border-input rounded-lg px-3 py-2 text-sm text-foreground"
-                      />
-                    </View>
-
-                    {/* Done when */}
-                    <View>
-                      <Text className="text-xs font-semibold text-foreground mb-1">
-                        Done when (one item per line)
-                      </Text>
-                      <TextInput
-                        value={m.done_when}
-                        onChangeText={(val) =>
-                          updateMilestone(idx, "done_when", val)
-                        }
-                        placeholder="5 photos and 200-word story&#10;Mobile friendly&#10;Loads in under 3 seconds"
-                        multiline
-                        numberOfLines={3}
-                        textAlignVertical="top"
-                        className="bg-card border border-input rounded-lg p-2.5 text-sm text-foreground min-h-[72px]"
-                      />
-                    </View>
-
-                    {/* Price and Due date */}
-                    <View className="flex-row flex-wrap gap-3">
-                      <View className="flex-1 min-w-[130px]">
-                        <Text className="text-xs font-semibold text-foreground mb-1">
-                          {priceUnitLabel}
-                        </Text>
-                        <TextInput
-                          value={m.price}
-                          onChangeText={(val) =>
-                            updateMilestone(idx, "price", val)
-                          }
-                          placeholder={
-                            currency === "INR" ? "e.g. 1234.50" : "e.g. 60000"
-                          }
-                          keyboardType="numeric"
-                          className="bg-card border border-input rounded-lg px-3 py-2 text-sm text-foreground"
-                        />
-                      </View>
-                      <View className="flex-1 min-w-[130px]">
-                        <Text className="text-xs font-semibold text-foreground mb-1">
-                          Due date (YYYY-MM-DD)
-                        </Text>
-                        <TextInput
-                          value={m.due_date}
-                          onChangeText={(val) =>
-                            updateMilestone(idx, "due_date", val)
-                          }
-                          placeholder="2026-12-15"
-                          className="bg-card border border-input rounded-lg px-3 py-2 text-sm text-foreground"
-                        />
-                      </View>
-                    </View>
-
-                    {/* Evidence */}
-                    {m.evidence && m.evidence.length > 0 && (
-                      <Text className="text-xs text-muted-foreground italic mt-0.5">
-                        From the chat: {m.evidence.join("; ")}
-                      </Text>
+            {/* Country and Currency */}
+            <View className="flex-row flex-wrap items-start gap-6">
+              <View className="gap-1.5">
+                <Label>Country</Label>
+                <View className="flex-row items-center gap-2">
+                  <Pressable
+                    onPress={() => handleCountryChange("JP")}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: country === "JP" }}
+                    className={cn(
+                      "min-h-11 justify-center px-4 rounded-full border",
+                      country === "JP"
+                        ? "bg-primary border-primary"
+                        : "bg-card border-input active:bg-muted"
                     )}
+                  >
+                    <Text
+                      className={cn(
+                        "text-xs font-semibold",
+                        country === "JP"
+                          ? "text-primary-foreground"
+                          : "text-foreground"
+                      )}
+                    >
+                      Japan
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => handleCountryChange("IN")}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: country === "IN" }}
+                    className={cn(
+                      "min-h-11 justify-center px-4 rounded-full border",
+                      country === "IN"
+                        ? "bg-primary border-primary"
+                        : "bg-card border-input active:bg-muted"
+                    )}
+                  >
+                    <Text
+                      className={cn(
+                        "text-xs font-semibold",
+                        country === "IN"
+                          ? "text-primary-foreground"
+                          : "text-foreground"
+                      )}
+                    >
+                      India
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
 
-                    {/* Per-milestone Clarity feedback */}
-                    {clarityResult && (
-                      <View className="bg-card border border-border rounded-lg p-3 mt-1 gap-2">
-                        <View className="flex-row items-center justify-between">
-                          <View className="flex-row items-center gap-2">
-                            <Badge
-                              status={clarityResult.passed ? "pass" : "fail"}
-                              label={clarityResult.passed ? "Pass" : "Fail"}
+              <View className="gap-1.5">
+                <Label>Currency (read-only)</Label>
+                <View className="min-h-11 justify-center">
+                  <Text className="text-sm font-semibold text-foreground">
+                    {currency ?? "—"}
+                  </Text>
+                </View>
+                {currency === null && (
+                  <Muted className="text-xs">Pick a country first.</Muted>
+                )}
+              </View>
+            </View>
+
+            {/* Milestones list */}
+            <View className="pt-4 border-t border-border gap-4">
+              <Text className="text-sm font-semibold text-foreground">
+                Milestones
+              </Text>
+
+              {milestones.length === 0 ? (
+                <View className="py-4 border-t border-b border-border items-center">
+                  <Muted>
+                    No milestones yet. Draft with AI or add one below.
+                  </Muted>
+                </View>
+              ) : (
+                <View className="gap-4">
+                  {milestones.map((m, idx) => {
+                    const clarityResult = clarityResults
+                      ? clarityResults[idx]
+                      : null;
+
+                    return (
+                      <View
+                        key={m.id}
+                        className={cn(
+                          "gap-3",
+                          idx > 0 && "pt-4 border-t border-border"
+                        )}
+                      >
+                        <View className="flex-row items-center justify-between gap-2">
+                          <Text className="text-sm font-semibold text-foreground">
+                            Milestone {idx + 1}
+                          </Text>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onPress={() => removeMilestone(idx)}
+                            title="Remove"
+                          />
+                        </View>
+
+                        {/* Milestone title */}
+                        <View className="gap-1.5">
+                          <Label nativeID={`milestone-title-${m.id}`}>
+                            Title
+                          </Label>
+                          <Input
+                            aria-labelledby={`milestone-title-${m.id}`}
+                            value={m.title}
+                            onChangeText={(val) =>
+                              updateMilestone(idx, "title", val)
+                            }
+                            placeholder="e.g. Home page"
+                            className={cn("h-12 sm:h-12 rounded-xl shadow-none")}
+                          />
+                        </View>
+
+                        {/* Done when */}
+                        <View className="gap-1.5">
+                          <Label nativeID={`milestone-done-${m.id}`}>
+                            Done when (one item per line)
+                          </Label>
+                          <Textarea
+                            aria-labelledby={`milestone-done-${m.id}`}
+                            value={m.done_when}
+                            onChangeText={(val) =>
+                              updateMilestone(idx, "done_when", val)
+                            }
+                            placeholder="5 photos and 200-word story&#10;Mobile friendly&#10;Loads in under 3 seconds"
+                            multiline
+                            numberOfLines={3}
+                            textAlignVertical="top"
+                            className={cn(
+                              "min-h-[96px] rounded-xl shadow-none"
+                            )}
+                          />
+                        </View>
+
+                        {/* Price and Due date */}
+                        <View className="flex-row flex-wrap gap-3">
+                          <View className="flex-1 min-w-[130px] gap-1.5">
+                            <Label nativeID={`milestone-price-${m.id}`}>
+                              {priceUnitLabel}
+                            </Label>
+                            <Input
+                              aria-labelledby={`milestone-price-${m.id}`}
+                              value={m.price}
+                              onChangeText={(val) =>
+                                updateMilestone(idx, "price", val)
+                              }
+                              placeholder={
+                                currency === "INR"
+                                  ? "e.g. 1234.50"
+                                  : "e.g. 60000"
+                              }
+                              keyboardType="numeric"
+                              className={cn(
+                                "h-12 sm:h-12 rounded-xl shadow-none"
+                              )}
                             />
-                            <Text className="text-xs font-semibold text-foreground">
-                              Score: {clarityResult.score}
-                            </Text>
+                          </View>
+                          <View className="flex-1 min-w-[130px] gap-1.5">
+                            <Label nativeID={`milestone-due-${m.id}`}>
+                              Due date (YYYY-MM-DD)
+                            </Label>
+                            <Input
+                              aria-labelledby={`milestone-due-${m.id}`}
+                              value={m.due_date}
+                              onChangeText={(val) =>
+                                updateMilestone(idx, "due_date", val)
+                              }
+                              placeholder="2026-12-15"
+                              className={cn(
+                                "h-12 sm:h-12 rounded-xl shadow-none"
+                              )}
+                            />
                           </View>
                         </View>
 
-                        {clarityResult.problems &&
-                          clarityResult.problems.length > 0 && (
-                            <View className="gap-1 mt-1">
-                              {clarityResult.problems.map((prob, pIdx) => (
+                        {/* Evidence */}
+                        {m.evidence && m.evidence.length > 0 && (
+                          <Text className="text-xs text-muted-foreground italic">
+                            From the chat: {m.evidence.join("; ")}
+                          </Text>
+                        )}
+
+                        {/* Per-milestone Clarity feedback */}
+                        {clarityResult && (
+                          <View
+                            className={cn(
+                              "rounded-xl p-3.5 gap-2 border",
+                              clarityResult.passed
+                                ? "bg-success-soft border-success/20"
+                                : "bg-destructive-soft border-destructive/20"
+                            )}
+                          >
+                            <View className="flex-row items-center justify-between gap-2 flex-wrap">
+                              <View className="flex-row items-center gap-2">
+                                <Badge
+                                  status={clarityResult.passed ? "pass" : "fail"}
+                                  label={clarityResult.passed ? "Pass" : "Fail"}
+                                />
                                 <Text
-                                  key={pIdx}
-                                  className="text-xs text-destructive"
+                                  className="text-xs font-semibold text-foreground"
+                                  style={{ fontVariant: ["tabular-nums"] }}
                                 >
-                                  • {prob}
+                                  Score: {clarityResult.score}
                                 </Text>
-                              ))}
+                              </View>
+                              <Icon name="ai" size={14} color={colors.primary} />
                             </View>
-                          )}
 
-                        {!clarityResult.passed &&
-                          clarityResult.suggested_done_when &&
-                          clarityResult.suggested_done_when.length > 0 && (
-                            <View className="pt-2 border-t border-border items-start">
-                              <Button
-                                variant="secondary"
-                                onPress={() =>
-                                  handleApplySuggestion(
-                                    idx,
-                                    clarityResult.suggested_done_when
-                                  )
-                                }
-                                title="Use the AI's suggestion"
-                                className="py-1 px-3"
-                              />
-                            </View>
-                          )}
+                            {clarityResult.problems &&
+                              clarityResult.problems.length > 0 && (
+                                <View className="gap-1">
+                                  {clarityResult.problems.map((prob, pIdx) => (
+                                    <View
+                                      key={pIdx}
+                                      className="flex-row items-start gap-2"
+                                    >
+                                      <View className="w-1.5 h-1.5 rounded-full bg-destructive mt-1.5 shrink-0" />
+                                      <Text className="text-xs text-destructive flex-1">
+                                        {prob}
+                                      </Text>
+                                    </View>
+                                  ))}
+                                </View>
+                              )}
+
+                            {!clarityResult.passed &&
+                              clarityResult.suggested_done_when &&
+                              clarityResult.suggested_done_when.length > 0 && (
+                                <View className="pt-2 border-t border-destructive/20 items-start">
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    onPress={() =>
+                                      handleApplySuggestion(
+                                        idx,
+                                        clarityResult.suggested_done_when
+                                      )
+                                    }
+                                    title="Use the AI's suggestion"
+                                  />
+                                </View>
+                              )}
+                          </View>
+                        )}
                       </View>
-                    )}
-                  </View>
-                );
-              })}
-            </View>
-          )}
+                    );
+                  })}
+                </View>
+              )}
 
-          <View className="mt-3">
-            <Button
-              variant="secondary"
-              onPress={addMilestone}
-              title="Add milestone"
-            />
-          </View>
-        </View>
-      </Card>
-
-      {/* Step 3: Clarity Gate */}
-      <Card className="mb-6">
-        <H2 className="mb-2">Step 3: Clarity Gate</H2>
-        <Muted className="mb-3">
-          Check that every milestone deliverable is objective and checkable
-          before locking into contract.
-        </Muted>
-
-        {isFormChangedSinceCheck && (
-          <View className="bg-warning-soft border border-warning/20 rounded-lg p-3 mb-3">
-            <Text className="text-xs font-semibold text-warning">
-              Changed since the check: check again.
-            </Text>
-          </View>
-        )}
-
-        <View className="flex-row items-center gap-3">
-          <Button
-            variant="primary"
-            onPress={handleCheckClarity}
-            title="Check clarity"
-            loading={checkingClarity}
-            disabled={checkingClarity || milestones.length === 0}
-          />
-        </View>
-
-        {clarityError && <ErrorBox message={clarityError} className="mt-3" />}
-      </Card>
-
-      {/* Step 4: Create */}
-      <Card className="mb-6">
-        <H2 className="mb-2">Step 4: Create</H2>
-
-        {createError && (
-          <ErrorBox message={createError} className="mb-3">
-            {createNeedsVerify ? (
-              <View className="flex-row">
+              <View className="items-start">
                 <Button
                   variant="secondary"
-                  onPress={() => router.push("/inbox")}
-                  title="Open demo inbox"
+                  onPress={addMilestone}
+                  title="Add milestone"
                 />
               </View>
-            ) : null}
-          </ErrorBox>
-        )}
+            </View>
 
-        <Button
-          variant="primary"
-          onPress={handleCreateDeal}
-          title="Create deal"
-          loading={creating}
-          disabled={creating || !canCreateDeal}
-        />
+            {/* Clarity Gate */}
+            <View className="pt-4 border-t border-border gap-3">
+              <Muted>
+                Check that every milestone deliverable is objective and checkable
+                before locking into contract.
+              </Muted>
 
-        <Text className="text-xs text-muted-foreground mt-2 text-center">
-          The AI only drafts. You decide what goes into the contract.
-        </Text>
-      </Card>
+              {isFormChangedSinceCheck && (
+                <View className="bg-warning-soft border border-warning/20 rounded-xl p-3">
+                  <Text className="text-xs font-semibold text-warning">
+                    Changed since the check: check again.
+                  </Text>
+                </View>
+              )}
+
+              <View className="flex-row items-center gap-3">
+                <Button
+                  variant="primary"
+                  onPress={handleCheckClarity}
+                  title="Check clarity"
+                  loading={checkingClarity}
+                  disabled={checkingClarity || milestones.length === 0}
+                />
+              </View>
+
+              {clarityError && <ErrorBox message={clarityError} />}
+            </View>
+          </Card>
+        </View>
+
+        {/* Step 3: Create the deal */}
+        <View className="gap-3">
+          <SectionTitle title="3. Create the deal" />
+          <Card className="gap-3">
+            {createError && (
+              <ErrorBox message={createError}>
+                {createNeedsVerify ? (
+                  <View className="flex-row">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onPress={() => router.push("/inbox")}
+                      title="Open demo inbox"
+                    />
+                  </View>
+                ) : null}
+              </ErrorBox>
+            )}
+
+            <Button
+              variant="primary"
+              onPress={handleCreateDeal}
+              title="Create deal"
+              loading={creating}
+              disabled={creating || !canCreateDeal}
+            />
+
+            <View className="flex-row items-center justify-center gap-1.5">
+              <Icon name="ai" size={14} color={colors.primary} />
+              <Text className="text-xs text-muted-foreground text-center shrink">
+                The AI only drafts. You decide what goes into the contract.
+              </Text>
+            </View>
+          </Card>
+        </View>
+      </View>
     </Screen>
   );
 }

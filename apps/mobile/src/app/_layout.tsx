@@ -8,10 +8,14 @@ import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
 import { Manrope_700Bold } from "@expo-google-fonts/manrope/700Bold";
 import { Redirect, Stack, useSegments } from "expo-router";
 import { SessionProvider, useSession } from "../lib/session";
-import { UserSwitcher } from "../components/user-switcher";
+import { AccountButton } from "../components/user-switcher";
 import { DemoBanner } from "../components/demo-banner";
 import { VerifyBanner } from "../components/verify-banner";
 import { colors } from "@/lib/theme";
+
+export const unstable_settings = {
+  initialRouteName: "(tabs)",
+};
 
 function RootNavigator() {
   const { user, ready } = useSession();
@@ -34,16 +38,18 @@ function RootNavigator() {
 
   return (
     <Stack
-      screenLayout={({ children }) => {
+      screenLayout={({ children, route }) => {
         if (!user && !isAuthRoute) {
           return <Redirect href="/login" />;
         }
         if (user && isLoginRoute) {
           return <Redirect href="/" />;
         }
+        if (route.name === "(tabs)") {
+          return <>{children}</>;
+        }
         return (
           <View style={{ flex: 1 }}>
-            <UserSwitcher />
             <VerifyBanner />
             <DemoBanner />
             {children}
@@ -51,33 +57,44 @@ function RootNavigator() {
         );
       }}
       screenOptions={{
-        headerTitle: "FreelanceGuard",
         headerTitleStyle: {
           fontFamily: "Manrope_700Bold",
+          fontSize: 17,
           color: colors.foreground,
         },
         headerStyle: {
-          backgroundColor: colors.primaryForeground,
+          backgroundColor: colors.background,
         },
         headerShadowVisible: false,
+        headerTintColor: colors.primary,
+        headerRight: () => <AccountButton />,
       }}
     >
+      <Stack.Screen
+        name="(tabs)"
+        options={{
+          headerShown: false,
+        }}
+      />
       <Stack.Screen
         name="login"
         options={{
           title: "Log in",
+          headerShown: false,
         }}
       />
       <Stack.Screen
         name="signup"
         options={{
           title: "Create account",
+          headerShown: false,
         }}
       />
       <Stack.Screen
-        name="index"
+        name="verify-email"
         options={{
-          title: "Deals",
+          title: "Verify email",
+          headerShown: false,
         }}
       />
       <Stack.Screen
@@ -99,39 +116,9 @@ function RootNavigator() {
         }}
       />
       <Stack.Screen
-        name="invites"
-        options={{
-          title: "My invites",
-        }}
-      />
-      <Stack.Screen
-        name="activity"
-        options={{
-          title: "Activity",
-        }}
-      />
-      <Stack.Screen
-        name="summary"
-        options={{
-          title: "My summary",
-        }}
-      />
-      <Stack.Screen
-        name="profile"
-        options={{
-          title: "My profile",
-        }}
-      />
-      <Stack.Screen
         name="inbox"
         options={{
           title: "Demo inbox",
-        }}
-      />
-      <Stack.Screen
-        name="verify-email"
-        options={{
-          title: "Verify email",
         }}
       />
       <Stack.Screen

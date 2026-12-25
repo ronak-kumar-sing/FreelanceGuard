@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
-import { Button, Card, ErrorBox, H2, Muted } from "./ui";
+import { Button, Card, ErrorBox, Muted } from "./ui";
+import { Icon } from "./icon";
 import { api, ApiError } from "../lib/api";
 import { formatDate } from "../lib/format";
 import { useSession } from "../lib/session";
@@ -11,6 +12,7 @@ import {
   parseAssistantFindings,
 } from "../lib/types";
 import { colors } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 import { Text } from "@/components/reusables/text";
 
 interface DealAssistantProps {
@@ -31,26 +33,26 @@ function getErrorMessage(err: unknown, fallback: string): string {
 }
 
 function AssistantStatusBadge({ status }: { status: AssistantRunStatus }) {
-  let bgBorder = "bg-muted border-border";
+  let bg = "bg-muted";
   let textColor = "text-muted-foreground";
 
   if (status === "running") {
-    bgBorder = "bg-accent border-primary/20";
+    bg = "bg-accent";
     textColor = "text-primary";
   } else if (status === "waiting") {
-    bgBorder = "bg-warning-soft border-warning/20";
+    bg = "bg-warning-soft";
     textColor = "text-warning";
   } else if (status === "done") {
-    bgBorder = "bg-success-soft border-success/20";
+    bg = "bg-success-soft";
     textColor = "text-success";
   } else if (status === "failed") {
-    bgBorder = "bg-destructive-soft border-destructive/20";
+    bg = "bg-destructive-soft";
     textColor = "text-destructive";
   }
 
   return (
-    <View className={`self-start px-2.5 py-0.5 rounded-full border ${bgBorder}`}>
-      <Text className={`text-xs font-medium capitalize ${textColor}`}>
+    <View className={cn("self-start px-2.5 py-0.5 rounded-full", bg)}>
+      <Text className={cn("text-xs font-semibold capitalize", textColor)}>
         {status.replace(/_/g, " ")}
       </Text>
     </View>
@@ -229,8 +231,13 @@ export function DealAssistant({
 
   return (
     <Card className="gap-4">
-      <View>
-        <H2 className="mb-1">Deal Assistant</H2>
+      <View className="gap-1">
+        <View className="flex-row items-center gap-2">
+          <Icon name="ai" size={18} color={colors.primary} />
+          <Text className="text-base font-semibold text-foreground">
+            Deal Assistant
+          </Text>
+        </View>
         <Muted>
           The assistant only drafts reminders. Nothing is sent until the right
           person approves.
@@ -254,7 +261,7 @@ export function DealAssistant({
       {running && (
         <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
           <ActivityIndicator size="small" color={colors.primary} />
-          <Text className="text-sm font-medium text-primary flex-1">
+          <Text className="text-sm font-medium text-primary flex-1 min-w-0">
             The local AI is working. This can take up to a minute.
           </Text>
         </View>
@@ -270,35 +277,40 @@ export function DealAssistant({
       ) : runs.length === 0 ? (
         <Muted className="text-xs">No assistant runs yet.</Muted>
       ) : (
-        <View className="gap-4 pt-2 border-t border-border">
+        <View className="gap-4 pt-3 border-t border-border">
           {newestFindings.length > 0 && (
-            <View className="gap-2">
-              <Text className="text-xs font-bold uppercase tracking-wider text-foreground">
+            <View className="gap-2.5">
+              <Text className="text-sm font-semibold text-foreground">
                 Latest findings
               </Text>
-              <View className="gap-2">
+              <View className="gap-2.5">
                 {newestFindings.map((finding, idx) => {
                   const detail = formatFindingDetail(finding);
                   return (
                     <View
                       key={`${finding.milestone_id}-${finding.code}-${idx}`}
-                      className="bg-muted border border-border rounded-lg p-3 gap-1"
+                      className={cn(
+                        "gap-1",
+                        idx > 0 && "border-t border-border pt-2.5"
+                      )}
                     >
                       <View className="flex-row items-center justify-between gap-2 flex-wrap">
-                        <Text className="text-xs font-bold text-foreground flex-1">
+                        <Text className="text-sm font-semibold text-foreground flex-1 min-w-0">
                           {finding.position > 0
                             ? `Milestone ${finding.position}: `
                             : ""}
                           {finding.title}
                         </Text>
-                        <View className="bg-accent px-2 py-0.5 rounded-full">
-                          <Text className="text-xs font-medium text-foreground capitalize">
+                        <View className="bg-accent px-2.5 py-0.5 rounded-full">
+                          <Text className="text-xs font-medium text-primary capitalize">
                             {finding.code.replace(/_/g, " ")}
                           </Text>
                         </View>
                       </View>
                       {detail ? (
-                        <Text className="text-xs text-muted-foreground">{detail}</Text>
+                        <Text className="text-xs text-muted-foreground">
+                          {detail}
+                        </Text>
                       ) : null}
                     </View>
                   );
@@ -307,12 +319,17 @@ export function DealAssistant({
             </View>
           )}
 
-          <View className="gap-2">
-            <Text className="text-xs font-bold uppercase tracking-wider text-foreground">
+          <View
+            className={cn(
+              "gap-2.5",
+              newestFindings.length > 0 && "border-t border-border pt-3"
+            )}
+          >
+            <Text className="text-sm font-semibold text-foreground">
               Past runs
             </Text>
-            <View className="gap-2">
-              {runs.map((run) => {
+            <View className="gap-2.5">
+              {runs.map((run, idx) => {
                 const findingCount = Array.isArray(run.findings)
                   ? run.findings.length
                   : 0;
@@ -321,7 +338,10 @@ export function DealAssistant({
                 return (
                   <View
                     key={run.id}
-                    className="bg-muted border border-border rounded-lg p-3 gap-1.5"
+                    className={cn(
+                      "gap-1.5",
+                      idx > 0 && "border-t border-border pt-2.5"
+                    )}
                   >
                     <View className="flex-row items-center justify-between gap-2 flex-wrap">
                       <AssistantStatusBadge status={run.status} />
@@ -330,7 +350,10 @@ export function DealAssistant({
                       </Text>
                     </View>
                     <View className="flex-row items-center flex-wrap gap-2">
-                      <Text className="text-xs font-semibold text-foreground">
+                      <Text
+                        className="text-xs font-semibold text-foreground"
+                        style={{ fontVariant: ["tabular-nums"] }}
+                      >
                         {findingCount}{" "}
                         {findingCount === 1 ? "finding" : "findings"}
                       </Text>

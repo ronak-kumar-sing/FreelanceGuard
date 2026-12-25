@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
-import { Button, Card, ErrorBox, H2, Muted } from "./ui";
+import { Button, Card, ErrorBox, Muted } from "./ui";
+import { Icon } from "./icon";
 import { api, ApiError } from "../lib/api";
 import {
   AgentDraftOut,
@@ -8,6 +9,8 @@ import {
   DraftKind,
   DraftSource,
 } from "../lib/types";
+import { colors } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 import { Text } from "@/components/reusables/text";
 
 interface DraftsCardProps {
@@ -255,11 +258,16 @@ export function DraftsCard({
   };
 
   return (
-    <Card className="mb-4">
-      <H2 className="mb-1">Waiting for your approval</H2>
-      <Muted className="mb-4">
-        The AI only drafts. Nothing is sent until you approve.
-      </Muted>
+    <Card className="mb-4 gap-4">
+      <View className="gap-1">
+        <View className="flex-row items-center gap-2">
+          <Icon name="ai" size={18} color={colors.primary} />
+          <Text className="text-base font-semibold text-foreground">
+            Waiting for your approval
+          </Text>
+        </View>
+        <Muted>The AI only drafts. Nothing is sent until you approve.</Muted>
+      </View>
 
       <View className="gap-4">
         {pendingDrafts.map((draft) => {
@@ -272,19 +280,33 @@ export function DraftsCard({
             : "";
           const draftError = errors[draft.id];
           const isActingThisDraft = actingDraftId === draft.id;
+          const isAiSource = draft.source === "agent";
 
           return (
             <View
               key={draft.id}
-              className="p-4 bg-muted border border-border rounded-xl gap-3"
+              className="border-t border-border pt-4 gap-3"
             >
               {/* Kind & source labels */}
               <View className="flex-row items-center justify-between flex-wrap gap-2">
-                <Text className="text-sm font-bold text-foreground">
+                <Text className="text-sm font-semibold text-foreground flex-1 min-w-0">
                   {getDraftKindLabel(draft.kind)}
                 </Text>
-                <View className="bg-accent border border-primary/20 px-2.5 py-0.5 rounded-full">
-                  <Text className="text-xs font-semibold text-primary">
+                <View
+                  className={cn(
+                    "flex-row items-center gap-1 px-2.5 py-1 rounded-full",
+                    isAiSource ? "bg-accent" : "bg-muted"
+                  )}
+                >
+                  {isAiSource ? (
+                    <Icon name="ai" size={12} color={colors.primary} />
+                  ) : null}
+                  <Text
+                    className={cn(
+                      "text-xs font-semibold",
+                      isAiSource ? "text-primary" : "text-muted-foreground"
+                    )}
+                  >
                     {getDraftSourceLabel(draft.source)}
                   </Text>
                 </View>
@@ -292,19 +314,19 @@ export function DraftsCard({
 
               {/* Content preview */}
               {isHandover && handoverData ? (
-                <View className="bg-card border border-border rounded-lg p-3 gap-2">
+                <View className="gap-2">
                   {handoverData.summaryLines.length > 0 && (
-                    <View className="gap-1 mb-1">
-                      <Text className="text-xs font-bold text-foreground">
+                    <View className="gap-1.5">
+                      <Text className="text-xs font-semibold text-muted-foreground">
                         Summary:
                       </Text>
                       {handoverData.summaryLines.map((line, idx) => (
-                        <Text
-                          key={idx}
-                          className="text-xs text-foreground leading-relaxed"
-                        >
-                          • {line}
-                        </Text>
+                        <View key={idx} className="flex-row items-start gap-2">
+                          <View className="w-1.5 h-1.5 rounded-full bg-muted-foreground mt-2 shrink-0" />
+                          <Text className="text-sm text-foreground leading-relaxed flex-1 min-w-0">
+                            {line}
+                          </Text>
+                        </View>
                       ))}
                     </View>
                   )}
@@ -318,11 +340,9 @@ export function DraftsCard({
                   </Text>
                 </View>
               ) : (
-                <View className="bg-card border border-border rounded-lg p-3">
-                  <Text className="text-xs text-foreground leading-relaxed">
-                    {otherText}
-                  </Text>
-                </View>
+                <Text className="text-sm text-foreground leading-relaxed">
+                  {otherText}
+                </Text>
               )}
 
               {/* Action buttons */}

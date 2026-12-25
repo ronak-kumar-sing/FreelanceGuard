@@ -8,6 +8,7 @@ import {
   Card,
   ErrorBox,
   H1,
+  IconButton,
   Loading,
   Muted,
   Progress,
@@ -15,6 +16,7 @@ import {
   SectionTitle,
   StatTile,
 } from "@/components/ui";
+import { MoneyPanel, type MoneySegment } from "@/components/money-panel";
 import { api, ApiError } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
 import { useSession } from "@/lib/session";
@@ -25,6 +27,7 @@ import {
   summarize,
 } from "@/lib/summary";
 import {
+  Currency,
   DealDetailOut,
   DealStatus,
   MilestoneStatus,
@@ -108,11 +111,40 @@ function BarRow({
   );
 }
 
-function CurrencySection({ summary }: { summary: CurrencySummary }) {
-  const maxDealCount = Math.max(
-    ...DEAL_STATUSES.map((s) => summary.dealsByStatus[s]),
-    0
-  );
+function computeNotFundedValue(
+  deals: DealDetailOut[],
+  currency: Currency
+): number {
+  let total = 0;
+  for (const deal of deals) {
+    if (deal.currency !== currency || deal.status === "cancelled") continue;
+    for (const milestone of deal.milestones) {
+      if (milestone.status === "draft") {
+        total += milestone.price;
+      }
+    }
+  }
+  return total;
+}
+
+function CurrencySection({
+  summary,
+  notFundedValue,
+  showCurrencyInLabel,
+}: {
+  summary: CurrencySummary;
+  notFundedValue: number;
+  showCurrencyInLabel: boolean;
+}) {
+  const dealEntries = DEAL_STATUSES.map((status) => ({
+    status,
+    count: summary.dealsByStatus[status],
+  })).filter((item) => item.count > 0);
+  const maxDealCount =
+    dealEntries.length > 0
+      ? Math.max(...dealEntries.map((item) => item.count))
+      : 0;
+
   const milestoneEntries = MILESTONE_STATUSES.map((status) => ({
     status,
     count: summary.milestonesByStatus[status] ?? 0,
@@ -122,47 +154,56 @@ function CurrencySection({ summary }: { summary: CurrencySummary }) {
       ? Math.max(...milestoneEntries.map((item) => item.count))
       : 0;
 
+  const segments: MoneySegment[] = [
+    {
+      key: "paid",
+      label: "Paid",
+      value: summary.paidValue,
+      text: formatMoney(summary.paidValue, summary.currency),
+      tone: "paid",
+    },
+    {
+      key: "escrow",
+      label: "In escrow",
+      value: summary.escrowValue,
+      text: formatMoney(summary.escrowValue, summary.currency),
+      tone: "escrow",
+    },
+    {
+      key: "open",
+      label: "Not funded yet",
+      value: notFundedValue,
+      text: formatMoney(notFundedValue, summary.currency),
+      tone: "open",
+    },
+  ];
+
   return (
     <View className="gap-4">
-      <SectionTitle title={summary.currency} icon="wallet" />
+      <MoneyPanel
+        label={
+          showCurrencyInLabel
+            ? `In escrow, ${summary.currency}`
+            : "In escrow"
+        }
+        amount={formatMoney(summary.escrowValue, summary.currency)}
+        segments={segments}
+        note="Simulated money"
+      />
 
-      <View className="flex-row flex-wrap -mx-1.5">
-        <View className="w-1/2 sm:w-1/4 p-1.5">
-          <StatTile
-            label="Contract value"
-            value={formatMoney(summary.totalContractValue, summary.currency)}
-            icon="work"
-            tone="slate"
-            className="grow"
-          />
-        </View>
-        <View className="w-1/2 sm:w-1/4 p-1.5">
-          <StatTile
-            label="Paid"
-            value={formatMoney(summary.paidValue, summary.currency)}
-            icon="check"
-            tone="emerald"
-            className="grow"
-          />
-        </View>
-        <View className="w-1/2 sm:w-1/4 p-1.5">
-          <StatTile
-            label="In escrow"
-            value={formatMoney(summary.escrowValue, summary.currency)}
-            icon="lock"
-            tone="indigo"
-            className="grow"
-          />
-        </View>
-        <View className="w-1/2 sm:w-1/4 p-1.5">
-          <StatTile
-            label="Refunded"
-            value={formatMoney(summary.refundedValue, summary.currency)}
-            icon="history"
-            tone="amber"
-            className="grow"
-          />
-        </View>
+      <View className="flex-row gap-3">
+        <StatTile
+          label="Contract value"
+          value={formatMoney(summary.totalContractValue, summary.currency)}
+          tone="slate"
+          className="flex-1 min-w-0"
+        />
+        <StatTile
+          label="Refunded"
+          value={formatMoney(summary.refundedValue, summary.currency)}
+          tone="amber"
+          className="flex-1 min-w-0"
+        />
       </View>
 
       <Card className="gap-4">
@@ -171,35 +212,48 @@ function CurrencySection({ summary }: { summary: CurrencySummary }) {
         <View className="flex-row flex-wrap gap-4 pb-3 border-b border-border">
           <View className="min-w-[80px] flex-1">
             <Muted className="text-xs">Total</Muted>
-            <Text className="text-base font-bold text-foreground mt-0.5">
+            <Text
+              className="text-base font-bold text-foreground mt-0.5"
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
               {summary.dealCount}
             </Text>
           </View>
           <View className="min-w-[80px] flex-1">
             <Muted className="text-xs">As client</Muted>
-            <Text className="text-base font-bold text-foreground mt-0.5">
+            <Text
+              className="text-base font-bold text-foreground mt-0.5"
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
               {summary.asClient}
             </Text>
           </View>
           <View className="min-w-[80px] flex-1">
             <Muted className="text-xs">As freelancer</Muted>
-            <Text className="text-base font-bold text-foreground mt-0.5">
+            <Text
+              className="text-base font-bold text-foreground mt-0.5"
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
               {summary.asFreelancer}
             </Text>
           </View>
         </View>
 
-        <View className="gap-3">
-          {DEAL_STATUSES.map((status) => (
-            <BarRow
-              key={status}
-              label={DEAL_STATUS_LABEL[status]}
-              count={summary.dealsByStatus[status]}
-              maxCount={maxDealCount}
-              barClass={DEAL_STATUS_BAR[status]}
-            />
-          ))}
-        </View>
+        {dealEntries.length === 0 ? (
+          <Muted>None yet.</Muted>
+        ) : (
+          <View className="gap-3">
+            {dealEntries.map(({ status, count }) => (
+              <BarRow
+                key={status}
+                label={DEAL_STATUS_LABEL[status]}
+                count={count}
+                maxCount={maxDealCount}
+                barClass={DEAL_STATUS_BAR[status]}
+              />
+            ))}
+          </View>
+        )}
       </Card>
 
       <Card className="gap-4">
@@ -215,6 +269,7 @@ function CurrencySection({ summary }: { summary: CurrencySummary }) {
                   ? "text-destructive"
                   : "text-foreground"
               )}
+              style={{ fontVariant: ["tabular-nums"] }}
             >
               {summary.openDisputes}
             </Text>
@@ -228,6 +283,7 @@ function CurrencySection({ summary }: { summary: CurrencySummary }) {
                   ? "text-destructive"
                   : "text-foreground"
               )}
+              style={{ fontVariant: ["tabular-nums"] }}
             >
               {summary.ghostedMilestones}
             </Text>
@@ -235,7 +291,7 @@ function CurrencySection({ summary }: { summary: CurrencySummary }) {
         </View>
 
         {milestoneEntries.length === 0 ? (
-          <Muted>No milestones yet.</Muted>
+          <Muted>None yet.</Muted>
         ) : (
           <View className="gap-3">
             {milestoneEntries.map(({ status, count }) => (
@@ -339,23 +395,17 @@ export default function SummaryScreen() {
   return (
     <Screen>
       <View className="flex-row items-center justify-between mb-6 flex-wrap gap-3">
-        <H1>My summary</H1>
-        <View className="flex-row flex-wrap items-center gap-2">
-          <Button
-            variant="secondary"
-            onPress={() => {
-              void fetchSummary(true);
-            }}
-            loading={refreshing}
-            disabled={refreshing}
-            title="Refresh"
-          />
-          <Button
-            variant="secondary"
-            onPress={() => router.push("/")}
-            title="Deals"
-          />
-        </View>
+        <H1 className="flex-1 min-w-0">My summary</H1>
+        <IconButton
+          icon="refresh"
+          label="Refresh"
+          onPress={() => {
+            void fetchSummary(true);
+          }}
+          loading={refreshing}
+          disabled={refreshing}
+          className="shrink-0"
+        />
       </View>
 
       {error ? (
@@ -388,7 +438,12 @@ export default function SummaryScreen() {
             </Card>
           ) : (
             summaries.map((item) => (
-              <CurrencySection key={item.currency} summary={item} />
+              <CurrencySection
+                key={item.currency}
+                summary={item}
+                notFundedValue={computeNotFundedValue(deals ?? [], item.currency)}
+                showCurrencyInLabel={summaries.length > 1}
+              />
             ))
           )}
 
@@ -415,13 +470,19 @@ export default function SummaryScreen() {
               <View className="flex-row flex-wrap gap-4 pt-2 border-t border-border">
                 <View className="min-w-[120px] flex-1">
                   <Muted>Completed milestones</Muted>
-                  <Text className="text-base font-bold text-foreground mt-0.5">
+                  <Text
+                    className="text-base font-bold text-foreground mt-0.5"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
                     {profile.trust.completed_milestones}
                   </Text>
                 </View>
                 <View className="min-w-[120px] flex-1">
                   <Muted>On time</Muted>
-                  <Text className="text-base font-bold text-foreground mt-0.5">
+                  <Text
+                    className="text-base font-bold text-foreground mt-0.5"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
                     {profile.trust.on_time_percent !== null
                       ? `${profile.trust.on_time_percent}%`
                       : "—"}
@@ -429,7 +490,10 @@ export default function SummaryScreen() {
                 </View>
                 <View className="min-w-[120px] flex-1">
                   <Muted>Deals abandoned</Muted>
-                  <Text className="text-base font-bold text-foreground mt-0.5">
+                  <Text
+                    className="text-base font-bold text-foreground mt-0.5"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
                     {profile.trust.deals_abandoned}
                   </Text>
                 </View>

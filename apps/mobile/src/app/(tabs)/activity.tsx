@@ -1,13 +1,14 @@
 import React, { useCallback, useRef, useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import {
-  Button,
   Card,
   EmptyState,
   ErrorBox,
   H1,
   IconButton,
+  ListGroup,
+  ListRow,
   Loading,
   Muted,
   Screen,
@@ -34,7 +35,6 @@ interface ActivityEventItem {
 
 interface EventVisual {
   icon: IconName;
-  circle: string;
   color: string;
 }
 
@@ -45,24 +45,24 @@ function getEventVisual(eventType: string): EventVisual {
     case "milestone_auto_release":
     case "milestone_resolve_pay":
     case "wallet_topped_up":
-      return { icon: "money", circle: "bg-success-soft", color: colors.success };
+      return { icon: "money", color: colors.success };
     case "milestone_submit":
     case "submission_created":
-      return { icon: "send", circle: "bg-accent", color: colors.primary };
+      return { icon: "send", color: colors.primary };
     case "milestone_mark_ghosted":
-      return { icon: "warning", circle: "bg-destructive-soft", color: colors.destructive };
+      return { icon: "warning", color: colors.destructive };
     case "milestone_open_dispute":
-      return { icon: "dispute", circle: "bg-destructive-soft", color: colors.destructive };
+      return { icon: "dispute", color: colors.destructive };
     case "contract_locked":
-      return { icon: "lock", circle: "bg-accent", color: colors.primary };
+      return { icon: "lock", color: colors.brass };
     case "submission_checked":
     case "rescue_matched":
     case "breach_notice_drafted":
     case "rulebook_check_created":
     case "assistant_run_started":
-      return { icon: "ai", circle: "bg-accent", color: colors.primary };
+      return { icon: "ai", color: colors.primary };
     default:
-      return { icon: "history", circle: "bg-muted", color: colors.mutedForeground };
+      return { icon: "history", color: colors.mutedForeground };
   }
 }
 
@@ -172,20 +172,14 @@ export default function ActivityScreen() {
     <Screen>
       <View className="flex-row items-center justify-between mb-6 flex-wrap gap-3">
         <H1 className="flex-1 min-w-0">Activity</H1>
-        <View className="flex-row items-center gap-2 shrink-0">
-          <IconButton
-            icon="refresh"
-            label="Refresh"
-            onPress={() => fetchActivity(true)}
-            loading={refreshing}
-            disabled={refreshing}
-          />
-          <Button
-            variant="secondary"
-            onPress={() => router.push("/")}
-            title="Deals"
-          />
-        </View>
+        <IconButton
+          icon="refresh"
+          label="Refresh"
+          onPress={() => fetchActivity(true)}
+          loading={refreshing}
+          disabled={refreshing}
+          className="shrink-0"
+        />
       </View>
 
       {error && <ErrorBox message={error} className="mb-4" />}
@@ -205,29 +199,19 @@ export default function ActivityScreen() {
                 <EmptyState icon="check" title="Nothing needs you right now." />
               </Card>
             ) : (
-              <View className="gap-3">
+              <ListGroup>
                 {actions.map((item, idx) => (
-                  <Card
+                  <ListRow
                     key={`${item.dealId}-${idx}`}
+                    title={item.text}
+                    subtitle={item.dealTitle}
+                    left={
+                      <Icon name="warning" size={18} color={colors.warning} />
+                    }
                     onPress={() => router.push(`/deals/${item.dealId}`)}
-                  >
-                    <View className="flex-row items-center gap-3">
-                      <View className="w-8 h-8 rounded-full items-center justify-center shrink-0 bg-warning-soft">
-                        <Icon name="warning" size={16} color={colors.warning} />
-                      </View>
-                      <View className="flex-1 min-w-0">
-                        <Text className="text-base font-semibold text-foreground mb-0.5">
-                          {item.text}
-                        </Text>
-                        <Muted>{item.dealTitle}</Muted>
-                      </View>
-                      <View className="shrink-0">
-                        <Icon name="chevron" size={16} color={colors.mutedForeground} />
-                      </View>
-                    </View>
-                  </Card>
+                  />
                 ))}
-              </View>
+              </ListGroup>
             )}
           </View>
 
@@ -247,46 +231,56 @@ export default function ActivityScreen() {
                 <Muted>No recent activity.</Muted>
               </Card>
             ) : (
-              <View className="gap-3">
+              <ListGroup>
                 {events.map(({ ev, deal }) => {
                   const dateObj = new Date(ev.created_at);
                   const timestamp = isNaN(dateObj.getTime())
                     ? ev.created_at
                     : dateObj.toLocaleString();
                   const visual = getEventVisual(ev.event_type);
+                  const description = describeEvent(ev, deal, user.id);
 
                   return (
-                    <Card
+                    <Pressable
                       key={`${deal.id}-${ev.seq}`}
                       onPress={() => router.push(`/deals/${deal.id}`)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${description}, ${deal.title}`}
+                      className="min-h-14 px-4 py-3.5 justify-center active:bg-muted"
                     >
                       <View className="flex-row items-center gap-3">
-                        <View
-                          className={`w-8 h-8 rounded-full items-center justify-center shrink-0 ${visual.circle}`}
-                        >
+                        <View className="shrink-0">
                           <Icon
                             name={visual.icon}
-                            size={16}
+                            size={18}
                             color={visual.color}
                           />
                         </View>
-                        <View className="flex-1 min-w-0">
-                          <Text className="text-sm font-medium text-foreground mb-1">
-                            {describeEvent(ev, deal, user.id)}
+                        <View className="flex-1 min-w-0 gap-1">
+                          <Text className="text-sm font-medium text-foreground">
+                            {description}
                           </Text>
                           <View className="flex-row items-center justify-between flex-wrap gap-x-2 gap-y-0.5">
-                            <Muted className="shrink">{deal.title}</Muted>
-                            <Muted className="text-xs">{timestamp}</Muted>
+                            <Text className="text-xs text-muted-foreground shrink">
+                              {deal.title}
+                            </Text>
+                            <Text className="text-xs text-muted-foreground">
+                              {timestamp}
+                            </Text>
                           </View>
                         </View>
                         <View className="shrink-0">
-                          <Icon name="chevron" size={16} color={colors.mutedForeground} />
+                          <Icon
+                            name="chevron"
+                            size={16}
+                            color={colors.mutedForeground}
+                          />
                         </View>
                       </View>
-                    </Card>
+                    </Pressable>
                   );
                 })}
-              </View>
+              </ListGroup>
             )}
           </View>
 

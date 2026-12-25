@@ -1,23 +1,24 @@
 import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
-import { Input } from "@/components/reusables/input";
-import { Label } from "@/components/reusables/label";
-import { Switch } from "@/components/reusables/switch";
 import { Text } from "@/components/reusables/text";
-import { Textarea } from "@/components/reusables/textarea";
 import {
   Badge,
   Button,
   Card,
   ErrorBox,
   H1,
-  H2,
+  IconButton,
+  Input,
+  Label,
   Loading,
   Muted,
   Screen,
-  StatTile,
+  SectionTitle,
+  Switch,
+  Textarea,
 } from "@/components/ui";
+import { Icon } from "@/components/icon";
 import { useSession } from "@/lib/session";
 import { api, ApiError } from "@/lib/api";
 import { Currency, ProfileIn, ProfileOut } from "@/lib/types";
@@ -322,21 +323,15 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <View className="flex-row items-center justify-between mb-6 flex-wrap gap-3">
-        <H1>My profile</H1>
-        <View className="flex-row flex-wrap items-center gap-2">
-          <Button
-            variant="secondary"
-            onPress={() => fetchProfile(true)}
-            loading={refreshing}
-            disabled={refreshing || saving}
-            title="Refresh"
-          />
-          <Button
-            variant="secondary"
-            onPress={() => router.push("/")}
-            title="Deals"
-          />
-        </View>
+        <H1 className="flex-1 min-w-0">My profile</H1>
+        <IconButton
+          icon="refresh"
+          label="Refresh"
+          onPress={() => fetchProfile(true)}
+          loading={refreshing}
+          disabled={refreshing || saving}
+          className="shrink-0"
+        />
       </View>
 
       {loading && !hasLoaded ? (
@@ -357,12 +352,15 @@ export default function ProfileScreen() {
 
           {profile !== null && (
             <Card className="gap-3">
-              <View className="flex-row items-center justify-between flex-wrap gap-2">
-                <H2>Trust</H2>
-                {profile.trust.status === "new" && (
-                  <Badge status="new" label="New freelancer" />
-                )}
-              </View>
+              <SectionTitle
+                title="Trust"
+                icon="verified"
+                right={
+                  profile.trust.status === "new" ? (
+                    <Badge status="new" label="New freelancer" />
+                  ) : undefined
+                }
+              />
 
               {profile.trust.status === "new" && (
                 <Text className="text-sm text-muted-foreground">
@@ -370,42 +368,48 @@ export default function ProfileScreen() {
                 </Text>
               )}
 
-              <View className="flex-row flex-wrap gap-3 pt-2 border-t border-border">
-                <StatTile
-                  label="Completed milestones"
-                  value={profile.trust.completed_milestones}
-                  icon="check"
-                  tone="emerald"
-                  className="flex-1 min-w-[135px]"
-                />
-                <StatTile
-                  label="On time"
-                  value={
-                    profile.trust.on_time_percent !== null
+              <View className="flex-row flex-wrap gap-4 pt-3 border-t border-border">
+                <View className="min-w-[110px] flex-1">
+                  <Muted className="text-xs">Completed milestones</Muted>
+                  <Text
+                    className="text-base font-bold text-foreground mt-0.5"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
+                    {profile.trust.completed_milestones}
+                  </Text>
+                </View>
+                <View className="min-w-[110px] flex-1">
+                  <Muted className="text-xs">On time</Muted>
+                  <Text
+                    className="text-base font-bold text-foreground mt-0.5"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
+                    {profile.trust.on_time_percent !== null
                       ? `${profile.trust.on_time_percent}%`
-                      : "—"
-                  }
-                  icon="clock"
-                  tone="indigo"
-                  className="flex-1 min-w-[135px]"
-                />
-                <StatTile
-                  label="Deals abandoned"
-                  value={profile.trust.deals_abandoned}
-                  icon="warning"
-                  tone="rose"
-                  className="flex-1 min-w-[135px]"
-                />
+                      : "—"}
+                  </Text>
+                </View>
+                <View className="min-w-[110px] flex-1">
+                  <Muted className="text-xs">Deals abandoned</Muted>
+                  <Text
+                    className="text-base font-bold text-foreground mt-0.5"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
+                    {profile.trust.deals_abandoned}
+                  </Text>
+                </View>
               </View>
             </Card>
           )}
 
           <Card className="gap-4">
-            <H2>
-              {profile === null
-                ? "Create your freelancer profile"
-                : "Profile details"}
-            </H2>
+            <SectionTitle
+              title={
+                profile === null
+                  ? "Create your freelancer profile"
+                  : "Profile details"
+              }
+            />
 
             {/* Headline */}
             <View className="gap-1.5">
@@ -425,7 +429,7 @@ export default function ProfileScreen() {
                 placeholder="e.g. Full-stack React Native and FastAPI developer"
                 editable={!saving}
                 className={cn(
-                  "h-11 sm:h-11 rounded-xl",
+                  "h-12 sm:h-12 rounded-xl shadow-none",
                   fieldErrors.headline && "border-destructive"
                 )}
                 {...ariaInvalid(Boolean(fieldErrors.headline))}
@@ -453,13 +457,25 @@ export default function ProfileScreen() {
                       key={skill}
                       onPress={() => handleToggleSkill(skill)}
                       disabled={saving}
+                      accessibilityRole="button"
+                      accessibilityState={{
+                        selected: isSelected,
+                        disabled: saving,
+                      }}
                       className={cn(
-                        "min-h-11 justify-center px-3 rounded-full border",
+                        "min-h-11 flex-row items-center justify-center gap-1.5 px-3 rounded-full border",
                         isSelected
                           ? "bg-primary border-primary"
                           : "bg-card border-input active:bg-muted"
                       )}
                     >
+                      {isSelected ? (
+                        <Icon
+                          name="check"
+                          size={14}
+                          color={colors.primaryForeground}
+                        />
+                      ) : null}
                       <Text
                         className={cn(
                           "text-xs font-medium",
@@ -496,7 +512,7 @@ export default function ProfileScreen() {
                 placeholder="e.g. English, Japanese"
                 editable={!saving}
                 className={cn(
-                  "h-11 sm:h-11 rounded-xl",
+                  "h-12 sm:h-12 rounded-xl shadow-none",
                   fieldErrors.languages && "border-destructive"
                 )}
                 {...ariaInvalid(Boolean(fieldErrors.languages))}
@@ -507,6 +523,43 @@ export default function ProfileScreen() {
                 </Text>
               )}
             </View>
+
+            {/* Bio */}
+            <View className="gap-1.5">
+              <View className="flex-row items-center justify-between gap-2">
+                <Label nativeID="profile-bio-label">Bio (optional)</Label>
+                <Text className="text-xs text-muted-foreground shrink-0">
+                  {bio.length}/1000
+                </Text>
+              </View>
+              <Textarea
+                aria-labelledby="profile-bio-label"
+                value={bio}
+                onChangeText={(val) => {
+                  setBio(val);
+                  clearFieldError("bio");
+                }}
+                placeholder="Describe your experience, typical deliverables, and work style..."
+                multiline
+                numberOfLines={4}
+                textAlignVertical="top"
+                editable={!saving}
+                className={cn(
+                  "rounded-xl shadow-none min-h-[96px] bg-background",
+                  fieldErrors.bio && "border-destructive"
+                )}
+                {...ariaInvalid(Boolean(fieldErrors.bio))}
+              />
+              {fieldErrors.bio && (
+                <Text className="text-xs text-destructive">
+                  {fieldErrors.bio}
+                </Text>
+              )}
+            </View>
+          </Card>
+
+          <Card className="gap-4">
+            <SectionTitle title="Work terms" />
 
             {/* Currency */}
             <View className="gap-1.5">
@@ -526,6 +579,11 @@ export default function ProfileScreen() {
                         clearFieldError("rateMax");
                       }}
                       disabled={saving}
+                      accessibilityRole="button"
+                      accessibilityState={{
+                        selected: active,
+                        disabled: saving,
+                      }}
                       className={cn(
                         "min-h-11 justify-center px-4 rounded-full border",
                         active
@@ -567,7 +625,7 @@ export default function ProfileScreen() {
                     keyboardType="numeric"
                     editable={!saving}
                     className={cn(
-                      "h-11 sm:h-11 rounded-xl",
+                      "h-12 sm:h-12 rounded-xl shadow-none",
                       fieldErrors.rateMin && "border-destructive"
                     )}
                     {...ariaInvalid(Boolean(fieldErrors.rateMin))}
@@ -594,7 +652,7 @@ export default function ProfileScreen() {
                     keyboardType="numeric"
                     editable={!saving}
                     className={cn(
-                      "h-11 sm:h-11 rounded-xl",
+                      "h-12 sm:h-12 rounded-xl shadow-none",
                       fieldErrors.rateMax && "border-destructive"
                     )}
                     {...ariaInvalid(Boolean(fieldErrors.rateMax))}
@@ -611,10 +669,13 @@ export default function ProfileScreen() {
                 rateMinPreview > 0 &&
                 rateMaxPreview !== null &&
                 rateMaxPreview > 0 && (
-                  <Muted className="text-xs">
+                  <Text
+                    className="text-xs text-muted-foreground"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
                     Range: {formatMoney(rateMinPreview, currency)} –{" "}
                     {formatMoney(rateMaxPreview, currency)}
-                  </Muted>
+                  </Text>
                 )}
             </View>
 
@@ -634,7 +695,7 @@ export default function ProfileScreen() {
                   placeholder="2026-12-15"
                   editable={!saving}
                   className={cn(
-                    "h-11 sm:h-11 rounded-xl",
+                    "h-12 sm:h-12 rounded-xl shadow-none",
                     fieldErrors.availableFrom && "border-destructive"
                   )}
                   {...ariaInvalid(Boolean(fieldErrors.availableFrom))}
@@ -661,7 +722,7 @@ export default function ProfileScreen() {
                   keyboardType="numeric"
                   editable={!saving}
                   className={cn(
-                    "h-11 sm:h-11 rounded-xl",
+                    "h-12 sm:h-12 rounded-xl shadow-none",
                     fieldErrors.hoursPerWeek && "border-destructive"
                   )}
                   {...ariaInvalid(Boolean(fieldErrors.hoursPerWeek))}
@@ -674,41 +735,8 @@ export default function ProfileScreen() {
               </View>
             </View>
 
-            {/* Bio */}
-            <View className="gap-1.5">
-              <View className="flex-row items-center justify-between gap-2">
-                <Label nativeID="profile-bio-label">Bio (optional)</Label>
-                <Text className="text-xs text-muted-foreground shrink-0">
-                  {bio.length}/1000
-                </Text>
-              </View>
-              <Textarea
-                aria-labelledby="profile-bio-label"
-                value={bio}
-                onChangeText={(val) => {
-                  setBio(val);
-                  clearFieldError("bio");
-                }}
-                placeholder="Describe your experience, typical deliverables, and work style..."
-                multiline
-                numberOfLines={4}
-                textAlignVertical="top"
-                editable={!saving}
-                className={cn(
-                  "rounded-xl min-h-[96px] bg-background",
-                  fieldErrors.bio && "border-destructive"
-                )}
-                {...ariaInvalid(Boolean(fieldErrors.bio))}
-              />
-              {fieldErrors.bio && (
-                <Text className="text-xs text-destructive">
-                  {fieldErrors.bio}
-                </Text>
-              )}
-            </View>
-
             {/* Open to rescue invites */}
-            <View className="flex-row items-center justify-between gap-3 min-h-11 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5">
+            <View className="flex-row items-center justify-between gap-3 min-h-11 border-t border-border pt-3">
               <View className="flex-1 min-w-0">
                 <Label
                   nativeID="profile-open-to-rescue-label"
@@ -735,49 +763,50 @@ export default function ProfileScreen() {
                 />
               </View>
             </View>
-
-            {saving && (
-              <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
-                <ActivityIndicator size="small" color={colors.primary} />
-                <Text className="text-sm font-medium text-accent-foreground flex-1 min-w-0">
-                  Saving… the local AI updates your matching profile (up to 30
-                  seconds).
-                </Text>
-              </View>
-            )}
-
-            {savedAt && (
-              <View className="bg-success/10 border border-success/30 rounded-xl p-3.5">
-                <Text className="text-sm font-semibold text-success">
-                  Saved · Updated {formatDate(savedAt)}
-                </Text>
-              </View>
-            )}
-
-            {saveError && (
-              <ErrorBox message={saveError}>
-                {saveNeedsVerify ? (
-                  <View className="flex-row">
-                    <Button
-                      variant="secondary"
-                      onPress={() => router.push("/inbox")}
-                      title="Open demo inbox"
-                    />
-                  </View>
-                ) : null}
-              </ErrorBox>
-            )}
-
-            <Button
-              variant="primary"
-              icon="check"
-              onPress={handleSave}
-              loading={saving}
-              disabled={saving}
-              title="Save profile"
-              className="w-full sm:w-auto sm:self-start"
-            />
           </Card>
+
+          {saving && (
+            <View className="bg-accent rounded-xl p-3.5 flex-row items-center gap-3">
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text className="text-sm font-medium text-accent-foreground flex-1 min-w-0">
+                Saving… the local AI updates your matching profile (up to 30
+                seconds).
+              </Text>
+            </View>
+          )}
+
+          {savedAt && (
+            <View className="bg-success-soft rounded-xl p-3.5 flex-row items-center gap-2">
+              <Icon name="check" size={16} color={colors.success} />
+              <Text className="text-sm font-semibold text-success flex-1 min-w-0">
+                Saved · Updated {formatDate(savedAt)}
+              </Text>
+            </View>
+          )}
+
+          {saveError && (
+            <ErrorBox message={saveError}>
+              {saveNeedsVerify ? (
+                <View className="flex-row">
+                  <Button
+                    variant="secondary"
+                    onPress={() => router.push("/inbox")}
+                    title="Open demo inbox"
+                  />
+                </View>
+              ) : null}
+            </ErrorBox>
+          )}
+
+          <Button
+            variant="primary"
+            icon="check"
+            onPress={handleSave}
+            loading={saving}
+            disabled={saving}
+            title="Save profile"
+            className="w-full sm:w-auto sm:self-start"
+          />
         </View>
       )}
     </Screen>

@@ -201,3 +201,71 @@ addresses (`/`, `/activity`, `/invites`, `/summary`, `/profile`) stay the same.
   results that need attention (warning, destructive, success). Every AI result keeps its "advice only" text
   and its `ai` icon in `colors.primary`. Replace "✓ Invited" with an icon + "Invited".
 - Buttons: one primary action per card, the others secondary or ghost.
+
+## M9-13f — Polish after the browser review
+
+Claude looked at every screen at 360, 375 and 1280 px as Asha, Kenji and Admin. Fix only the
+points below. Keep every API call, handler, condition and accessibility label as it is.
+
+**`src/app/(tabs)/_layout.tsx`**
+1. Phone tab bar: the labels are cut off at the bottom edge (web, 375 px). Give the bottom bar an
+   explicit height that fits icon + label: `height: 60 + insets.bottom`, `paddingTop: 6`,
+   `paddingBottom: insets.bottom + 6`, with `useSafeAreaInsets()` from
+   `react-native-safe-area-context` (already installed). Set `tabBarLabelStyle.lineHeight` to 14.
+2. Wide screens (side bar): the active tab is the library's bright blue. Set
+   `tabBarActiveBackgroundColor: colors.accent` and `tabBarInactiveBackgroundColor: "transparent"`
+   for the side bar only. Side bar `width: 220`, `minWidth: 220`, `paddingTop: 12`, no top border.
+   Side bar labels use `fontSize: 14`, `lineHeight: 20`.
+
+**`src/app/_layout.tsx`**
+3. The account button touches the right edge on Stack pages. Wrap it in `<View className="mr-4">`.
+   In the tabs header also use `mr-4`, so the button does not move between pages.
+4. The console warns that `unstable_settings.initialRouteName` is deprecated. Rename the key to
+   `anchor`.
+
+**`src/components/money-panel.tsx`**
+5. Legend labels stay on one line (`numberOfLines={1}`), so the three amounts line up.
+
+**`src/lib/summary.ts` + Home + Summary**
+6. Home and Summary each have their own copy of `notFundedValue`. Move it into `summary.ts` as a
+   new field `notFundedValue` on `CurrencySummary`, filled inside `summarize()`: the prices of
+   `draft` milestones in deals that are not cancelled, plus the whole `total_price` of a deal with
+   status `draft` that has no milestones yet (its contract is not locked). Delete both copies.
+7. Label: "Not funded" (not "Not funded yet").
+8. When there are two currencies, only the last panel shows the note "Simulated money".
+
+**`src/app/(tabs)/index.tsx`**
+9. A draft deal has no milestones yet and shows "0 of 0 paid". Show "Not locked yet" when
+   `deal.milestones.length === 0`.
+10. Put the "things need you" row above the money panels. It is the first thing to act on.
+
+**`src/app/(tabs)/summary.tsx`**
+11. Status bar colours must match `MilestoneTrack` and `Badge`: funded = `bg-brass-bright`,
+    locked = `bg-brass-bright`.
+
+**`src/app/(tabs)/activity.tsx`**
+12. Times look like "26/12/2026, 01:45:48". Show "26 Dec 2026, 01:45" with a new helper
+    `formatDateTime(iso)` in `src/lib/format.ts` (`Intl.DateTimeFormat("en-GB", …)`, local time,
+    24-hour clock, no seconds). Keep the same handling of an invalid date.
+
+**`src/app/deals/[id].tsx`**
+13. The money panel mixes this deal's escrow with wallets that cover *all* deals, so the three
+    numbers do not add up to the contract. Use the same three segments as Home, only for this deal
+    (from `deal.milestones`): Paid, In escrow, Not funded. Reuse `summarize([deal], user.id)[0]`.
+    The big number stays the escrow total from `balances`.
+14. Under the panel show the two wallets as a small facts row (`text-xs` label, `text-sm
+    font-semibold` amount): "Client wallet", "Freelancer wallet", and a muted line "Wallets cover
+    all of a person's deals." Keep the note "Simulated ledger: no real money moves." in the panel.
+15. "Open a dispute" has extra space on its left. Add `-ml-3 self-start` so its text lines up with
+    the card text.
+
+**One main button per screen**
+16. The deal page has too many navy buttons. "Check the contract against the law"
+    (`rulebook-check.tsx`) and "Run the Deal Assistant" (`deal-assistant.tsx`) become
+    `variant="secondary"`.
+17. `dispute-panel.tsx`: "Pay the freelancer" and "Refund the client" must look equal, because the
+    app must not push the admin to one side. Both `variant="secondary"`.
+
+**Inputs**
+18. Inputs inside white cards look grey, but text areas look white. Use `bg-card` on both: in
+    login, signup, new deal, profile and any other screen where an `Input` has `bg-background`.

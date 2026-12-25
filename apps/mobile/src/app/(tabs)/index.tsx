@@ -1,9 +1,8 @@
 import React, { useCallback, useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Text } from "@/components/reusables/text";
 import {
-  ActionTile,
   Badge,
   Button,
   Card,
@@ -11,19 +10,36 @@ import {
   ErrorBox,
   H1,
   IconButton,
+  ListGroup,
+  ListRow,
   Muted,
   Screen,
   SectionTitle,
-  Separator,
   Skeleton,
 } from "@/components/ui";
 import { Icon } from "@/components/icon";
+import { MoneyPanel, type MoneySegment } from "@/components/money-panel";
+import { MilestoneTrack } from "@/components/milestone-track";
 import { useSession } from "@/lib/session";
 import { api, ApiError } from "@/lib/api";
-import { DealDetailOut } from "@/lib/types";
+import { Currency, DealDetailOut } from "@/lib/types";
 import { formatMoney } from "@/lib/format";
 import { pendingActions } from "@/lib/activity";
+import { summarize } from "@/lib/summary";
 import { colors } from "@/lib/theme";
+
+function notFundedValue(deals: DealDetailOut[], currency: Currency): number {
+  let total = 0;
+  for (const deal of deals) {
+    if (deal.currency !== currency || deal.status === "cancelled") continue;
+    for (const milestone of deal.milestones) {
+      if (milestone.status === "draft") {
+        total += milestone.price;
+      }
+    }
+  }
+  return Math.max(0, total);
+}
 
 export default function DealsListScreen() {
   const { user } = useSession();
@@ -92,77 +108,89 @@ export default function DealsListScreen() {
       )
     : 0;
 
+  const showMoneyPanels = !loading && !error && deals !== null && deals.length > 0;
+  const summaries = showMoneyPanels ? summarize(deals, user.id) : [];
+
   return (
     <Screen>
-      <View className="gap-3 mb-5">
-        <View className="flex-row items-start justify-between gap-3">
-          <View className="flex-1 min-w-0">
-            <H1>Deals</H1>
-            <Muted className="mt-0.5">
-              Contracts, milestones and escrow in one place.
-            </Muted>
-          </View>
-          <IconButton
-            icon="refresh"
-            label="Refresh"
-            onPress={() => fetchDeals(true)}
-            loading={refreshing}
-            className="shrink-0"
-          />
+      <View className="flex-row items-start justify-between gap-3 mb-6">
+        <View className="flex-1 min-w-0">
+          <H1>Deals</H1>
+          <Muted className="mt-0.5">
+            Contracts, milestones and escrow in one place.
+          </Muted>
         </View>
-        {isAsha && (
-          <Button
-            variant="primary"
-            icon="add"
-            onPress={() => router.push("/deals/new")}
-            title="New deal"
-            className="w-full"
-          />
-        )}
+        <IconButton
+          icon="refresh"
+          label="Refresh"
+          onPress={() => fetchDeals(true)}
+          loading={refreshing}
+          className="shrink-0"
+        />
       </View>
 
-      <View className="flex-row flex-wrap -mx-1.5 mb-5">
-        <View className="w-1/2 sm:w-1/4 p-1.5">
-          <ActionTile
-            icon="activity"
-            title="Activity"
-            subtitle="Needs you and recent"
-            count={pendingCount}
+      {showMoneyPanels && summaries.length > 0 && (
+        <View className="gap-3 mb-6">
+          {summaries.map((summary) => {
+            const notFunded = notFundedValue(deals, summary.currency);
+            const segments: MoneySegment[] = [
+              {
+                key: "paid",
+                label: "Paid",
+                value: summary.paidValue,
+                text: formatMoney(summary.paidValue, summary.currency),
+                tone: "paid",
+              },
+              {
+                key: "escrow",
+                label: "In escrow",
+                value: summary.escrowValue,
+                text: formatMoney(summary.escrowValue, summary.currency),
+                tone: "escrow",
+              },
+              {
+                key: "open",
+                label: "Not funded yet",
+                value: notFunded,
+                text: formatMoney(notFunded, summary.currency),
+                tone: "open",
+              },
+            ];
+            const label =
+              summaries.length > 1
+                ? `Held in escrow, ${summary.currency}`
+                : "Held in escrow";
+
+            return (
+              <MoneyPanel
+                key={summary.currency}
+                label={label}
+                amount={formatMoney(summary.escrowValue, summary.currency)}
+                segments={segments}
+                note="Simulated money"
+              />
+            );
+          })}
+        </View>
+      )}
+
+      {pendingCount > 0 && (
+        <ListGroup className="mb-6">
+          <ListRow
+            title={
+              pendingCount === 1
+                ? "1 thing needs you"
+                : `${pendingCount} things need you`
+            }
+            subtitle="Open Activity"
+            left={<Icon name="activity" size={20} color={colors.warning} />}
             onPress={() => router.push("/activity")}
-            className="grow"
           />
-        </View>
-        <View className="w-1/2 sm:w-1/4 p-1.5">
-          <ActionTile
-            icon="summary"
-            title="My summary"
-            subtitle="Money and milestones"
-            onPress={() => router.push("/summary")}
-            className="grow"
-          />
-        </View>
-        <View className="w-1/2 sm:w-1/4 p-1.5">
-          <ActionTile
-            icon="profile"
-            title="Profile"
-            subtitle="Skills and trust"
-            onPress={() => router.push("/profile")}
-            className="grow"
-          />
-        </View>
-        <View className="w-1/2 sm:w-1/4 p-1.5">
-          <ActionTile
-            icon="invites"
-            title="My invites"
-            subtitle="Rescue work offers"
-            onPress={() => router.push("/invites")}
-            className="grow"
-          />
-        </View>
-      </View>
+        </ListGroup>
+      )}
 
       {error && (
-        <ErrorBox message={error} className="mb-4">
+        <ErrorBox message={error} className="mb-6">
           {needsVerify ? (
             <View className="flex-row">
               <Button
@@ -179,7 +207,15 @@ export default function DealsListScreen() {
         title="Your deals"
         className="mb-3"
         right={
-          deals ? (
+          isAsha ? (
+            <Button
+              variant="primary"
+              size="sm"
+              icon="add"
+              onPress={() => router.push("/deals/new")}
+              title="New deal"
+            />
+          ) : deals ? (
             <Text
               className="text-xs font-semibold text-muted-foreground"
               style={{ fontVariant: ["tabular-nums"] }}
@@ -222,12 +258,12 @@ export default function DealsListScreen() {
           </EmptyState>
         </Card>
       ) : (
-        <View className="gap-3">
+        <ListGroup>
           {deals?.map((deal) => {
             const milestoneCount = deal.milestones.length;
-            const milestoneText = `${milestoneCount} ${
-              milestoneCount === 1 ? "milestone" : "milestones"
-            }`;
+            const paidCount = deal.milestones.filter(
+              (m) => m.status === "paid"
+            ).length;
 
             const roleText =
               deal.client_id === user.id
@@ -237,51 +273,60 @@ export default function DealsListScreen() {
                 : "Viewer";
 
             return (
-              <Card
+              <Pressable
                 key={deal.id}
                 onPress={() => router.push(`/deals/${deal.id}`)}
+                accessibilityRole="button"
+                accessibilityLabel={deal.title}
+                className="min-h-14 px-4 py-3.5 active:bg-muted"
               >
-                <View className="flex-row items-start justify-between gap-3 mb-2">
-                  <View className="flex-row items-start gap-3 flex-1 min-w-0">
-                    <View className="w-10 h-10 rounded-xl bg-accent items-center justify-center shrink-0">
-                      <Icon name="work" size={20} color={colors.primary} />
-                    </View>
-                    <View className="flex-1 min-w-0">
+                <View className="flex-row items-center gap-3">
+                  <View className="flex-1 min-w-0 gap-2">
+                    <View className="flex-row items-start justify-between gap-2">
                       <Text
                         numberOfLines={2}
-                        className="text-base font-bold text-foreground mb-1"
+                        className="text-sm font-semibold text-foreground flex-1 min-w-0"
                       >
                         {deal.title}
                       </Text>
-                      <Muted>
-                        {deal.country} · {deal.currency} · {milestoneText}
-                      </Muted>
+                      <Badge status={deal.status} className="shrink-0" />
                     </View>
-                  </View>
-                  <Badge status={deal.status} className="shrink-0" />
-                </View>
-                <Separator className="mt-1 mb-3" />
-                <View className="flex-row items-center justify-between gap-2">
-                  <Text
-                    className="text-sm font-bold text-foreground shrink-0"
-                    style={{ fontVariant: ["tabular-nums"] }}
-                  >
-                    {formatMoney(deal.total_price, deal.currency)}
-                  </Text>
-                  <View className="flex-row items-center justify-end gap-2 flex-1 min-w-0">
-                    <View className="flex-row items-center gap-1 min-w-0 shrink">
-                      <Icon name="people" size={14} color={colors.mutedForeground} />
-                      <Text className="text-xs font-medium text-muted-foreground shrink">
-                        {roleText}
+
+                    <View className="flex-row items-baseline justify-between gap-2 flex-wrap">
+                      <Text
+                        className="text-sm font-bold text-foreground"
+                        style={{ fontVariant: ["tabular-nums"] }}
+                      >
+                        {formatMoney(deal.total_price, deal.currency)}
+                      </Text>
+                      <Text
+                        className="text-xs text-muted-foreground"
+                        style={{ fontVariant: ["tabular-nums"] }}
+                      >
+                        {paidCount} of {milestoneCount} paid
                       </Text>
                     </View>
-                    <Icon name="chevron" size={16} color={colors.mutedForeground} />
+
+                    <MilestoneTrack
+                      statuses={deal.milestones.map((m) => m.status)}
+                    />
+
+                    <Text className="text-xs text-muted-foreground">
+                      {roleText} · {deal.country} · {deal.currency}
+                    </Text>
+                  </View>
+                  <View className="shrink-0">
+                    <Icon
+                      name="chevron"
+                      size={16}
+                      color={colors.mutedForeground}
+                    />
                   </View>
                 </View>
-              </Card>
+              </Pressable>
             );
           })}
-        </View>
+        </ListGroup>
       )}
     </Screen>
   );

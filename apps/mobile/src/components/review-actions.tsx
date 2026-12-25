@@ -51,7 +51,7 @@ export function ReviewActions({
   };
 
   return (
-    <View className="gap-2">
+    <View className="gap-3">
       <View className="flex-row flex-wrap items-center gap-3">
         <Button
           variant="primary"
@@ -72,7 +72,7 @@ export function ReviewActions({
         Approving releases the escrow for this milestone to {freelancerName}{" "}
         (simulated).
       </Text>
-      {error ? <ErrorBox message={error} className="mt-2" /> : null}
+      {error ? <ErrorBox message={error} /> : null}
     </View>
   );
 }

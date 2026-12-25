@@ -1,9 +1,11 @@
 import React, { useState } from "react";
-import { Platform, TextInput, View } from "react-native";
-import { Button, ErrorBox } from "./ui";
+import { Platform, View } from "react-native";
+import { Button, ErrorBox, Input, Label, Textarea } from "./ui";
+import { Icon } from "./icon";
 import { api, ApiError } from "../lib/api";
 import { SubmissionOut } from "../lib/types";
 import { SAMPLE_DELIVERY_ATTACK, SAMPLE_DELIVERY_GOOD } from "../lib/sample-data";
+import { colors } from "@/lib/theme";
 import { Text } from "@/components/reusables/text";
 
 interface SubmitWorkProps {
@@ -89,56 +91,54 @@ export function SubmitWork({
   };
 
   return (
-    <View className="bg-muted border border-border rounded-xl p-4 gap-3">
-      <Text className="text-sm font-bold text-foreground">Submit work</Text>
+    <View className="gap-3">
+      <Text className="text-base font-semibold text-foreground">Submit work</Text>
 
       {!isWeb && (
-        <View className="bg-warning-soft border border-warning/20 rounded-lg p-2.5">
-          <Text className="text-xs font-semibold text-warning">
+        <View className="bg-warning-soft border border-warning/20 rounded-xl p-3 flex-row items-center gap-2.5">
+          <Icon name="warning" size={16} color={colors.warning} />
+          <Text className="text-xs font-semibold text-warning flex-1 min-w-0">
             Submitting files works in the web demo
           </Text>
         </View>
       )}
 
       {/* Note to the client */}
-      <View>
-        <Text className="text-xs font-semibold text-foreground mb-1">
-          Note to the client (optional)
-        </Text>
-        <TextInput
+      <View className="gap-1.5">
+        <Label>Note to the client (optional)</Label>
+        <Input
           value={note}
           onChangeText={setNote}
           placeholder="e.g. Here is the completed milestone delivery for your review"
-          className="bg-card border border-input rounded-lg px-3 py-2 text-sm text-foreground"
+          accessibilityLabel="Note to the client (optional)"
+          className="h-12 sm:h-12 rounded-xl bg-card shadow-none"
         />
       </View>
 
       {/* File name */}
-      <View>
-        <Text className="text-xs font-semibold text-foreground mb-1">
-          File name
-        </Text>
-        <TextInput
+      <View className="gap-1.5">
+        <Label>File name</Label>
+        <Input
           value={fileName}
           onChangeText={setFileName}
           placeholder="delivery.md"
-          className="bg-card border border-input rounded-lg px-3 py-2 text-sm text-foreground"
+          accessibilityLabel="File name"
+          className="h-12 sm:h-12 rounded-xl bg-card shadow-none"
         />
       </View>
 
       {/* Delivered text */}
-      <View>
-        <Text className="text-xs font-semibold text-foreground mb-1">
-          Delivered text
-        </Text>
-        <TextInput
+      <View className="gap-1.5">
+        <Label>Delivered text</Label>
+        <Textarea
           value={deliveredText}
           onChangeText={setDeliveredText}
           placeholder="Paste the text of your delivery. In this demo, files are text files."
           multiline
           numberOfLines={6}
           textAlignVertical="top"
-          className="bg-card border border-input rounded-lg p-3 text-sm text-foreground min-h-[120px]"
+          accessibilityLabel="Delivered text"
+          className="min-h-[120px] rounded-xl bg-card shadow-none"
         />
       </View>
 
@@ -146,12 +146,14 @@ export function SubmitWork({
       <View className="flex-row flex-wrap items-center gap-2">
         <Button
           variant="secondary"
+          size="sm"
           onPress={handleUseSampleGood}
           title="Use sample delivery"
           disabled={submitting}
         />
         <Button
           variant="secondary"
+          size="sm"
           onPress={handleUseSampleAttack}
           title="Use a tricky delivery"
           disabled={submitting}
@@ -160,7 +162,7 @@ export function SubmitWork({
 
       {error ? <ErrorBox message={error} /> : null}
 
-      <View className="pt-1">
+      <View className="pt-1 items-start">
         <Button
           variant="primary"
           onPress={handleSubmit}

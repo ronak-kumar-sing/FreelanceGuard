@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { Button, ErrorBox, Muted } from "./ui";
+import { Icon } from "./icon";
 import { api, ApiError } from "../lib/api";
 import { formatDate } from "../lib/format";
 import { useSession } from "../lib/session";
@@ -34,16 +35,16 @@ function getErrorMessage(err: unknown, fallback: string): string {
 
 function CitedLineItem({ line }: { line: CitedLine }) {
   return (
-    <View className="bg-card border border-border rounded-lg p-2.5 gap-1.5">
-      <Text className="text-xs text-foreground leading-relaxed">
+    <View className="border-l-2 border-border pl-3 gap-1.5">
+      <Text className="text-sm text-foreground leading-relaxed">
         {line.text}
       </Text>
       {line.refs.length > 0 && (
-        <View className="flex-row flex-wrap items-center gap-1">
+        <View className="flex-row flex-wrap items-center gap-1.5">
           {line.refs.map((ref, rIdx) => (
             <View
               key={`${ref}-${rIdx}`}
-              className="bg-accent border border-primary/20 rounded px-1.5 py-0.5"
+              className="bg-accent border border-primary/20 rounded-md px-1.5 py-0.5"
             >
               <Text className="text-xs font-mono font-semibold text-primary">
                 {ref}
@@ -158,13 +159,16 @@ export function DisputePanel({
     : null;
 
   return (
-    <View className="bg-muted border border-border rounded-xl p-4 gap-4">
+    <View className="gap-4">
       {/* Evidence Pack section */}
       <View className="gap-3">
         <View className="flex-row items-center justify-between flex-wrap gap-2">
-          <Text className="text-sm font-bold text-foreground">
-            Evidence Pack
-          </Text>
+          <View className="flex-row items-center gap-1.5 flex-1 min-w-0">
+            <Icon name="ai" size={16} color={colors.primary} />
+            <Text className="text-base font-semibold text-foreground">
+              Evidence Pack
+            </Text>
+          </View>
           {packDoc?.created_at ? (
             <Text className="text-xs text-muted-foreground">
               {formatDate(packDoc.created_at)}
@@ -178,7 +182,7 @@ export function DisputePanel({
 
         <View className="items-start">
           <Button
-            variant="primary"
+            variant={isAdmin ? "secondary" : "primary"}
             onPress={() => {
               void handleBuildEvidencePack();
             }}
@@ -191,7 +195,7 @@ export function DisputePanel({
         {building && (
           <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
             <ActivityIndicator size="small" color={colors.primary} />
-            <Text className="text-sm font-medium text-primary flex-1">
+            <Text className="text-sm font-medium text-primary flex-1 min-w-0">
               The local AI is working. This can take up to a minute.
             </Text>
           </View>
@@ -205,10 +209,11 @@ export function DisputePanel({
             <Muted className="text-xs mt-1">Loading evidence pack...</Muted>
           </View>
         ) : content ? (
-          <View className="gap-3 pt-2 border-t border-border">
+          <View className="gap-3 pt-3 border-t border-border">
             {content.droppedCount > 0 && (
-              <View className="bg-warning-soft border border-warning/20 rounded-lg p-3">
-                <Text className="text-xs font-medium text-warning">
+              <View className="bg-warning-soft border border-warning/20 rounded-xl p-3 flex-row items-start gap-2">
+                <Icon name="warning" size={16} color={colors.warning} />
+                <Text className="text-xs font-medium text-warning flex-1 min-w-0">
                   Lines without a valid citation were removed
                 </Text>
               </View>
@@ -216,10 +221,10 @@ export function DisputePanel({
 
             {content.summary.length > 0 && (
               <View className="gap-2">
-                <Text className="text-xs font-bold uppercase tracking-wider text-foreground">
+                <Text className="text-xs font-semibold text-muted-foreground">
                   Summary
                 </Text>
-                <View className="gap-2">
+                <View className="gap-2.5">
                   {content.summary.map((line, idx) => (
                     <CitedLineItem key={idx} line={line} />
                   ))}
@@ -228,11 +233,11 @@ export function DisputePanel({
             )}
 
             {content.timeline.length > 0 && (
-              <View className="gap-2">
-                <Text className="text-xs font-bold uppercase tracking-wider text-foreground">
+              <View className="gap-2 border-t border-border pt-3">
+                <Text className="text-xs font-semibold text-muted-foreground">
                   Timeline
                 </Text>
-                <View className="gap-2">
+                <View className="gap-2.5">
                   {content.timeline.map((line, idx) => (
                     <CitedLineItem key={idx} line={line} />
                   ))}
@@ -241,18 +246,18 @@ export function DisputePanel({
             )}
 
             {content.open_questions.length > 0 && (
-              <View className="gap-1.5">
-                <Text className="text-xs font-bold uppercase tracking-wider text-foreground">
+              <View className="gap-1.5 border-t border-border pt-3">
+                <Text className="text-xs font-semibold text-muted-foreground">
                   Open questions
                 </Text>
-                <View className="bg-card border border-border rounded-lg p-3 gap-1">
+                <View className="gap-1.5">
                   {content.open_questions.map((question, idx) => (
-                    <Text
-                      key={idx}
-                      className="text-xs text-foreground leading-relaxed"
-                    >
-                      • {question}
-                    </Text>
+                    <View key={idx} className="flex-row items-start gap-2">
+                      <View className="w-1.5 h-1.5 rounded-full bg-muted-foreground mt-2 shrink-0" />
+                      <Text className="text-sm text-foreground leading-relaxed flex-1 min-w-0">
+                        {question}
+                      </Text>
+                    </View>
                   ))}
                 </View>
               </View>
@@ -263,7 +268,9 @@ export function DisputePanel({
 
       {/* Admin decision section */}
       <View className="pt-3 border-t border-border gap-3">
-        <Text className="text-sm font-bold text-foreground">Admin decision</Text>
+        <Text className="text-base font-semibold text-foreground">
+          Admin decision
+        </Text>
 
         {isAdmin ? (
           <View className="gap-3">
@@ -278,7 +285,7 @@ export function DisputePanel({
                 title="Pay the freelancer"
               />
               <Button
-                variant="danger"
+                variant="secondary"
                 onPress={() => {
                   setResolveError(null);
                   setPendingDecision("resolve_refund");
@@ -289,34 +296,37 @@ export function DisputePanel({
             </View>
 
             {pendingDecision !== null && (
-              <View className="bg-destructive-soft border border-destructive/20 rounded-xl p-3 gap-2.5">
-                <Text className="text-xs font-bold text-destructive">
-                  {pendingDecision === "resolve_pay"
-                    ? "Pay the freelancer"
-                    : "Refund the client"}
-                </Text>
+              <View className="bg-destructive-soft border border-destructive/20 rounded-xl p-3.5 gap-2.5">
+                <View className="flex-row items-center gap-2">
+                  <Icon name="warning" size={16} color={colors.destructive} />
+                  <Text className="text-xs font-semibold text-destructive">
+                    {pendingDecision === "resolve_pay"
+                      ? "Pay the freelancer"
+                      : "Refund the client"}
+                  </Text>
+                </View>
                 <Text className="text-xs font-medium text-destructive">
                   This moves the escrow and cannot be undone.
                 </Text>
                 <View className="flex-row flex-wrap items-center gap-2">
                   <Button
                     variant="secondary"
+                    size="sm"
                     onPress={() => setPendingDecision(null)}
                     disabled={resolving !== null}
                     title="Cancel"
-                    className="py-1.5 px-3"
                   />
                   <Button
                     variant={
                       pendingDecision === "resolve_pay" ? "primary" : "danger"
                     }
+                    size="sm"
                     onPress={() => {
                       void handleResolve(pendingDecision);
                     }}
                     loading={resolving === pendingDecision}
                     disabled={resolving !== null}
                     title="Confirm"
-                    className="py-1.5 px-3"
                   />
                 </View>
               </View>

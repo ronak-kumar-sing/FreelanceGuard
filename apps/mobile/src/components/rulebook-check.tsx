@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
-import { Button, Card, ErrorBox, H2, Muted } from "./ui";
+import { Button, Card, ErrorBox, Muted } from "./ui";
+import { Icon } from "./icon";
 import { api, ApiError } from "../lib/api";
 import { formatDate } from "../lib/format";
 import { useSession } from "../lib/session";
@@ -11,6 +12,7 @@ import {
   RulebookCheckItem,
 } from "../lib/types";
 import { colors } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 import { Text } from "@/components/reusables/text";
 
 interface RulebookCheckProps {
@@ -29,23 +31,23 @@ function getErrorMessage(err: unknown, fallback: string): string {
 
 function RuleCheckStatusBadge({ status }: { status: string }) {
   const norm = status.toLowerCase();
-  let bgBorder = "bg-muted border-border";
+  let bg = "bg-muted";
   let textColor = "text-muted-foreground";
 
   if (norm === "pass") {
-    bgBorder = "bg-success-soft border-success/20";
+    bg = "bg-success-soft";
     textColor = "text-success";
   } else if (norm === "warn" || norm === "warning") {
-    bgBorder = "bg-warning-soft border-warning/20";
+    bg = "bg-warning-soft";
     textColor = "text-warning";
   } else if (norm === "fail" || norm === "missing") {
-    bgBorder = "bg-destructive-soft border-destructive/20";
+    bg = "bg-destructive-soft";
     textColor = "text-destructive";
   }
 
   return (
-    <View className={`self-start px-2.5 py-0.5 rounded-full border ${bgBorder}`}>
-      <Text className={`text-xs font-medium capitalize ${textColor}`}>
+    <View className={cn("self-start px-2.5 py-0.5 rounded-full", bg)}>
+      <Text className={cn("text-xs font-semibold capitalize", textColor)}>
         {status.replace(/_/g, " ")}
       </Text>
     </View>
@@ -139,8 +141,13 @@ export function RulebookCheck({ dealId }: RulebookCheckProps) {
 
   return (
     <Card className="gap-4">
-      <View>
-        <H2 className="mb-1">Rulebook Check</H2>
+      <View className="gap-1">
+        <View className="flex-row items-center gap-2">
+          <Icon name="ai" size={18} color={colors.primary} />
+          <Text className="text-base font-semibold text-foreground">
+            Rulebook Check
+          </Text>
+        </View>
         <Muted>Rules are checked by code; the AI only explains them.</Muted>
       </View>
 
@@ -159,7 +166,7 @@ export function RulebookCheck({ dealId }: RulebookCheckProps) {
       {running && (
         <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
           <ActivityIndicator size="small" color={colors.primary} />
-          <Text className="text-sm font-medium text-primary flex-1">
+          <Text className="text-sm font-medium text-primary flex-1 min-w-0">
             The local AI is working. This can take up to a minute.
           </Text>
         </View>
@@ -173,11 +180,11 @@ export function RulebookCheck({ dealId }: RulebookCheckProps) {
           <Muted className="text-xs mt-1">Loading rulebook check...</Muted>
         </View>
       ) : content ? (
-        <View className="gap-3 pt-2 border-t border-border">
+        <View className="gap-3 pt-3 border-t border-border">
           <View className="flex-row items-center justify-between flex-wrap gap-2">
             <View className="flex-row items-center gap-2 flex-wrap">
               {content.country ? (
-                <View className="bg-muted border border-border px-2.5 py-0.5 rounded-full">
+                <View className="bg-muted px-2.5 py-0.5 rounded-full">
                   <Text className="text-xs font-semibold text-foreground">
                     Country: {content.country}
                   </Text>
@@ -191,23 +198,33 @@ export function RulebookCheck({ dealId }: RulebookCheckProps) {
             </View>
 
             <View className="flex-row items-center gap-2 flex-wrap">
-              <Text className="text-xs font-semibold text-success">
+              <Text
+                className="text-xs font-semibold text-success"
+                style={{ fontVariant: ["tabular-nums"] }}
+              >
                 {content.summary.pass} pass
               </Text>
               <Text className="text-xs text-muted-foreground">·</Text>
-              <Text className="text-xs font-semibold text-warning">
+              <Text
+                className="text-xs font-semibold text-warning"
+                style={{ fontVariant: ["tabular-nums"] }}
+              >
                 {content.summary.warning} warning
               </Text>
               <Text className="text-xs text-muted-foreground">·</Text>
-              <Text className="text-xs font-semibold text-destructive">
+              <Text
+                className="text-xs font-semibold text-destructive"
+                style={{ fontVariant: ["tabular-nums"] }}
+              >
                 {content.summary.missing} missing
               </Text>
             </View>
           </View>
 
           {content.explanations_available === false && (
-            <View className="bg-warning-soft border border-warning/20 rounded-lg p-3">
-              <Text className="text-xs font-medium text-warning">
+            <View className="bg-warning-soft border border-warning/20 rounded-xl p-3 flex-row items-start gap-2">
+              <Icon name="warning" size={16} color={colors.warning} />
+              <Text className="text-xs font-medium text-warning flex-1 min-w-0">
                 AI explanations are unavailable right now. Rule checks above
                 were run by code.
               </Text>
@@ -221,29 +238,30 @@ export function RulebookCheck({ dealId }: RulebookCheckProps) {
               return (
                 <View
                   key={check.id || String(idx)}
-                  className="bg-muted border border-border rounded-xl p-3.5 gap-2"
+                  className="border-t border-border pt-3 gap-2"
                 >
                   <View className="flex-row items-start justify-between gap-2">
-                    <Text className="text-sm font-bold text-foreground flex-1">
+                    <Text className="text-sm font-semibold text-foreground flex-1 min-w-0">
                       {check.title}
                     </Text>
                     <RuleCheckStatusBadge status={check.status} />
                   </View>
 
-                  <Text className="text-xs text-foreground leading-relaxed">
+                  <Text className="text-sm text-foreground leading-relaxed">
                     {check.detail}
                   </Text>
 
                   {check.explanation ? (
-                    <View className="bg-card border border-border rounded-lg p-2.5">
-                      <Text className="text-xs text-foreground leading-relaxed">
+                    <View className="border-l-2 border-primary/30 pl-3 flex-row items-start gap-2">
+                      <Icon name="ai" size={14} color={colors.primary} />
+                      <Text className="text-xs text-foreground leading-relaxed flex-1 min-w-0">
                         {check.explanation}
                       </Text>
                     </View>
                   ) : null}
 
                   {check.citations.length > 0 && (
-                    <View className="gap-1 pt-1">
+                    <View className="gap-1 pt-0.5">
                       {check.citations.map((cit, cIdx) => {
                         const parts = [cit.document_title, cit.heading].filter(
                           (p): p is string => Boolean(p)
@@ -267,7 +285,7 @@ export function RulebookCheck({ dealId }: RulebookCheckProps) {
                   )}
 
                   {bindingJaList.length > 0 && (
-                    <View className="bg-card border border-border rounded-lg p-2.5 gap-1">
+                    <View className="border-l-2 border-border pl-3 gap-1">
                       <Text className="text-xs font-semibold text-foreground">
                         Japanese text (binding)
                       </Text>
@@ -287,7 +305,7 @@ export function RulebookCheck({ dealId }: RulebookCheckProps) {
           </View>
 
           {content.binding_ja ? (
-            <View className="bg-muted border border-border rounded-lg p-3 gap-1">
+            <View className="border-t border-border pt-3 gap-1">
               <Text className="text-xs font-semibold text-foreground">
                 Japanese text (binding)
               </Text>

@@ -1,16 +1,18 @@
 import React, { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { Link, useRouter } from "expo-router";
-import { Input } from "@/components/reusables/input";
-import { Label } from "@/components/reusables/label";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Icon } from "@/components/icon";
 import { Text } from "@/components/reusables/text";
-import { Button, Card, ErrorBox, H1, Muted, Screen } from "@/components/ui";
+import { Button, Card, ErrorBox, H2, Input, Label, Muted } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { colors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 export default function SignupScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { signup } = useSession();
 
   const [email, setEmail] = useState("");
@@ -41,92 +43,116 @@ export default function SignupScreen() {
   };
 
   return (
-    <Screen className="max-w-[480px]">
-      <View className="mb-6">
-        <H1>Create account</H1>
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerClassName="pb-16"
+    >
+      <View
+        className="w-full bg-ink rounded-b-3xl px-6 pb-8 items-center"
+        style={{ paddingTop: insets.top + 24 }}
+      >
+        <View className="w-full max-w-[480px] items-center gap-2">
+          <Icon name="shield" size={36} color={colors.brassBright} />
+          <Text
+            role="heading"
+            className="text-[26px] leading-8 font-bold tracking-tight text-ink-foreground text-center"
+          >
+            FreelanceGuard
+          </Text>
+          <Text className="text-sm text-ink-muted text-center">
+            Contracts and escrow for freelance work.
+          </Text>
+        </View>
       </View>
 
-      <Card className="gap-4">
-        <View className="gap-1.5">
-          <Label nativeID="signup-email-label">Email</Label>
-          <Input
-            aria-labelledby="signup-email-label"
-            value={email}
-            onChangeText={setEmail}
-            placeholder="you@example.com"
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="email-address"
-            autoComplete="email"
-            textContentType="emailAddress"
-            editable={!submitting}
-            className={cn("h-11 sm:h-11 rounded-xl")}
-          />
-        </View>
+      <View className="w-full items-center px-4 pt-6 sm:px-6 sm:pt-8">
+        <View className="w-full max-w-[480px]">
+          <Card className="gap-4">
+            <H2>Create account</H2>
 
-        <View className="gap-1.5">
-          <Label nativeID="signup-display-name-label">Display name</Label>
-          <Input
-            aria-labelledby="signup-display-name-label"
-            value={displayName}
-            onChangeText={setDisplayName}
-            placeholder="Your name"
-            autoCapitalize="words"
-            autoComplete="name"
-            textContentType="name"
-            editable={!submitting}
-            className={cn("h-11 sm:h-11 rounded-xl")}
-          />
-        </View>
+            <View className="gap-1.5">
+              <Label nativeID="signup-email-label">Email</Label>
+              <Input
+                aria-labelledby="signup-email-label"
+                value={email}
+                onChangeText={setEmail}
+                placeholder="you@example.com"
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                autoComplete="email"
+                textContentType="emailAddress"
+                editable={!submitting}
+                className={cn("h-12 sm:h-12 rounded-xl shadow-none")}
+              />
+            </View>
 
-        <View className="gap-1.5">
-          <Label nativeID="signup-password-label">Password</Label>
-          <Input
-            aria-labelledby="signup-password-label"
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Password"
-            secureTextEntry
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="new-password"
-            textContentType="newPassword"
-            editable={!submitting}
-            onSubmitEditing={() => {
-              void handleSignup();
-            }}
-            className={cn("h-11 sm:h-11 rounded-xl")}
-          />
-          <Muted className="text-xs">
-            10 or more characters, not a common password
-          </Muted>
-        </View>
+            <View className="gap-1.5">
+              <Label nativeID="signup-display-name-label">Display name</Label>
+              <Input
+                aria-labelledby="signup-display-name-label"
+                value={displayName}
+                onChangeText={setDisplayName}
+                placeholder="Your name"
+                autoCapitalize="words"
+                autoComplete="name"
+                textContentType="name"
+                editable={!submitting}
+                className={cn("h-12 sm:h-12 rounded-xl shadow-none")}
+              />
+            </View>
 
-        {error ? <ErrorBox message={error} /> : null}
+            <View className="gap-1.5">
+              <Label nativeID="signup-password-label">Password</Label>
+              <Input
+                aria-labelledby="signup-password-label"
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Password"
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="new-password"
+                textContentType="newPassword"
+                editable={!submitting}
+                onSubmitEditing={() => {
+                  void handleSignup();
+                }}
+                className={cn("h-12 sm:h-12 rounded-xl shadow-none")}
+              />
+              <Muted className="text-xs">
+                10 or more characters, not a common password
+              </Muted>
+            </View>
 
-        <Button
-          variant="primary"
-          onPress={() => {
-            void handleSignup();
-          }}
-          loading={submitting}
-          disabled={submitting}
-          title="Create account"
-        />
+            {error ? <ErrorBox message={error} /> : null}
 
-        <View className="pt-2 border-t border-border items-center">
-          <Link href="/login" asChild>
-            <Pressable
+            <Button
+              variant="primary"
+              onPress={() => {
+                void handleSignup();
+              }}
+              loading={submitting}
               disabled={submitting}
-              className="min-h-11 justify-center px-3 active:opacity-75"
-            >
-              <Text className="text-sm font-semibold text-primary">
-                Already have an account? Log in
-              </Text>
-            </Pressable>
-          </Link>
+              title="Create account"
+            />
+
+            <View className="pt-2 border-t border-border items-center">
+              <Link href="/login" asChild>
+                <Pressable
+                  disabled={submitting}
+                  accessibilityRole="link"
+                  className="min-h-11 justify-center px-3 active:opacity-75"
+                >
+                  <Text className="text-sm font-semibold text-primary">
+                    Already have an account? Log in
+                  </Text>
+                </Pressable>
+              </Link>
+            </View>
+          </Card>
         </View>
-      </Card>
-    </Screen>
+      </View>
+    </ScrollView>
   );
 }

@@ -1,11 +1,16 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Link, useFocusEffect, useRouter } from "expo-router";
+import { Icon } from "@/components/icon";
+import { Text } from "@/components/reusables/text";
+import { colors } from "@/lib/theme";
 import {
   Button,
   Card,
+  EmptyState,
   ErrorBox,
   H1,
+  ListGroup,
   Loading,
   Muted,
   Screen,
@@ -13,7 +18,6 @@ import {
 import { api, ApiError } from "../lib/api";
 import { useSession } from "../lib/session";
 import { OutboxEmailOut, UserOut, VerifyEmailIn } from "../lib/types";
-import { Text } from "@/components/reusables/text";
 
 function formatMessageDate(iso: string): string {
   if (!iso) return "";
@@ -127,11 +131,12 @@ export default function InboxScreen() {
 
   return (
     <Screen>
-      <View className="flex-row items-center justify-between mb-4 flex-wrap gap-3">
+      <View className="flex-row items-center justify-between mb-6 flex-wrap gap-3">
         <H1>Demo inbox</H1>
         <View className="flex-row items-center gap-2">
           <Button
             variant="secondary"
+            size="sm"
             onPress={() => {
               void fetchOutbox(true);
             }}
@@ -141,20 +146,22 @@ export default function InboxScreen() {
           />
           <Button
             variant="secondary"
+            size="sm"
             onPress={() => router.push("/")}
             title="Deals"
           />
         </View>
       </View>
 
-      <View className="bg-accent border border-primary/20 rounded-xl p-3.5 mb-5">
-        <Text className="text-xs font-medium text-primary">
+      <View className="bg-accent border border-primary/20 rounded-xl p-3.5 mb-6 flex-row items-center gap-2.5">
+        <Icon name="inbox" size={16} color={colors.primary} />
+        <Text className="text-xs font-medium text-primary flex-1">
           Demo only: FreelanceGuard does not send real email. Messages are kept
           here.
         </Text>
       </View>
 
-      {error ? <ErrorBox message={error} className="mb-4" /> : null}
+      {error ? <ErrorBox message={error} className="mb-6" /> : null}
 
       {loading && !messages && !outboxOff ? (
         <Loading message="Loading messages..." />
@@ -165,33 +172,33 @@ export default function InboxScreen() {
           </Text>
         </Card>
       ) : messages && messages.length === 0 ? (
-        <Card className="items-center py-12 gap-4">
-          <Text className="text-base text-muted-foreground font-medium">
-            No messages yet.
-          </Text>
-          <Button
-            variant="secondary"
-            onPress={() => {
-              void fetchOutbox(true);
-            }}
-            loading={refreshing}
-            title="Refresh"
-          />
+        <Card>
+          <EmptyState icon="inbox" title="No messages yet.">
+            <Button
+              variant="secondary"
+              size="sm"
+              onPress={() => {
+                void fetchOutbox(true);
+              }}
+              loading={refreshing}
+              title="Refresh"
+            />
+          </EmptyState>
         </Card>
       ) : (
-        <View className="gap-4">
+        <ListGroup>
           {messages?.map((msg) => {
             const token = extractVerifyToken(msg.body);
             const isVerifiedHere = verifiedId === msg.id;
             const verifyError = verifyErrors[msg.id];
 
             return (
-              <Card key={msg.id} className="gap-3">
+              <View key={msg.id} className="p-4 gap-3">
                 <View className="flex-row items-start justify-between gap-2 flex-wrap">
-                  <Text className="text-base font-bold text-foreground flex-1">
+                  <Text className="text-sm font-semibold text-foreground flex-1 min-w-0">
                     {msg.subject}
                   </Text>
-                  <Muted className="text-xs">
+                  <Muted className="text-xs shrink-0">
                     {formatMessageDate(msg.created_at)}
                   </Muted>
                 </View>
@@ -208,11 +215,17 @@ export default function InboxScreen() {
                 {token ? (
                   isVerifiedHere ? (
                     <View className="bg-success-soft border border-success/20 rounded-xl p-3.5 flex-row flex-wrap items-center justify-between gap-3">
-                      <Text className="text-sm font-semibold text-success">
-                        Email verified.
-                      </Text>
+                      <View className="flex-row items-center gap-2">
+                        <Icon name="check" size={16} color={colors.success} />
+                        <Text className="text-sm font-semibold text-success">
+                          Email verified.
+                        </Text>
+                      </View>
                       <Link href="/" asChild>
-                        <Pressable accessibilityRole="link">
+                        <Pressable
+                          accessibilityRole="link"
+                          className="min-h-11 justify-center px-2 active:opacity-75"
+                        >
                           <Text className="text-sm font-semibold text-primary">
                             Deals
                           </Text>
@@ -223,6 +236,7 @@ export default function InboxScreen() {
                     <View className="pt-2 border-t border-border items-start">
                       <Button
                         variant="primary"
+                        size="sm"
                         onPress={() => {
                           void handleVerify(msg.id, token);
                         }}
@@ -233,10 +247,10 @@ export default function InboxScreen() {
                     </View>
                   )
                 ) : null}
-              </Card>
+              </View>
             );
           })}
-        </View>
+        </ListGroup>
       )}
     </Screen>
   );

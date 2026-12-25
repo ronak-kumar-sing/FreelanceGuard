@@ -1,14 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { Link, useLocalSearchParams } from "expo-router";
-import { Card, ErrorBox, H1, Loading, Screen } from "../components/ui";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Icon } from "@/components/icon";
+import { Text } from "@/components/reusables/text";
+import { colors } from "@/lib/theme";
+import { Card, ErrorBox, H1, Loading } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import { useSession } from "../lib/session";
 import { UserOut, VerifyEmailIn } from "../lib/types";
-import { Text } from "@/components/reusables/text";
 
 export default function VerifyEmailScreen() {
   const params = useLocalSearchParams<{ token?: string | string[] }>();
+  const insets = useSafeAreaInsets();
   const rawToken = params.token;
   const token = Array.isArray(rawToken) ? rawToken[0] : rawToken;
 
@@ -75,46 +79,61 @@ export default function VerifyEmailScreen() {
   }, [token]);
 
   return (
-    <Screen className="max-w-[480px]">
-      <View className="mb-6">
-        <H1>Verify email</H1>
-      </View>
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerClassName="items-center px-4 sm:px-6"
+    >
+      <View
+        className="w-full max-w-[480px] pb-16"
+        style={{ paddingTop: insets.top + 24 }}
+      >
+        <View className="mb-6">
+          <H1>Verify email</H1>
+        </View>
 
-      <Card className="gap-4">
-        {verifying ? (
-          <Loading message="Verifying email..." />
-        ) : verified ? (
-          <View className="gap-3">
-            <View className="bg-success-soft border border-success/20 rounded-xl p-4">
-              <Text className="text-sm font-semibold text-success">
-                Email verified.
-              </Text>
+        <Card className="gap-4">
+          {verifying ? (
+            <Loading message="Verifying email..." />
+          ) : verified ? (
+            <View className="gap-3">
+              <View className="bg-success-soft border border-success/20 rounded-xl p-4 flex-row items-center gap-2.5">
+                <Icon name="check" size={18} color={colors.success} />
+                <Text className="text-sm font-semibold text-success flex-1">
+                  Email verified.
+                </Text>
+              </View>
+              <View className="items-start">
+                <Link href={user ? "/" : "/login"} asChild>
+                  <Pressable
+                    accessibilityRole="link"
+                    className="min-h-11 justify-center px-1 active:opacity-75"
+                  >
+                    <Text className="text-sm font-semibold text-primary">
+                      {user ? "Back to Deals" : "Log in"}
+                    </Text>
+                  </Pressable>
+                </Link>
+              </View>
             </View>
-            <View className="items-start">
-              <Link href={user ? "/" : "/login"} asChild>
-                <Pressable accessibilityRole="link">
-                  <Text className="text-sm font-semibold text-primary">
-                    {user ? "Back to Deals" : "Log in"}
-                  </Text>
-                </Pressable>
-              </Link>
+          ) : (
+            <View className="gap-3">
+              <ErrorBox message={error ?? "Verification failed."} />
+              <View className="items-start">
+                <Link href={user ? "/" : "/login"} asChild>
+                  <Pressable
+                    accessibilityRole="link"
+                    className="min-h-11 justify-center px-1 active:opacity-75"
+                  >
+                    <Text className="text-sm font-semibold text-primary">
+                      {user ? "Back to Deals" : "Log in"}
+                    </Text>
+                  </Pressable>
+                </Link>
+              </View>
             </View>
-          </View>
-        ) : (
-          <View className="gap-3">
-            <ErrorBox message={error ?? "Verification failed."} />
-            <View className="items-start">
-              <Link href={user ? "/" : "/login"} asChild>
-                <Pressable accessibilityRole="link">
-                  <Text className="text-sm font-semibold text-primary">
-                    {user ? "Back to Deals" : "Log in"}
-                  </Text>
-                </Pressable>
-              </Link>
-            </View>
-          </View>
-        )}
-      </Card>
-    </Screen>
+          )}
+        </Card>
+      </View>
+    </ScrollView>
   );
 }

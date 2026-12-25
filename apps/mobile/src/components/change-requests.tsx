@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, TextInput, View } from "react-native";
-import { Button, Card, ErrorBox, H2, Muted } from "./ui";
+import { ActivityIndicator, Pressable, View } from "react-native";
+import { Button, Card, ErrorBox, Label, Muted, Textarea } from "./ui";
+import { Icon } from "./icon";
 import { api, ApiError } from "../lib/api";
 import { formatDate } from "../lib/format";
 import { useSession } from "../lib/session";
@@ -14,6 +15,7 @@ import {
   MilestoneStateOut,
 } from "../lib/types";
 import { colors } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 import { Text } from "@/components/reusables/text";
 
 interface ChangeRequestsProps {
@@ -35,31 +37,31 @@ function getErrorMessage(err: unknown, fallback: string): string {
 }
 
 function ChangeRequestStatusBadge({ status }: { status: ChangeRequestStatus }) {
-  let bgBorder = "bg-muted border-border";
+  let bg = "bg-muted";
   let textColor = "text-foreground";
   let label = "Pending";
 
   if (status === "pending") {
-    bgBorder = "bg-warning-soft border-warning/20";
+    bg = "bg-warning-soft";
     textColor = "text-warning";
     label = "Pending";
   } else if (status === "accepted_revision") {
-    bgBorder = "bg-success-soft border-success/20";
+    bg = "bg-success-soft";
     textColor = "text-success";
     label = "Accepted revision";
   } else if (status === "accepted_new_work") {
-    bgBorder = "bg-success-soft border-success/20";
+    bg = "bg-success-soft";
     textColor = "text-success";
     label = "Accepted new work";
   } else if (status === "rejected") {
-    bgBorder = "bg-destructive-soft border-destructive/20";
+    bg = "bg-destructive-soft";
     textColor = "text-destructive";
     label = "Rejected";
   }
 
   return (
-    <View className={`self-start px-2.5 py-0.5 rounded-full border ${bgBorder}`}>
-      <Text className={`text-xs font-medium ${textColor}`}>{label}</Text>
+    <View className={cn("self-start px-2.5 py-1 rounded-full", bg)}>
+      <Text className={cn("text-xs font-semibold", textColor)}>{label}</Text>
     </View>
   );
 }
@@ -222,23 +224,26 @@ export function ChangeRequests({
 
   return (
     <Card className="gap-4">
-      <View>
-        <H2 className="mb-1">Change requests</H2>
+      <View className="gap-1">
+        <View className="flex-row items-center gap-2">
+          <Icon name="ai" size={18} color={colors.primary} />
+          <Text className="text-base font-semibold text-foreground">
+            Change requests
+          </Text>
+        </View>
         <Muted>The AI suggests a label. The other person decides.</Muted>
       </View>
 
       {canSubmit && (
-        <View className="bg-muted border border-border rounded-xl p-4 gap-3">
+        <View className="border-t border-border pt-4 gap-3">
           {eligibleMilestones.length === 0 ? (
             <Muted className="text-xs">
               No open milestones available for change requests.
             </Muted>
           ) : (
             <>
-              <View>
-                <Text className="text-xs font-semibold text-foreground mb-1.5">
-                  Milestone
-                </Text>
+              <View className="gap-1.5">
+                <Label>Milestone</Label>
                 <View className="flex-row flex-wrap gap-2">
                   {eligibleMilestones.map((m) => {
                     const isSelected = m.id === selectedMilestoneId;
@@ -247,16 +252,26 @@ export function ChangeRequests({
                         key={m.id}
                         onPress={() => setSelectedMilestoneId(m.id)}
                         disabled={submitting}
-                        className={`px-3 py-1.5 rounded-full border ${
+                        accessibilityRole="button"
+                        accessibilityLabel={`Milestone ${m.position}`}
+                        accessibilityState={{
+                          selected: isSelected,
+                          disabled: submitting,
+                        }}
+                        className={cn(
+                          "min-h-11 px-3.5 py-2 rounded-full border justify-center",
                           isSelected
-                            ? "bg-primary border-primary"
-                            : "bg-card border-input active:bg-accent"
-                        }`}
+                            ? "bg-primary border-primary active:opacity-90"
+                            : "bg-card border-input active:bg-muted"
+                        )}
                       >
                         <Text
-                          className={`text-xs font-semibold ${
-                            isSelected ? "text-primary-foreground" : "text-foreground"
-                          }`}
+                          className={cn(
+                            "text-xs font-semibold",
+                            isSelected
+                              ? "text-primary-foreground"
+                              : "text-foreground"
+                          )}
                         >
                           Milestone {m.position}
                         </Text>
@@ -266,16 +281,17 @@ export function ChangeRequests({
                 </View>
               </View>
 
-              <View>
-                <View className="flex-row items-center justify-between mb-1">
-                  <Text className="text-xs font-semibold text-foreground">
-                    Requested change
-                  </Text>
-                  <Text className="text-xs text-muted-foreground">
+              <View className="gap-1.5">
+                <View className="flex-row items-center justify-between gap-2">
+                  <Label>Requested change</Label>
+                  <Text
+                    className="text-xs text-muted-foreground"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
                     {trimmedText.length}/2000
                   </Text>
                 </View>
-                <TextInput
+                <Textarea
                   value={text}
                   onChangeText={setText}
                   placeholder="Describe the change you want to request..."
@@ -284,7 +300,8 @@ export function ChangeRequests({
                   maxLength={2000}
                   editable={!submitting}
                   textAlignVertical="top"
-                  className="bg-card border border-input rounded-lg p-3 text-sm text-foreground min-h-[96px]"
+                  accessibilityLabel="Requested change"
+                  className="min-h-[96px] rounded-xl bg-card shadow-none"
                 />
               </View>
 
@@ -293,7 +310,7 @@ export function ChangeRequests({
               {submitting && (
                 <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
                   <ActivityIndicator size="small" color={colors.primary} />
-                  <Text className="text-sm font-medium text-primary flex-1">
+                  <Text className="text-sm font-medium text-primary flex-1 min-w-0">
                     The local AI is working. This can take up to a minute.
                   </Text>
                 </View>
@@ -327,7 +344,7 @@ export function ChangeRequests({
       ) : requests.length === 0 ? (
         <Muted className="text-xs">No change requests yet.</Muted>
       ) : (
-        <View className="gap-3">
+        <View className="gap-4">
           {requests.map((cr) => {
             const milestone = milestones.find((m) => m.id === cr.milestone_id);
             const milestoneLabel = milestone
@@ -348,11 +365,11 @@ export function ChangeRequests({
             return (
               <View
                 key={cr.id}
-                className="bg-muted border border-border rounded-xl p-3.5 gap-2.5"
+                className="border-t border-border pt-4 gap-2.5"
               >
                 <View className="flex-row items-center justify-between flex-wrap gap-2">
                   <View className="flex-row items-center gap-2 flex-wrap">
-                    <Text className="text-xs font-bold uppercase tracking-wider text-primary">
+                    <Text className="text-xs font-semibold text-primary">
                       {milestoneLabel}
                     </Text>
                     <Text className="text-xs text-muted-foreground">
@@ -367,26 +384,32 @@ export function ChangeRequests({
                 </Text>
 
                 {hasAiResult && (
-                  <View className="bg-card border border-border rounded-lg p-3 gap-1">
-                    <Text className="text-xs font-bold text-foreground">
-                      AI label (advice)
-                    </Text>
+                  <View className="border-l-2 border-primary/30 pl-3 gap-1.5">
+                    <View className="flex-row items-center gap-1.5">
+                      <Icon name="ai" size={14} color={colors.primary} />
+                      <Text className="text-xs font-semibold text-foreground">
+                        AI label (advice)
+                      </Text>
+                    </View>
                     <View className="flex-row items-center gap-2 flex-wrap">
                       {cr.ai_label ? (
-                        <View className="bg-accent border border-primary/20 px-2 py-0.5 rounded-full">
+                        <View className="bg-accent px-2.5 py-0.5 rounded-full">
                           <Text className="text-xs font-semibold text-primary">
                             {formatAiLabel(cr.ai_label)}
                           </Text>
                         </View>
                       ) : null}
                       {cr.ai_confidence !== null ? (
-                        <Text className="text-xs font-medium text-muted-foreground">
+                        <Text
+                          className="text-xs font-medium text-muted-foreground"
+                          style={{ fontVariant: ["tabular-nums"] }}
+                        >
                           {cr.ai_confidence}% confidence
                         </Text>
                       ) : null}
                     </View>
                     {cr.ai_reason ? (
-                      <Text className="text-xs text-foreground leading-relaxed mt-0.5">
+                      <Text className="text-xs text-foreground leading-relaxed">
                         {cr.ai_reason}
                       </Text>
                     ) : null}
@@ -394,15 +417,16 @@ export function ChangeRequests({
                 )}
 
                 {aiError ? (
-                  <View className="bg-warning-soft border border-warning/20 rounded-lg p-3">
-                    <Text className="text-xs font-medium text-warning">
+                  <View className="bg-warning-soft border border-warning/20 rounded-xl p-3 flex-row items-start gap-2">
+                    <Icon name="warning" size={16} color={colors.warning} />
+                    <Text className="text-xs font-medium text-warning flex-1 min-w-0">
                       {aiError}
                     </Text>
                   </View>
                 ) : null}
 
                 {canDecide && (
-                  <View className="pt-2 border-t border-border gap-2">
+                  <View className="pt-2 gap-2">
                     <View className="flex-row flex-wrap items-center gap-2">
                       <Button
                         variant="primary"
@@ -429,14 +453,18 @@ export function ChangeRequests({
                         title="Accept as new work"
                       />
                       <Button
-                        variant="danger"
+                        variant="ghost"
                         onPress={() => {
                           void handleDecision(cr.id, "rejected");
                         }}
                         loading={isDecidingThis && decidingAction === "rejected"}
                         disabled={decidingId !== null}
-                        title="Reject"
-                      />
+                        accessibilityLabel="Reject"
+                      >
+                        <Text className="text-sm font-semibold text-destructive">
+                          Reject
+                        </Text>
+                      </Button>
                     </View>
                     {decError ? <ErrorBox message={decError} /> : null}
                   </View>
