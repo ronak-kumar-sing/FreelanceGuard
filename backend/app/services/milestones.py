@@ -11,6 +11,7 @@ from app.db.models import DealVersion, MilestoneRow
 from app.domain import ledger
 from app.domain.contract import deal_from_content
 from app.domain.deal import DealStatus, MilestoneStatus
+from app.domain.ledger import InsufficientFundsError
 from app.domain.money import Money
 from app.domain.state_machine import Action, Actor, MilestoneContext, next_status
 from app.services.contracts import AccessDenied, role_in_deal
@@ -113,7 +114,13 @@ def perform_action(
     match action:
         case Action.FUND:
             tx = ledger.fund(deal_row.client_id, milestone_row.id, money)
-            tx_id = post_transaction(session, deal_id, tx)
+            try:
+                tx_id = post_transaction(session, deal_id, tx)
+            except InsufficientFundsError:
+                raise InsufficientFundsError(
+                    f"Not enough {deal_row.currency.value} in your wallet. "
+                    "Add money first, then fund this milestone."
+                ) from None
         case Action.APPROVE | Action.AUTO_RELEASE | Action.RESOLVE_PAY:
             tx = ledger.release(milestone_row.id, deal_row.freelancer_id, money)
             tx_id = post_transaction(session, deal_id, tx)

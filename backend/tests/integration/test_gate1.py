@@ -221,7 +221,10 @@ def test_gate1_cannot_overspend(client: TestClient) -> None:
         headers=as_user(CLIENT_ID),
     )
     assert fund_res.status_code == 409
-    assert "would go below zero" in fund_res.json()["detail"]
+    assert fund_res.json()["detail"] == (
+        "Not enough JPY in your wallet. Add money first, then fund this milestone."
+    )
+    assert "client_wallet" not in fund_res.json()["detail"]
 
     bal_res = client.get(f"/deals/{deal_id}/balances", headers=as_user(CLIENT_ID))
     assert bal_res.status_code == 200

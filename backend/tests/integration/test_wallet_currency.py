@@ -140,7 +140,7 @@ def test_inr_balance_cannot_fund_jpy_milestone(db_session: Session) -> None:
     provider = SimulatedPaymentProvider()
     top_up(db_session, inr_deal.id, CLIENT_ID, INR_PRICE, provider)
 
-    with pytest.raises(InsufficientFundsError):
+    with pytest.raises(InsufficientFundsError, match="Not enough JPY in your wallet"):
         perform_action(db_session, jpy_deal.id, jpy_milestone.id, Action.FUND, CLIENT_ID, NOW)
 
     db_session.refresh(jpy_milestone)
