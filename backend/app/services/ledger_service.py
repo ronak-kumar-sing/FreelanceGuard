@@ -9,15 +9,19 @@ from sqlalchemy.orm import Session
 
 from app.db.models import LedgerPostingRow, LedgerTransactionRow, MilestoneRow, User
 from app.domain.ledger import AccountRef, LedgerTransaction, apply
+from app.domain.money import Currency
 
 
-def account_balance(session: Session, account: AccountRef) -> int:
-    """Calculate the current balance for an account by summing all its postings.
+def account_balance(session: Session, account: AccountRef, currency: Currency) -> int:
+    """Calculate the current balance for an account in one currency by summing its postings.
 
-    Postings are filtered by account kind, owner ID, and milestone ID (treating None as
-    IS NULL). Returns 0 if no postings exist.
+    Postings are joined to their transaction and filtered by currency, account kind,
+    owner ID, and milestone ID (treating None as IS NULL). Returns 0 if no postings exist.
     """
-    conditions = [LedgerPostingRow.account_kind == account.kind]
+    conditions = [
+        LedgerTransactionRow.currency == currency,
+        LedgerPostingRow.account_kind == account.kind,
+    ]
     if account.owner_id is None:
         conditions.append(LedgerPostingRow.owner_id.is_(None))
     else:
@@ -28,7 +32,14 @@ def account_balance(session: Session, account: AccountRef) -> int:
     else:
         conditions.append(LedgerPostingRow.milestone_id == account.milestone_id)
 
-    stmt = select(sa.func.sum(LedgerPostingRow.amount)).where(*conditions)
+    stmt = (
+        select(sa.func.sum(LedgerPostingRow.amount))
+        .join(
+            LedgerTransactionRow,
+            LedgerPostingRow.transaction_id == LedgerTransactionRow.id,
+        )
+        .where(*conditions)
+    )
     result = session.execute(stmt).scalar_one_or_none()
     return int(result) if result is not None else 0
 
@@ -38,7 +49,8 @@ def post_transaction(session: Session, deal_id: UUID, transaction: LedgerTransac
 
     Why each lock exists:
     - User rows are locked FOR UPDATE in order of user ID to serialize balance updates on
-      each user's wallet across all deals, preventing concurrent spend race conditions.
+      each user's wallet across all deals in the transaction's currency, preventing concurrent
+      spend race conditions.
     - Milestone rows are locked FOR UPDATE in order of milestone ID to serialize balance updates
       on each milestone escrow, preventing concurrent release or refund race conditions.
     - Sorting IDs before locking guarantees a fixed acquisition order across all transactions,
@@ -70,7 +82,9 @@ def post_transaction(session: Session, deal_id: UUID, transaction: LedgerTransac
         ).scalar_one_or_none()
 
     touched_accounts = {p.account for p in transaction.postings}
-    current_balances = {acc: account_balance(session, acc) for acc in touched_accounts}
+    current_balances = {
+        acc: account_balance(session, acc, transaction.currency) for acc in touched_accounts
+    }
 
     apply(current_balances, transaction)
 

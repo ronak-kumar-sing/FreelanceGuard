@@ -239,3 +239,13 @@ def test_apply_does_not_change_input() -> None:
     with pytest.raises(InsufficientFundsError):
         apply(broke_balances, tx_fund)
     assert broke_balances == {client_wallet: 100}
+
+
+def test_replay_rejects_mixed_currencies() -> None:
+    """Test that replaying transactions in different currencies raises LedgerError."""
+    txs = [
+        top_up(CLIENT_ID, Money(1_500_000, Currency.INR)),
+        top_up(CLIENT_ID, Money(50_000, Currency.JPY)),
+    ]
+    with pytest.raises(LedgerError, match="Replay one currency at a time"):
+        replay(txs)

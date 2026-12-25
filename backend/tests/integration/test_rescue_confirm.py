@@ -264,8 +264,16 @@ def test_confirm_creates_new_deal_and_moves_no_money(db_session: Session) -> Non
     m2, m3 = milestones[1], milestones[2]
 
     # Pre-confirm balances
-    m2_escrow = account_balance(db_session, AccountRef(kind=AccountKind.ESCROW, milestone_id=m2.id))
-    m3_escrow = account_balance(db_session, AccountRef(kind=AccountKind.ESCROW, milestone_id=m3.id))
+    m2_escrow = account_balance(
+        db_session,
+        AccountRef(kind=AccountKind.ESCROW, milestone_id=m2.id),
+        Currency.JPY,
+    )
+    m3_escrow = account_balance(
+        db_session,
+        AccountRef(kind=AccountKind.ESCROW, milestone_id=m3.id),
+        Currency.JPY,
+    )
     tx_count_before = db_session.execute(select(LedgerTransactionRow)).scalars().all()
 
     confirmed_rescue = confirm_rescue(
@@ -305,11 +313,19 @@ def test_confirm_creates_new_deal_and_moves_no_money(db_session: Session) -> Non
     tx_count_after = db_session.execute(select(LedgerTransactionRow)).scalars().all()
     assert len(tx_count_after) == len(tx_count_before)
     assert (
-        account_balance(db_session, AccountRef(kind=AccountKind.ESCROW, milestone_id=m2.id))
+        account_balance(
+            db_session,
+            AccountRef(kind=AccountKind.ESCROW, milestone_id=m2.id),
+            Currency.JPY,
+        )
         == m2_escrow
     )
     assert (
-        account_balance(db_session, AccountRef(kind=AccountKind.ESCROW, milestone_id=m3.id))
+        account_balance(
+            db_session,
+            AccountRef(kind=AccountKind.ESCROW, milestone_id=m3.id),
+            Currency.JPY,
+        )
         == m3_escrow
     )
 
@@ -366,14 +382,29 @@ def test_money_moves_only_at_lock(db_session: Session) -> None:
     assert m3.status == MilestoneStatus.TRANSFERRED
 
     # Old escrows are 0
-    assert account_balance(db_session, AccountRef(kind=AccountKind.ESCROW, milestone_id=m2.id)) == 0
-    assert account_balance(db_session, AccountRef(kind=AccountKind.ESCROW, milestone_id=m3.id)) == 0
+    assert (
+        account_balance(
+            db_session,
+            AccountRef(kind=AccountKind.ESCROW, milestone_id=m2.id),
+            Currency.JPY,
+        )
+        == 0
+    )
+    assert (
+        account_balance(
+            db_session,
+            AccountRef(kind=AccountKind.ESCROW, milestone_id=m3.id),
+            Currency.JPY,
+        )
+        == 0
+    )
 
     # New escrows equal prices
     assert (
         account_balance(
             db_session,
             AccountRef(kind=AccountKind.ESCROW, milestone_id=new_milestones[0].id),
+            Currency.JPY,
         )
         == 60_000
     )
@@ -381,6 +412,7 @@ def test_money_moves_only_at_lock(db_session: Session) -> None:
         account_balance(
             db_session,
             AccountRef(kind=AccountKind.ESCROW, milestone_id=new_milestones[1].id),
+            Currency.JPY,
         )
         == 70_000
     )
@@ -460,7 +492,7 @@ def test_client_not_charged_twice(db_session: Session) -> None:
     old_deal, _, rescue, invite1, new_freelancer_id, _ = setup_confirm_deal(db_session)
 
     client_acc = AccountRef(kind=AccountKind.CLIENT_WALLET, owner_id=CLIENT_ID)
-    bal_initial = account_balance(db_session, client_acc)
+    bal_initial = account_balance(db_session, client_acc, Currency.JPY)
 
     confirm_rescue(
         db_session,
@@ -470,7 +502,7 @@ def test_client_not_charged_twice(db_session: Session) -> None:
         invite_id=invite1.id,
         now=NOW,
     )
-    assert account_balance(db_session, client_acc) == bal_initial
+    assert account_balance(db_session, client_acc, Currency.JPY) == bal_initial
 
     new_deal = db_session.get(DealRow, rescue.new_deal_id)
     assert new_deal is not None
@@ -487,7 +519,7 @@ def test_client_not_charged_twice(db_session: Session) -> None:
         NOW,
     )
 
-    assert account_balance(db_session, client_acc) == bal_initial
+    assert account_balance(db_session, client_acc, Currency.JPY) == bal_initial
 
 
 def test_old_deal_closed_and_rescue_closed(db_session: Session) -> None:
@@ -631,7 +663,9 @@ def test_changed_escrow_blocks_transfer(db_session: Session) -> None:
     assert m2.status == MilestoneStatus.GHOSTED
 
     m3_balance = account_balance(
-        db_session, AccountRef(kind=AccountKind.ESCROW, milestone_id=m3.id)
+        db_session,
+        AccountRef(kind=AccountKind.ESCROW, milestone_id=m3.id),
+        Currency.JPY,
     )
     assert m3_balance == 70_000
 

@@ -208,10 +208,12 @@ class BalancesOut(BaseModel):
         cw = account_balance(
             session,
             AccountRef(AccountKind.CLIENT_WALLET, owner_id=deal.client_id),
+            deal.currency,
         )
         fw = account_balance(
             session,
             AccountRef(AccountKind.FREELANCER_WALLET, owner_id=deal.freelancer_id),
+            deal.currency,
         )
         m_stmt = (
             select(MilestoneRow)
@@ -223,6 +225,7 @@ class BalancesOut(BaseModel):
             m.id: account_balance(
                 session,
                 AccountRef(AccountKind.ESCROW, milestone_id=m.id),
+                deal.currency,
             )
             for m in milestones
         }

@@ -464,3 +464,12 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
 - **Neutral admin choice:** "Pay the freelancer" and "Refund the client" look the same, so the
   design does not push the admin (golden rule 1).
 - **Trade-off:** Manrope adds one package and four font files to load before the first screen.
+
+## D32 — A person has one wallet balance per currency (2026-12-26)
+
+- **Context:** a wallet balance was the sum of all of a person's postings, in any currency. Paise and
+  yen were added together, and the "enough money?" check used that number.
+- **Decision:** every balance is asked for in one currency. `account_balance` needs the currency and
+  has no default, so nobody can forget it. The currency comes from the ledger transaction, so the
+  tables do not change.
+- **Not built:** changing money from one currency to another. A client tops up each currency alone.

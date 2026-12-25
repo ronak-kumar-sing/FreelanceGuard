@@ -410,7 +410,7 @@ def transfer_on_lock(
             raise ContractError("The held money changed; the rescue cannot complete")
 
         old_account = AccountRef(kind=AccountKind.ESCROW, milestone_id=old_m.id)
-        old_balance = account_balance(session, old_account)
+        old_balance = account_balance(session, old_account, old_deal_row.currency)
         if old_balance != amount:
             raise ContractError("The held money changed; the rescue cannot complete")
 

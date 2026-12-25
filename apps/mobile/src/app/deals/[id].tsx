@@ -620,7 +620,7 @@ export default function DealDetailScreen() {
               )}
             </View>
             <Text className="text-xs text-muted-foreground">
-              A wallet covers all of a person's deals.
+              A wallet covers all of a person's {balances.currency} deals.
             </Text>
           </View>
 

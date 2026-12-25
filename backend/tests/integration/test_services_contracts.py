@@ -271,10 +271,10 @@ def test_full_happy_path(db_session: Session) -> None:
     escrow_1 = AccountRef(AccountKind.ESCROW, milestone_id=m1.id)
     escrow_2 = AccountRef(AccountKind.ESCROW, milestone_id=m2.id)
 
-    assert account_balance(db_session, freelancer_wallet) == 2_000_000
-    assert account_balance(db_session, client_wallet) == 0
-    assert account_balance(db_session, escrow_1) == 0
-    assert account_balance(db_session, escrow_2) == 0
+    assert account_balance(db_session, freelancer_wallet, Currency.INR) == 2_000_000
+    assert account_balance(db_session, client_wallet, Currency.INR) == 0
+    assert account_balance(db_session, escrow_1, Currency.INR) == 0
+    assert account_balance(db_session, escrow_2, Currency.INR) == 0
 
     db_session.refresh(deal_row)
     assert deal_row.status == DealStatus.COMPLETED
@@ -340,8 +340,8 @@ def test_cancel_refund_after_ghosted(db_session: Session) -> None:
     client_wallet = AccountRef(AccountKind.CLIENT_WALLET, owner_id=CLIENT_ID)
     escrow_1 = AccountRef(AccountKind.ESCROW, milestone_id=m1.id)
 
-    assert account_balance(db_session, client_wallet) == 1_500_000
-    assert account_balance(db_session, escrow_1) == 0
+    assert account_balance(db_session, client_wallet, Currency.INR) == 1_500_000
+    assert account_balance(db_session, escrow_1, Currency.INR) == 0
 
 
 def test_deal_from_content_round_trip() -> None:

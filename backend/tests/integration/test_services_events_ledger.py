@@ -132,16 +132,16 @@ def test_top_up_fund_release_balances(db_session: Session, deal_id: UUID) -> Non
     escrow = AccountRef(AccountKind.ESCROW, milestone_id=milestone.id)
     freelancer_wallet = AccountRef(AccountKind.FREELANCER_WALLET, owner_id=FREELANCER_ID)
 
-    assert account_balance(db_session, client_wallet) == 1_500_000
+    assert account_balance(db_session, client_wallet, Currency.INR) == 1_500_000
 
     post_transaction(db_session, deal_id, ledger.fund(CLIENT_ID, milestone.id, price))
-    assert account_balance(db_session, client_wallet) == 0
-    assert account_balance(db_session, escrow) == 1_500_000
+    assert account_balance(db_session, client_wallet, Currency.INR) == 0
+    assert account_balance(db_session, escrow, Currency.INR) == 1_500_000
 
     post_transaction(db_session, deal_id, ledger.release(milestone.id, FREELANCER_ID, price))
-    assert account_balance(db_session, client_wallet) == 0
-    assert account_balance(db_session, escrow) == 0
-    assert account_balance(db_session, freelancer_wallet) == 1_500_000
+    assert account_balance(db_session, client_wallet, Currency.INR) == 0
+    assert account_balance(db_session, escrow, Currency.INR) == 0
+    assert account_balance(db_session, freelancer_wallet, Currency.INR) == 1_500_000
 
 
 def test_fund_without_money_writes_nothing(db_session: Session, deal_id: UUID) -> None:

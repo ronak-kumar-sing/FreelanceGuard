@@ -223,8 +223,13 @@ def apply(
 
 
 def replay(transactions: Iterable[LedgerTransaction]) -> dict[AccountRef, int]:
-    """Replay transactions in order starting from empty balances."""
+    """Replay same-currency transactions in order starting from empty balances."""
     balances: dict[AccountRef, int] = {}
+    currency: Currency | None = None
     for transaction in transactions:
+        if currency is None:
+            currency = transaction.currency
+        elif transaction.currency != currency:
+            raise LedgerError("Replay one currency at a time")
         balances = apply(balances, transaction)
     return balances
