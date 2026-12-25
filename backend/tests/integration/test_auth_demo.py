@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.ai.testing import FakeEmbeddingClient
 from app.api.deps import get_db, get_embedding_client
 from app.config import Settings, validate_security
+from app.db.models import User
 from app.db.seed import ADMIN_ID, CLIENT_ID, FREELANCER_ID, seed_users
 from app.main import create_app
 
@@ -161,27 +162,44 @@ def test_demo_login_returns_working_token_for_bearer_and_cookie(
         assert me_bearer.json()["id"] == str(CLIENT_ID)
 
 
-def test_demo_login_allows_any_existing_user(db_session: Session) -> None:
-    """POST /auth/demo-login works for non-seeded existing users such as rescue candidates."""
+def test_demo_login_allows_seeded_fake_users_without_a_password(db_session: Session) -> None:
+    """POST /auth/demo-login works for password-less fake users such as rescue candidates."""
+    with _build_demo_client(db_session) as demo_client:
+        candidate = User(
+            id=uuid.uuid4(),
+            email="candidate@example.test",
+            display_name="Rescue Candidate",
+            email_verified=True,
+        )
+        db_session.add(candidate)
+        db_session.commit()
+
+        login_res = demo_client.post("/auth/demo-login", json={"user_id": str(candidate.id)})
+        assert login_res.status_code == 200
+        assert login_res.json()["user"]["id"] == str(candidate.id)
+
+        me_res = demo_client.get("/auth/me")
+        assert me_res.status_code == 200
+        assert me_res.json()["id"] == str(candidate.id)
+
+
+def test_demo_login_refuses_an_account_with_a_password(db_session: Session) -> None:
+    """Demo login must never open an account that somebody signed up with a password."""
     with _build_demo_client(db_session) as demo_client:
         signup_res = demo_client.post(
             "/auth/signup",
             json={
-                "email": "candidate@example.test",
-                "display_name": "Rescue Candidate",
-                "password": "candidate-password-99",
+                "email": "real.person@example.test",
+                "display_name": "Real Person",
+                "password": "a-private-password-99",
             },
         )
         assert signup_res.status_code == 201
-        candidate_id = signup_res.json()["id"]
 
-        login_res = demo_client.post("/auth/demo-login", json={"user_id": candidate_id})
-        assert login_res.status_code == 200
-        assert login_res.json()["user"]["id"] == candidate_id
+        res = demo_client.post("/auth/demo-login", json={"user_id": signup_res.json()["id"]})
 
-        me_res = demo_client.get("/auth/me")
-        assert me_res.status_code == 200
-        assert me_res.json()["id"] == candidate_id
+    assert res.status_code == 404
+    assert "access_token" not in res.json()
 
 
 def test_demo_login_unknown_user_returns_404(db_session: Session) -> None:

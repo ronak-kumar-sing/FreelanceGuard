@@ -427,3 +427,21 @@ Newest at the bottom. Never edit an old decision; add a new one that replaces it
   daily budget is stored in Postgres (`ai_budget_usage`, one atomic upsert per request), so it
   survives restarts. Behind Render's proxy the client IP comes from `X-Forwarded-For`
   (`TRUST_PROXY_HEADERS=true`).
+
+## D29 — Fixes from the portfolio review (2026-12-25)
+
+- **Context:** a full review ran the app from a clean checkout and tried the main flows.
+- **Work is sent only as a submission** (note, link or file). The plain `submit` action is now
+  refused. Before, an empty `submit` after a revision request let the 7-day timer count from the
+  old delivery and pay at once.
+- **"Extend" restarts the grace period** of clause 6. Before, the milestone was marked ghosted
+  again on the next page load. The due date in the locked contract does not change.
+- **Each side sees only its own wallet** in deal balances (the admin sees both). A wallet holds
+  money from all deals, so the other side must not see it.
+- **Demo login works only for accounts without a password** (the seeded fake users). Before, it
+  could open any account. This changes the endpoint described in D25.
+- **Clear errors instead of crashes:** prices and top-ups are at most 10^12 minor units, contract
+  term days are 1 to 365, and bad characters give 422. When the model is down, AI endpoints give
+  503.
+- **The demo seed makes one React Native freelancer available today**, so a rescue on the demo deal
+  finds candidates. The eval fixtures do not change.

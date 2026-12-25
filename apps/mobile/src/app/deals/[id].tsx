@@ -131,6 +131,9 @@ export default function DealDetailScreen() {
   const [disputingMilestoneId, setDisputingMilestoneId] = useState<
     string | null
   >(null);
+  const [confirmCancelMilestoneId, setConfirmCancelMilestoneId] = useState<
+    string | null
+  >(null);
   const [milestoneErrors, setMilestoneErrors] = useState<
     Record<string, string>
   >({});
@@ -446,6 +449,32 @@ export default function DealDetailScreen() {
     }
   };
 
+  const handleGhostedChoice = async (
+    milestoneId: string,
+    action: "extend" | "cancel_refund"
+  ) => {
+    if (actingMilestoneId || disputingMilestoneId) return;
+    setActingMilestoneId(milestoneId);
+    setMilestoneErrors((prev) => ({ ...prev, [milestoneId]: "" }));
+
+    try {
+      await api<DealDetailOut>(
+        `/deals/${id}/milestones/${milestoneId}/actions`,
+        { method: "POST", json: { action } }
+      );
+      setConfirmCancelMilestoneId(null);
+      await loadDealData(true);
+    } catch (err: unknown) {
+      setMilestoneErrors((prev) => ({
+        ...prev,
+        [milestoneId]:
+          err instanceof Error ? err.message : "Failed to update milestone.",
+      }));
+    } finally {
+      setActingMilestoneId(null);
+    }
+  };
+
   const handleOpenDispute = async (milestoneId: string) => {
     if (disputingMilestoneId || actingMilestoneId) return;
     setDisputingMilestoneId(milestoneId);
@@ -537,24 +566,30 @@ export default function DealDetailScreen() {
         <Card className="mb-4">
           <H2 className="mb-3">Money</H2>
           <View className="flex-row flex-wrap justify-between gap-4">
-            <View className="flex-1 min-w-[120px]">
-              <Muted>Client wallet</Muted>
-              <Text className="text-base font-bold text-slate-900 mt-1">
-                {formatMoney(balances.client_wallet, balances.currency)}
-              </Text>
-            </View>
+            {balances.client_wallet !== null && (
+              <View className="flex-1 min-w-[120px]">
+                <Muted>{role === "client" ? "Your wallet" : "Client wallet"}</Muted>
+                <Text className="text-base font-bold text-slate-900 mt-1">
+                  {formatMoney(balances.client_wallet, balances.currency)}
+                </Text>
+              </View>
+            )}
             <View className="flex-1 min-w-[120px]">
               <Muted>Escrow</Muted>
               <Text className="text-base font-bold text-slate-900 mt-1">
                 {formatMoney(totalEscrow, balances.currency)}
               </Text>
             </View>
-            <View className="flex-1 min-w-[120px]">
-              <Muted>Freelancer wallet</Muted>
-              <Text className="text-base font-bold text-slate-900 mt-1">
-                {formatMoney(balances.freelancer_wallet, balances.currency)}
-              </Text>
-            </View>
+            {balances.freelancer_wallet !== null && (
+              <View className="flex-1 min-w-[120px]">
+                <Muted>
+                  {role === "freelancer" ? "Your wallet" : "Freelancer wallet"}
+                </Muted>
+                <Text className="text-base font-bold text-slate-900 mt-1">
+                  {formatMoney(balances.freelancer_wallet, balances.currency)}
+                </Text>
+              </View>
+            )}
           </View>
 
           {role === "client" && isLocked && (
@@ -981,6 +1016,69 @@ export default function DealDetailScreen() {
                         freelancerName={freelancerName}
                         onSuccess={() => loadDealData(true)}
                       />
+                    ) : role === "client" && m.status === "ghosted" ? (
+                      /* The freelancer went silent: the client chooses. */
+                      <View className="gap-2">
+                        <Muted className="text-xs">
+                          No work and no reply. Your money is still in escrow.
+                          You can give more time, take the money back, or move
+                          the work with AI Rescue. More time restarts the grace
+                          period.
+                        </Muted>
+                        {confirmCancelMilestoneId !== m.id ? (
+                          <View className="flex-row flex-wrap items-center gap-2">
+                            <Button
+                              variant="primary"
+                              onPress={() => {
+                                void handleGhostedChoice(m.id, "extend");
+                              }}
+                              loading={actingMilestoneId === m.id}
+                              disabled={
+                                actingMilestoneId !== null ||
+                                disputingMilestoneId !== null
+                              }
+                              title="Give more time"
+                              className="py-1.5 px-3"
+                            />
+                            <Button
+                              variant="secondary"
+                              onPress={() => setConfirmCancelMilestoneId(m.id)}
+                              disabled={
+                                actingMilestoneId !== null ||
+                                disputingMilestoneId !== null
+                              }
+                              title="Cancel and get money back"
+                              className="py-1.5 px-3"
+                            />
+                          </View>
+                        ) : (
+                          <View className="bg-rose-50 border border-rose-200 rounded-xl p-3 gap-2.5">
+                            <Text className="text-xs font-medium text-rose-900">
+                              This ends the milestone and returns the money to
+                              your wallet. You cannot undo it.
+                            </Text>
+                            <View className="flex-row flex-wrap items-center gap-2">
+                              <Button
+                                variant="secondary"
+                                onPress={() => setConfirmCancelMilestoneId(null)}
+                                disabled={actingMilestoneId !== null}
+                                title="Keep milestone"
+                                className="py-1.5 px-3"
+                              />
+                              <Button
+                                variant="danger"
+                                onPress={() => {
+                                  void handleGhostedChoice(m.id, "cancel_refund");
+                                }}
+                                loading={actingMilestoneId === m.id}
+                                disabled={actingMilestoneId !== null}
+                                title="Yes, cancel milestone"
+                                className="py-1.5 px-3"
+                              />
+                            </View>
+                          </View>
+                        )}
+                      </View>
                     ) : role === "freelancer" &&
                       (m.status === "funded" || m.status === "revision") ? (
                       /* M9-03: submit */

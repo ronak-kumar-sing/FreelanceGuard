@@ -139,7 +139,7 @@ def auth_demo_login(
     now: Now,
     _rate_limit: AuthRateLimited,
 ) -> LoginOut:
-    """Log in as an existing user without a password when demo login is active."""
+    """Log in as a seeded fake user without a password when demo login is active."""
     settings = request.app.state.settings
     if not _demo_login_active(settings):
         raise HTTPException(
@@ -147,7 +147,8 @@ def auth_demo_login(
             detail="Not found",
         )
     user = session.get(User, body.user_id)
-    if user is None:
+    # Seeded demo users have no password. An account somebody signed up always has one.
+    if user is None or user.password_hash is not None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found",

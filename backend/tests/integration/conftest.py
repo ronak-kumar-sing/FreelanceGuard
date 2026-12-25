@@ -7,6 +7,7 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 from langgraph.checkpoint.memory import InMemorySaver
+from sqlalchemy import update
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.ai.agent.runner import build_graph
@@ -20,6 +21,7 @@ from app.api.deps import (
     get_private_llm_client,
 )
 from app.config import Settings
+from app.db.models import EventRow
 from app.db.seed import seed_users
 from app.main import create_app
 
@@ -29,6 +31,16 @@ FIXED_NOW = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
 def as_user(user_id: UUID | str) -> dict[str, str]:
     """Return an HTTP headers dict containing the X-User-Id fake authentication header."""
     return {"X-User-Id": str(user_id)}
+
+
+def set_event_times(session: Session, deal_id: UUID, when: datetime) -> None:
+    """Put all events of a deal at one test time.
+
+    The database stamps events with the real clock. Tests with fixed dates must set them,
+    or their result changes with the day they run.
+    """
+    session.execute(update(EventRow).where(EventRow.deal_id == deal_id).values(created_at=when))
+    session.flush()
 
 
 @pytest.fixture

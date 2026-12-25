@@ -480,7 +480,7 @@ def test_get_deal_applies_due_auto_release(client: TestClient, db_session: Sessi
     assert body["status"] == "completed"
     assert body["milestones"][0]["status"] == "paid"
 
-    bal_resp = client.get(f"/deals/{deal_row.id}/balances", headers=as_user(CLIENT_ID))
+    bal_resp = client.get(f"/deals/{deal_row.id}/balances", headers=as_user(FREELANCER_ID))
     assert bal_resp.status_code == 200
     assert bal_resp.json()["freelancer_wallet"] == 50_000
     assert bal_resp.json()["escrow"][str(m_row.id)] == 0
@@ -511,3 +511,21 @@ def test_get_deal_continues_when_timers_fail(
     resp = client.get(f"/deals/{deal_row.id}", headers=as_user(CLIENT_ID))
     assert resp.status_code == 200
     assert resp.json()["id"] == str(deal_row.id)
+
+
+def test_extend_gives_the_freelancer_a_new_grace_period(db_session: Session) -> None:
+    """After 'extend', the milestone must not be ghosted again at once (clause 6, D29)."""
+    deal_row, m_row, last_seq = _create_locked_funded_deal(
+        db_session,
+        now=FIXED_NOW,
+        due_date=(FIXED_NOW - timedelta(days=10)).date(),
+    )
+    assert run_timers(db_session, now=FIXED_NOW).ghosted == [m_row.id]
+    last_seq = _backdate_new_events(db_session, deal_row.id, last_seq, FIXED_NOW)
+
+    perform_action(db_session, deal_row.id, m_row.id, Action.EXTEND, CLIENT_ID, FIXED_NOW)
+    _backdate_new_events(db_session, deal_row.id, last_seq, FIXED_NOW)
+
+    # The default grace period is 3 days, counted from the extension.
+    assert run_timers(db_session, now=FIXED_NOW + timedelta(days=2)).ghosted == []
+    assert run_timers(db_session, now=FIXED_NOW + timedelta(days=3)).ghosted == [m_row.id]

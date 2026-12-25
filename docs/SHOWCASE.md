@@ -1,6 +1,7 @@
 # FreelanceGuard showcase: resume bullets, interview answers, demo video script
 
-Numbers here come from `docs/EVALS.md`, `docs/COSTS.md` and the test suite (2026-12-02). Use only
+Numbers here come from `docs/EVALS.md`, `docs/COSTS.md` (2026-12-02) and the test suite
+(2026-12-25). Use only
 the numbers you can explain.
 
 ## Resume bullets (pick 3–4)
@@ -8,7 +9,7 @@ the numbers you can explain.
 - Built **FreelanceGuard**, an AI-assisted escrow app for freelance deals in India and Japan
   (FastAPI, PostgreSQL + pgvector, LangGraph, Expo/React Native + web), with a simulated
   double-entry ledger, versioned contracts locked by content hash, and a hash-chained event log;
-  **960 automated tests**, CI on GitHub Actions.
+  **970+ automated tests**, CI on GitHub Actions.
 - Designed **12 AI features with evals on golden test sets** (structured output, LLM-as-judge, RAG
   with citations, tool calling, a human-in-the-loop LangGraph agent, embeddings matching); a CI gate
   fails the build if a committed eval score drops.
@@ -19,8 +20,8 @@ the numbers you can explain.
 - Built **AI Rescue**: when a freelancer ghosts, embeddings + skill overlap + trust facts find a
   replacement (**right person in the top 3 in 30/30 cases**); the escrow moves to the new contract in
   one transaction at the lock.
-- Ran the whole system at **₹0**: a local LLM (Ollama) for private text, Gemini free tier only for
-  fake data, free hosting; tracked cost and latency per AI feature from an `ai_runs` table (about
+- Built the whole system at **₹0**: a local LLM (Ollama) for private text, Gemini free tier only
+  for fake data; tracked cost and latency per AI feature from an `ai_runs` table (about
   $0.001 per call at paid prices).
 
 ## 30-second answer: "What is FreelanceGuard?"
@@ -52,4 +53,4 @@ normal code, and every AI output waits for a human click."
 | 1:40 | Rescue deal → Start rescue → Find freelancers → Invite | "The freelancer went silent. Matching uses embeddings, skills and trust; no personal traits." |
 | 2:10 | Open as candidate → private brief | "No names, no shop name, no email, attack line gone; a local model plus code checks." |
 | 2:30 | Admin → AI usage | "Every AI call is measured: success rate, latency, and what it would cost on a paid model." |
-| 2:45 | GitHub: README eval table, CI badge | "12 AI features with evals, 960 tests, CI on every push." |
+| 2:45 | GitHub: README eval table, CI badge | "12 AI features with evals, 970+ tests, CI on every push." |

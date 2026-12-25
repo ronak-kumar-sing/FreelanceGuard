@@ -10,6 +10,13 @@ and uses AI to check delivered work, explain the law, build dispute evidence, an
 replacement when a freelancer disappears. **The AI advises; people decide.**
 
 > Prototype with fake data only. No real money moves (a double-entry ledger simulates it).
+> It runs on your own computer. There is no public online demo yet.
+
+| Deals | Money held in escrow | The freelancer went silent |
+| --- | --- | --- |
+| ![List of deals on a phone screen](docs/screenshots/home.png) | ![A deal with its wallet and escrow](docs/screenshots/deal.png) | ![Buttons to give more time, cancel or open a dispute](docs/screenshots/silent-freelancer.png) |
+
+The screenshots are from a local run with the seeded fake demo deal.
 
 ## What it does
 
@@ -20,7 +27,7 @@ replacement when a freelancer disappears. **The AI advises; people decide.**
 | Lock and fund | Both sides accept the same version (content hash); money is held per milestone | Code (ledger sums to zero) |
 | Submit and check | The AI checks the delivery against the contract; every "met" needs a real quote | AI advises, client approves |
 | 7-day timer | If the client stays silent for 7 days, the payment is released | Code (daily job) |
-| Ghost protocol | If the freelancer goes silent past a 3-day grace period, the client can extend, refund, dispute or rescue | Code |
+| Ghost protocol | If the freelancer goes silent past a 3-day grace period, the client can give more time, cancel with a refund, dispute or rescue | Code |
 | AI Rescue | Finds replacement freelancers (embeddings + skills + trust) and sends a **redacted** private brief | AI + code checks |
 | Disputes | An Evidence Pack where every line cites the event log; only an admin moves disputed money | AI drafts, admin decides |
 | Rulebook Check | Checks the contract against the Japan Freelance Act and Indian basics, with citations | Code rules, AI explains |
@@ -114,23 +121,127 @@ Ollama (`qwen3:4b`, `qwen3-embedding:0.6b`), Gemini (free tier, fake data), Expo
 
 ## Run it locally
 
-Step-by-step with a click-by-click demo script: **[`docs/DEMO.md`](docs/DEMO.md)**. In short:
+You need [Git](https://git-scm.com), [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for
+you), [Node.js](https://nodejs.org) 22, [Docker](https://docs.docker.com/get-docker/) (for the
+database) and [Ollama](https://ollama.com) (for the AI features).
+
+### 1. Get the code and the models
 
 ```bash
-brew services start postgresql@18 && ollama serve
+git clone https://github.com/ronak-kumar-sing/FreelanceGuard.git
+cd FreelanceGuard
+ollama pull qwen3:4b
+ollama pull qwen3-embedding:0.6b
+```
+
+Keep Ollama running (the desktop app, or `ollama serve`).
+
+### 2. Start the database
+
+```bash
+docker run -d --name freelanceguard-db -p 5432:5432 \
+  -e POSTGRES_USER=freelanceguard -e POSTGRES_PASSWORD=freelanceguard \
+  -e POSTGRES_DB=freelanceguard pgvector/pgvector:0.8.7-pg18
+```
+
+Next time, use `docker start freelanceguard-db`.
+
+### 3. Configure
+
+```bash
+cp .env.example .env
+```
+
+In `.env`, change `DATABASE_URL` to the Docker database:
+
+```
+DATABASE_URL=postgresql+psycopg://freelanceguard:freelanceguard@localhost:5432/freelanceguard
+```
+
+These are the settings you are most likely to change. All of them are listed in
+[`.env.example`](.env.example). Never commit `.env`.
+
+| Variable | Example value | Needed? |
+| --- | --- | --- |
+| `DATABASE_URL` | `postgresql+psycopg://USER:PASSWORD@localhost:5432/freelanceguard` | Yes |
+| `JWT_SECRET` | `<a-long-random-string>` | Only online. Without it, logins reset when the API restarts |
+| `LLM_PROVIDER` / `EMBEDDING_PROVIDER` | `ollama` | No, `ollama` is the default |
+| `GEMINI_API_KEY` | `<your-gemini-key>` | Only if a provider is `gemini`. Fake data only |
+| `DEMO_LOGIN_ENABLED` | `true` | No. Must be `false` when `APP_ENV=prod` |
+
+If you already run PostgreSQL 18 with pgvector (for example with Homebrew on macOS), skip step 2,
+run `createdb freelanceguard` and keep the default `DATABASE_URL`.
+
+### 4. Start the API
+
+```bash
+cd backend
+uv sync
+uv run alembic upgrade head
+uv run python -m app.db.seed
+uv run python -m app.services.rescue_seed
+uv run python -m app.ai.agent.checkpointer
+uv run python -m app.services.demo_seed
+uv run uvicorn app.main:app --port 8000
+```
+
+`demo_seed` is optional. It adds a fake deal where the freelancer has gone silent.
+
+### 5. Start the app (in a second terminal)
+
+```bash
+cd apps/mobile
+npm ci
+NODE_OPTIONS=--max-old-space-size=6144 npx expo start --web --port 8081
+```
+
+### 6. Check that it works
+
+1. <http://localhost:8000/health> answers with status `ok`.
+2. Open <http://localhost:8081> and click **Asha · Client**.
+3. Open **Sakura Ramen order app**. You see ¥80,000 in escrow and a silent freelancer.
+4. Click **New deal** → **Use sample chat** → **Draft the deal with AI** (needs Ollama).
+
+A longer click-by-click script is in [`docs/DEMO.md`](docs/DEMO.md).
+
+## Tests
+
+The tests use their own empty database. Create it once:
+
+```bash
+docker exec freelanceguard-db createdb -U freelanceguard freelanceguard_test
+```
+
+Then:
+
+```bash
+cd backend
+uv run ruff check . && uv run ruff format --check .
+TEST_DATABASE_URL=postgresql+psycopg://freelanceguard:freelanceguard@localhost:5432/freelanceguard_test uv run pytest
+uv run python -m tests.evals.check_regression
 ```
 
 ```bash
-cd backend && uv sync && uv run alembic upgrade head && uv run python -m app.db.seed && uv run python -m app.services.rescue_seed && uv run python -m app.ai.agent.checkpointer && uv run uvicorn app.main:app --port 8000
+cd apps/mobile
+npx tsc --noEmit -p .
+npx expo export --platform web
 ```
 
-```bash
-cd apps/mobile && npm ci && NODE_OPTIONS=--max-old-space-size=6144 npx expo start --web --port 8081
-```
+The 971 backend tests use a fake AI client, so they do not need Ollama. CI runs the same checks on
+every push.
 
-Checks: `cd backend && uv run ruff check . && uv run pytest` (960 tests), `cd apps/mobile && npx tsc --noEmit -p .`.
+## Deploy
 
-Deploy (Render + Neon, free): [`docs/DEPLOY.md`](docs/DEPLOY.md).
+Not deployed yet. [`render.yaml`](render.yaml) and [`docs/DEPLOY.md`](docs/DEPLOY.md) describe a
+free setup on Render (API and web app) and Neon (database) with the Gemini free tier and fake data
+only. It needs your own Render, Neon and Gemini accounts.
+
+## Known limits
+
+- You cannot invite a real freelancer yet. A new deal goes to the demo freelancer, Kenji.
+- Emails are not sent. They appear in a demo inbox inside the app.
+- The AI runs on a small local model, so some answers are weak (see the eval scores above).
+- The app has no automated UI tests. The screens are type-checked and checked by hand.
 
 ## How it was built
 

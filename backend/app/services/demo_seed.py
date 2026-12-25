@@ -1,7 +1,7 @@
 """Seed an abandoned deal for the FreelanceGuard live demo."""
 
 import logging
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Final
 from uuid import UUID
 
@@ -9,7 +9,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
-from app.db.models import EventRow, MilestoneRow
+from app.db.models import EventRow, FreelancerProfileRow, MilestoneRow, User
 from app.db.seed import CLIENT_ID, FREELANCER_ID, seed_users
 from app.db.session import make_engine, make_session_factory
 from app.domain.contract import contract_hash
@@ -72,6 +72,23 @@ def _backdate_new_events(
     stmt = select(func.max(EventRow.seq)).where(EventRow.deal_id == deal_id)
     max_seq = session.execute(stmt).scalar()
     return max_seq if max_seq is not None else after_seq
+
+
+DEMO_RESCUE_CANDIDATE_EMAIL: Final = "fake.fp31@example.test"
+
+
+def _make_demo_candidate_available(session: Session, today: date) -> None:
+    """Let the seeded react-native freelancer start today, so the rescue demo finds them.
+
+    Does nothing when the fake profiles (rescue_seed) are not loaded.
+    """
+    profile = session.execute(
+        select(FreelancerProfileRow)
+        .join(User, User.id == FreelancerProfileRow.user_id)
+        .where(User.email == DEMO_RESCUE_CANDIDATE_EMAIL)
+    ).scalar_one_or_none()
+    if profile is not None:
+        profile.available_from = today
 
 
 def seed_abandoned_demo_deal(
@@ -174,8 +191,10 @@ def seed_abandoned_demo_deal(
     perform_action(session, deal_row.id, m1_row.id, Action.APPROVE, CLIENT_ID, t(16))
     _backdate_new_events(session, deal_row.id, last_seq, t(16))
 
-    session.expire_all()
+    _make_demo_candidate_available(session, now.date())
     session.flush()
+
+    session.expire_all()
     logger.info("Seeded demo deal %s", deal_row.id)
     return deal_row.id
 
