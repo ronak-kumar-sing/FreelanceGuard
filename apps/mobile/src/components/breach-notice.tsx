@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import { Badge, Button, ErrorBox, Muted } from "./ui";
 import { api, ApiError } from "../lib/api";
 import { formatDate } from "../lib/format";
@@ -10,6 +10,8 @@ import {
   MilestoneStatus,
   parseBreachNoticeContent,
 } from "../lib/types";
+import { colors } from "@/lib/theme";
+import { Text } from "@/components/reusables/text";
 
 interface BreachNoticeProps {
   dealId: string;
@@ -167,9 +169,9 @@ export function BreachNotice({
     : null;
 
   return (
-    <View className="bg-slate-50 border border-slate-200 rounded-xl p-4 gap-3">
+    <View className="bg-muted border border-border rounded-xl p-4 gap-3">
       <View className="flex-row items-center justify-between flex-wrap gap-2">
-        <Text className="text-sm font-bold text-slate-900">Breach Notice</Text>
+        <Text className="text-sm font-bold text-foreground">Breach Notice</Text>
         {visibleDoc ? <Badge status={visibleDoc.status} /> : null}
       </View>
 
@@ -188,9 +190,9 @@ export function BreachNotice({
       )}
 
       {drafting && (
-        <View className="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex-row items-center gap-3">
-          <ActivityIndicator size="small" color="#4f46e5" />
-          <Text className="text-sm font-medium text-indigo-900 flex-1">
+        <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
+          <ActivityIndicator size="small" color={colors.primary} />
+          <Text className="text-sm font-medium text-primary flex-1">
             The local AI is working. This can take up to a minute.
           </Text>
         </View>
@@ -199,9 +201,9 @@ export function BreachNotice({
       {draftError ? <ErrorBox message={draftError} /> : null}
 
       {visibleDoc && content && (
-        <View className="bg-white border border-slate-200 rounded-xl p-3.5 gap-3">
+        <View className="bg-card border border-border rounded-xl p-3.5 gap-3">
           {content.subject ? (
-            <Text className="text-sm font-bold text-slate-900">
+            <Text className="text-sm font-bold text-foreground">
               {content.subject}
             </Text>
           ) : null}
@@ -210,7 +212,7 @@ export function BreachNotice({
             <View className="gap-2">
               {content.paragraphs.map((para, idx) => (
                 <View key={idx} className="gap-1">
-                  <Text className="text-xs text-slate-800 leading-relaxed">
+                  <Text className="text-xs text-foreground leading-relaxed">
                     {para.text}
                   </Text>
                   {para.refs.length > 0 && (
@@ -218,9 +220,9 @@ export function BreachNotice({
                       {para.refs.map((ref, rIdx) => (
                         <View
                           key={`${ref}-${rIdx}`}
-                          className="bg-indigo-50 border border-indigo-200 rounded px-1.5 py-0.5"
+                          className="bg-accent border border-primary/20 rounded px-1.5 py-0.5"
                         >
-                          <Text className="text-xs font-mono font-semibold text-indigo-700">
+                          <Text className="text-xs font-mono font-semibold text-primary">
                             {ref}
                           </Text>
                         </View>
@@ -233,22 +235,22 @@ export function BreachNotice({
           )}
 
           {content.facts && (
-            <View className="bg-slate-50 border border-slate-200 rounded-lg p-3 flex-row flex-wrap gap-4">
+            <View className="bg-muted border border-border rounded-lg p-3 flex-row flex-wrap gap-4">
               <View>
                 <Muted className="text-xs">Days overdue</Muted>
-                <Text className="text-xs font-bold text-slate-900 mt-0.5">
+                <Text className="text-xs font-bold text-foreground mt-0.5">
                   {content.facts.days_overdue}
                 </Text>
               </View>
               <View>
                 <Muted className="text-xs">Due date</Muted>
-                <Text className="text-xs font-bold text-slate-900 mt-0.5">
+                <Text className="text-xs font-bold text-foreground mt-0.5">
                   {formatDate(content.facts.due_date)}
                 </Text>
               </View>
               <View>
                 <Muted className="text-xs">Grace days</Muted>
-                <Text className="text-xs font-bold text-slate-900 mt-0.5">
+                <Text className="text-xs font-bold text-foreground mt-0.5">
                   {content.facts.grace_days}
                 </Text>
               </View>
@@ -257,14 +259,14 @@ export function BreachNotice({
 
           {content.remedies.length > 0 && (
             <View className="gap-1.5">
-              <Text className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              <Text className="text-xs font-bold uppercase tracking-wider text-foreground">
                 Remedies
               </Text>
               <View className="gap-1">
                 {content.remedies.map((remedy, idx) => (
                   <Text
                     key={idx}
-                    className="text-xs text-slate-700 leading-relaxed"
+                    className="text-xs text-foreground leading-relaxed"
                   >
                     • {remedy}
                   </Text>
@@ -274,7 +276,7 @@ export function BreachNotice({
           )}
 
           {visibleDoc.status === "draft" && userRole === "client" && (
-            <View className="pt-2 border-t border-slate-100 gap-2.5">
+            <View className="pt-2 border-t border-border gap-2.5">
               {!confirmSend ? (
                 <View className="items-start">
                   <Button
@@ -288,8 +290,8 @@ export function BreachNotice({
                   />
                 </View>
               ) : (
-                <View className="bg-amber-50 border border-amber-200 rounded-xl p-3 gap-2.5">
-                  <Text className="text-xs font-medium text-amber-900">
+                <View className="bg-warning-soft border border-warning/20 rounded-xl p-3 gap-2.5">
+                  <Text className="text-xs font-medium text-warning">
                     Send this Breach Notice to the freelancer? This records the
                     notice in the event log.
                   </Text>
@@ -320,8 +322,8 @@ export function BreachNotice({
           )}
 
           {visibleDoc.status === "sent" && (
-            <View className="pt-2 border-t border-slate-100">
-              <Text className="text-xs font-semibold text-emerald-700">
+            <View className="pt-2 border-t border-border">
+              <Text className="text-xs font-semibold text-success">
                 Sent {formatDate(visibleDoc.sent_at ?? visibleDoc.created_at)}
               </Text>
             </View>

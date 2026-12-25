@@ -6,6 +6,7 @@ import { Card as UICard } from "@/components/reusables/card";
 import { Text as UIText } from "@/components/reusables/text";
 import { cn } from "@/lib/utils";
 import { Icon, type IconName } from "./icon";
+import { colors } from "@/lib/theme";
 
 export { Avatar, AvatarFallback } from "@/components/reusables/avatar";
 export { Input } from "@/components/reusables/input";
@@ -111,28 +112,28 @@ export function Muted({
 }
 
 const BADGE_INDIGO = {
-  container: "bg-indigo-50 border-indigo-200",
-  text: "text-indigo-700",
+  container: "bg-accent border-primary/20",
+  text: "text-primary",
 };
 const BADGE_AMBER = {
-  container: "bg-amber-50 border-amber-200",
-  text: "text-amber-700",
+  container: "bg-warning-soft border-warning/20",
+  text: "text-warning",
 };
 const BADGE_EMERALD = {
-  container: "bg-emerald-50 border-emerald-200",
-  text: "text-emerald-700",
+  container: "bg-success-soft border-success/20",
+  text: "text-success",
 };
 const BADGE_ROSE = {
-  container: "bg-rose-50 border-rose-200",
-  text: "text-rose-700",
+  container: "bg-destructive-soft border-destructive/20",
+  text: "text-destructive",
 };
 const BADGE_MUTED = {
-  container: "bg-slate-100 border-slate-200",
-  text: "text-slate-600",
+  container: "bg-muted border-border",
+  text: "text-muted-foreground",
 };
 const BADGE_DEFAULT = {
-  container: "bg-slate-100 border-slate-200",
-  text: "text-slate-700",
+  container: "bg-muted border-border",
+  text: "text-foreground",
 };
 
 const BADGE_STYLES = new Map<string, { container: string; text: string }>([
@@ -229,10 +230,10 @@ export function Button({
   const isDisabled = disabled || loading;
   const uiVariant = BUTTON_VARIANTS[variant];
   const iconColor = isDisabled
-    ? "#94a3b8"
+    ? colors.mutedForeground
     : uiVariant === "outline"
-      ? "#475569"
-      : "#ffffff";
+      ? colors.mutedForeground
+      : colors.primaryForeground;
 
   return (
     <UIButton
@@ -252,7 +253,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={variant === "secondary" ? "#64748b" : "#ffffff"}
+          color={variant === "secondary" ? colors.mutedForeground : colors.primaryForeground}
         />
       ) : (
         <>
@@ -296,12 +297,12 @@ export function IconButton({
       className={cn("h-11 w-11 sm:h-11 sm:w-11 rounded-full", className)}
     >
       {loading ? (
-        <ActivityIndicator size="small" color="#64748b" />
+        <ActivityIndicator size="small" color={colors.mutedForeground} />
       ) : (
         <Icon
           name={icon}
           size={20}
-          color={isDisabled ? "#94a3b8" : "#475569"}
+          color={isDisabled ? colors.mutedForeground : colors.mutedForeground}
         />
       )}
     </UIButton>
@@ -325,7 +326,7 @@ export function EmptyState({
       className={cn("items-center justify-center py-4 px-2 gap-3", className)}
     >
       <View className="w-14 h-14 rounded-full bg-accent items-center justify-center">
-        <Icon name={icon} size={28} color="#4f46e5" />
+        <Icon name={icon} size={28} color={colors.primary} />
       </View>
       <UIText className="text-base font-semibold text-foreground text-center">
         {title}
@@ -352,7 +353,7 @@ export function SectionTitle({
       className={cn("flex-row items-center justify-between gap-2", className)}
     >
       <View className="flex-row items-center gap-1.5 flex-1 min-w-0">
-        {icon ? <Icon name={icon} size={14} color="#64748b" /> : null}
+        {icon ? <Icon name={icon} size={14} color={colors.mutedForeground} /> : null}
         <UIText className="text-xs font-semibold uppercase tracking-wide text-muted-foreground flex-1 min-w-0">
           {title}
         </UIText>
@@ -392,7 +393,7 @@ export function ActionTile({
     >
       <View className="flex-row items-start justify-between gap-2">
         <View className="w-9 h-9 rounded-xl bg-accent items-center justify-center">
-          <Icon name={icon} size={18} color="#4f46e5" />
+          <Icon name={icon} size={18} color={colors.primary} />
         </View>
         {showCount ? (
           <View className="bg-destructive rounded-full px-2 py-0.5 min-w-[20px] items-center justify-center">
@@ -418,11 +419,11 @@ export function ActionTile({
 export type StatTone = "slate" | "indigo" | "emerald" | "amber" | "rose";
 
 const STAT_TONES: Record<StatTone, { circle: string; iconColor: string }> = {
-  slate: { circle: "bg-muted", iconColor: "#475569" },
-  indigo: { circle: "bg-accent", iconColor: "#4f46e5" },
-  emerald: { circle: "bg-emerald-50", iconColor: "#059669" },
-  amber: { circle: "bg-amber-50", iconColor: "#d97706" },
-  rose: { circle: "bg-rose-50", iconColor: "#e11d48" },
+  slate: { circle: "bg-muted", iconColor: colors.mutedForeground },
+  indigo: { circle: "bg-accent", iconColor: colors.primary },
+  emerald: { circle: "bg-success-soft", iconColor: colors.success },
+  amber: { circle: "bg-warning-soft", iconColor: colors.warning },
+  rose: { circle: "bg-destructive-soft", iconColor: colors.destructive },
 };
 
 /** Compact summary stat card with a label, tabular value, and toned icon circle. */
@@ -507,7 +508,7 @@ export function Loading({
 }) {
   return (
     <View className={cn("py-12 items-center justify-center gap-3", className)}>
-      <ActivityIndicator size="large" color="#4f46e5" />
+      <ActivityIndicator size="large" color={colors.primary} />
       <UIText variant="muted" className="text-muted-foreground">
         {message}
       </UIText>

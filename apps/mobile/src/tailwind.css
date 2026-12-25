@@ -2,33 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
-/* React Native Reusables theme (HSL values without hsl()).
-   FreelanceGuard brand: indigo for actions, slate for text and borders. */
+/* FreelanceGuard theme (HSL values without hsl()).
+   Navy for actions and the money panel. Brass only for escrow and locked contracts.
+   The same values, as hex, live in src/lib/theme.ts for icons and spinners. */
 @layer base {
   :root {
-    --background: 210 40% 98%; /* slate-50 */
-    --foreground: 222.2 47.4% 11.2%; /* slate-900 */
+    --background: 216 25% 97%;
+    --foreground: 221 45% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 47.4% 11.2%;
+    --card-foreground: 221 45% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 47.4% 11.2%;
-    --primary: 243 75.4% 58.6%; /* indigo-600 */
+    --popover-foreground: 221 45% 10%;
+    --primary: 218 55% 17%; /* navy */
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96.1%; /* slate-100 */
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%; /* slate-100 */
-    --muted-foreground: 215.4 16.3% 46.9%; /* slate-500 */
-    --accent: 226 100% 96.7%; /* indigo-50 */
-    --accent-foreground: 243.4 54.5% 51.4%; /* indigo-700 */
-    --destructive: 346.8 77.2% 49.8%; /* rose-600 */
+    --secondary: 216 24% 94%;
+    --secondary-foreground: 221 45% 10%;
+    --muted: 216 24% 94%;
+    --muted-foreground: 218 14% 38%;
+    --accent: 216 33% 92%;
+    --accent-foreground: 218 55% 17%;
+    --destructive: 352 66% 42%;
     --destructive-foreground: 0 0% 100%;
-    --success: 161.4 93.5% 30.4%; /* emerald-700 */
+    --destructive-soft: 352 70% 96%;
+    --success: 161 75% 24%;
     --success-foreground: 0 0% 100%;
-    --warning: 32.1 94.6% 43.7%; /* amber-600 */
+    --success-soft: 155 42% 93%;
+    --warning: 26 88% 34%;
     --warning-foreground: 0 0% 100%;
-    --border: 214.3 31.8% 91.4%; /* slate-200 */
-    --input: 212.7 26.8% 83.9%; /* slate-300 */
-    --ring: 238.7 83.5% 66.7%; /* indigo-500 */
+    --warning-soft: 36 88% 93%;
+    --brass: 37 64% 32%;
+    --brass-soft: 42 58% 92%;
+    --brass-bright: 40 58% 66%;
+    --ink: 218 55% 14%;
+    --ink-foreground: 0 0% 100%;
+    --ink-muted: 216 25% 76%;
+    --ink-border: 217 35% 28%;
+    --border: 216 20% 88%;
+    --input: 216 16% 76%;
+    --ring: 218 55% 40%;
     --radius: 0.75rem;
   }
 }

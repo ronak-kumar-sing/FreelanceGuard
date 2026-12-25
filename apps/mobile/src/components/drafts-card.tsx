@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Button, Card, ErrorBox, H2, Muted } from "./ui";
 import { api, ApiError } from "../lib/api";
 import {
@@ -8,6 +8,7 @@ import {
   DraftKind,
   DraftSource,
 } from "../lib/types";
+import { Text } from "@/components/reusables/text";
 
 interface DraftsCardProps {
   dealId: string;
@@ -275,15 +276,15 @@ export function DraftsCard({
           return (
             <View
               key={draft.id}
-              className="p-4 bg-slate-50 border border-slate-200 rounded-xl gap-3"
+              className="p-4 bg-muted border border-border rounded-xl gap-3"
             >
               {/* Kind & source labels */}
               <View className="flex-row items-center justify-between flex-wrap gap-2">
-                <Text className="text-sm font-bold text-slate-900">
+                <Text className="text-sm font-bold text-foreground">
                   {getDraftKindLabel(draft.kind)}
                 </Text>
-                <View className="bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">
-                  <Text className="text-xs font-semibold text-indigo-700">
+                <View className="bg-accent border border-primary/20 px-2.5 py-0.5 rounded-full">
+                  <Text className="text-xs font-semibold text-primary">
                     {getDraftSourceLabel(draft.source)}
                   </Text>
                 </View>
@@ -291,34 +292,34 @@ export function DraftsCard({
 
               {/* Content preview */}
               {isHandover && handoverData ? (
-                <View className="bg-white border border-slate-200 rounded-lg p-3 gap-2">
+                <View className="bg-card border border-border rounded-lg p-3 gap-2">
                   {handoverData.summaryLines.length > 0 && (
                     <View className="gap-1 mb-1">
-                      <Text className="text-xs font-bold text-slate-800">
+                      <Text className="text-xs font-bold text-foreground">
                         Summary:
                       </Text>
                       {handoverData.summaryLines.map((line, idx) => (
                         <Text
                           key={idx}
-                          className="text-xs text-slate-700 leading-relaxed"
+                          className="text-xs text-foreground leading-relaxed"
                         >
                           • {line}
                         </Text>
                       ))}
                     </View>
                   )}
-                  <Text className="text-xs font-medium text-slate-700">
+                  <Text className="text-xs font-medium text-foreground">
                     Shared files: {handoverData.sharedFilesCount}{" "}
                     {handoverData.sharedFilesCount === 1 ? "file" : "files"}
                   </Text>
-                  <Text className="text-xs text-slate-500 italic">
+                  <Text className="text-xs text-muted-foreground italic">
                     Only work from paid milestones is shared (contract clause
                     7).
                   </Text>
                 </View>
               ) : (
-                <View className="bg-white border border-slate-200 rounded-lg p-3">
-                  <Text className="text-xs text-slate-800 leading-relaxed">
+                <View className="bg-card border border-border rounded-lg p-3">
+                  <Text className="text-xs text-foreground leading-relaxed">
                     {otherText}
                   </Text>
                 </View>

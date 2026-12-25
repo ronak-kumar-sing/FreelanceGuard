@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import { Button, ErrorBox, Muted } from "./ui";
 import { api, ApiError } from "../lib/api";
 import { formatDate } from "../lib/format";
@@ -13,6 +13,8 @@ import {
   EvidencePackIn,
   parseEvidencePackContent,
 } from "../lib/types";
+import { colors } from "@/lib/theme";
+import { Text } from "@/components/reusables/text";
 
 interface DisputePanelProps {
   dealId: string;
@@ -32,8 +34,8 @@ function getErrorMessage(err: unknown, fallback: string): string {
 
 function CitedLineItem({ line }: { line: CitedLine }) {
   return (
-    <View className="bg-white border border-slate-200 rounded-lg p-2.5 gap-1.5">
-      <Text className="text-xs text-slate-800 leading-relaxed">
+    <View className="bg-card border border-border rounded-lg p-2.5 gap-1.5">
+      <Text className="text-xs text-foreground leading-relaxed">
         {line.text}
       </Text>
       {line.refs.length > 0 && (
@@ -41,9 +43,9 @@ function CitedLineItem({ line }: { line: CitedLine }) {
           {line.refs.map((ref, rIdx) => (
             <View
               key={`${ref}-${rIdx}`}
-              className="bg-indigo-50 border border-indigo-200 rounded px-1.5 py-0.5"
+              className="bg-accent border border-primary/20 rounded px-1.5 py-0.5"
             >
-              <Text className="text-xs font-mono font-semibold text-indigo-700">
+              <Text className="text-xs font-mono font-semibold text-primary">
                 {ref}
               </Text>
             </View>
@@ -156,15 +158,15 @@ export function DisputePanel({
     : null;
 
   return (
-    <View className="bg-slate-50 border border-slate-200 rounded-xl p-4 gap-4">
+    <View className="bg-muted border border-border rounded-xl p-4 gap-4">
       {/* Evidence Pack section */}
       <View className="gap-3">
         <View className="flex-row items-center justify-between flex-wrap gap-2">
-          <Text className="text-sm font-bold text-slate-900">
+          <Text className="text-sm font-bold text-foreground">
             Evidence Pack
           </Text>
           {packDoc?.created_at ? (
-            <Text className="text-xs text-slate-500">
+            <Text className="text-xs text-muted-foreground">
               {formatDate(packDoc.created_at)}
             </Text>
           ) : null}
@@ -187,9 +189,9 @@ export function DisputePanel({
         </View>
 
         {building && (
-          <View className="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex-row items-center gap-3">
-            <ActivityIndicator size="small" color="#4f46e5" />
-            <Text className="text-sm font-medium text-indigo-900 flex-1">
+          <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
+            <ActivityIndicator size="small" color={colors.primary} />
+            <Text className="text-sm font-medium text-primary flex-1">
               The local AI is working. This can take up to a minute.
             </Text>
           </View>
@@ -199,14 +201,14 @@ export function DisputePanel({
 
         {loading && !packDoc ? (
           <View className="py-3 items-center justify-center">
-            <ActivityIndicator size="small" color="#4f46e5" />
+            <ActivityIndicator size="small" color={colors.primary} />
             <Muted className="text-xs mt-1">Loading evidence pack...</Muted>
           </View>
         ) : content ? (
-          <View className="gap-3 pt-2 border-t border-slate-200">
+          <View className="gap-3 pt-2 border-t border-border">
             {content.droppedCount > 0 && (
-              <View className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                <Text className="text-xs font-medium text-amber-900">
+              <View className="bg-warning-soft border border-warning/20 rounded-lg p-3">
+                <Text className="text-xs font-medium text-warning">
                   Lines without a valid citation were removed
                 </Text>
               </View>
@@ -214,7 +216,7 @@ export function DisputePanel({
 
             {content.summary.length > 0 && (
               <View className="gap-2">
-                <Text className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                <Text className="text-xs font-bold uppercase tracking-wider text-foreground">
                   Summary
                 </Text>
                 <View className="gap-2">
@@ -227,7 +229,7 @@ export function DisputePanel({
 
             {content.timeline.length > 0 && (
               <View className="gap-2">
-                <Text className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                <Text className="text-xs font-bold uppercase tracking-wider text-foreground">
                   Timeline
                 </Text>
                 <View className="gap-2">
@@ -240,14 +242,14 @@ export function DisputePanel({
 
             {content.open_questions.length > 0 && (
               <View className="gap-1.5">
-                <Text className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                <Text className="text-xs font-bold uppercase tracking-wider text-foreground">
                   Open questions
                 </Text>
-                <View className="bg-white border border-slate-200 rounded-lg p-3 gap-1">
+                <View className="bg-card border border-border rounded-lg p-3 gap-1">
                   {content.open_questions.map((question, idx) => (
                     <Text
                       key={idx}
-                      className="text-xs text-slate-700 leading-relaxed"
+                      className="text-xs text-foreground leading-relaxed"
                     >
                       • {question}
                     </Text>
@@ -260,8 +262,8 @@ export function DisputePanel({
       </View>
 
       {/* Admin decision section */}
-      <View className="pt-3 border-t border-slate-200 gap-3">
-        <Text className="text-sm font-bold text-slate-900">Admin decision</Text>
+      <View className="pt-3 border-t border-border gap-3">
+        <Text className="text-sm font-bold text-foreground">Admin decision</Text>
 
         {isAdmin ? (
           <View className="gap-3">
@@ -287,13 +289,13 @@ export function DisputePanel({
             </View>
 
             {pendingDecision !== null && (
-              <View className="bg-rose-50 border border-rose-200 rounded-xl p-3 gap-2.5">
-                <Text className="text-xs font-bold text-rose-900">
+              <View className="bg-destructive-soft border border-destructive/20 rounded-xl p-3 gap-2.5">
+                <Text className="text-xs font-bold text-destructive">
                   {pendingDecision === "resolve_pay"
                     ? "Pay the freelancer"
                     : "Refund the client"}
                 </Text>
-                <Text className="text-xs font-medium text-rose-900">
+                <Text className="text-xs font-medium text-destructive">
                   This moves the escrow and cannot be undone.
                 </Text>
                 <View className="flex-row flex-wrap items-center gap-2">

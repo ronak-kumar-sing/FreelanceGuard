@@ -1,11 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, TextInput, View } from "react-native";
 import { Button, Card, ErrorBox, H2, Muted } from "./ui";
 import { api, ApiError } from "../lib/api";
 import { formatDate } from "../lib/format";
@@ -19,6 +13,8 @@ import {
   DecisionIn,
   MilestoneStateOut,
 } from "../lib/types";
+import { colors } from "@/lib/theme";
+import { Text } from "@/components/reusables/text";
 
 interface ChangeRequestsProps {
   dealId: string;
@@ -39,25 +35,25 @@ function getErrorMessage(err: unknown, fallback: string): string {
 }
 
 function ChangeRequestStatusBadge({ status }: { status: ChangeRequestStatus }) {
-  let bgBorder = "bg-slate-100 border-slate-200";
-  let textColor = "text-slate-700";
+  let bgBorder = "bg-muted border-border";
+  let textColor = "text-foreground";
   let label = "Pending";
 
   if (status === "pending") {
-    bgBorder = "bg-amber-50 border-amber-200";
-    textColor = "text-amber-700";
+    bgBorder = "bg-warning-soft border-warning/20";
+    textColor = "text-warning";
     label = "Pending";
   } else if (status === "accepted_revision") {
-    bgBorder = "bg-emerald-50 border-emerald-200";
-    textColor = "text-emerald-700";
+    bgBorder = "bg-success-soft border-success/20";
+    textColor = "text-success";
     label = "Accepted revision";
   } else if (status === "accepted_new_work") {
-    bgBorder = "bg-emerald-50 border-emerald-200";
-    textColor = "text-emerald-700";
+    bgBorder = "bg-success-soft border-success/20";
+    textColor = "text-success";
     label = "Accepted new work";
   } else if (status === "rejected") {
-    bgBorder = "bg-rose-50 border-rose-200";
-    textColor = "text-rose-700";
+    bgBorder = "bg-destructive-soft border-destructive/20";
+    textColor = "text-destructive";
     label = "Rejected";
   }
 
@@ -232,7 +228,7 @@ export function ChangeRequests({
       </View>
 
       {canSubmit && (
-        <View className="bg-slate-50 border border-slate-200 rounded-xl p-4 gap-3">
+        <View className="bg-muted border border-border rounded-xl p-4 gap-3">
           {eligibleMilestones.length === 0 ? (
             <Muted className="text-xs">
               No open milestones available for change requests.
@@ -240,7 +236,7 @@ export function ChangeRequests({
           ) : (
             <>
               <View>
-                <Text className="text-xs font-semibold text-slate-700 mb-1.5">
+                <Text className="text-xs font-semibold text-foreground mb-1.5">
                   Milestone
                 </Text>
                 <View className="flex-row flex-wrap gap-2">
@@ -253,13 +249,13 @@ export function ChangeRequests({
                         disabled={submitting}
                         className={`px-3 py-1.5 rounded-full border ${
                           isSelected
-                            ? "bg-indigo-600 border-indigo-600"
-                            : "bg-white border-slate-300 active:bg-slate-100"
+                            ? "bg-primary border-primary"
+                            : "bg-card border-input active:bg-accent"
                         }`}
                       >
                         <Text
                           className={`text-xs font-semibold ${
-                            isSelected ? "text-white" : "text-slate-700"
+                            isSelected ? "text-primary-foreground" : "text-foreground"
                           }`}
                         >
                           Milestone {m.position}
@@ -272,10 +268,10 @@ export function ChangeRequests({
 
               <View>
                 <View className="flex-row items-center justify-between mb-1">
-                  <Text className="text-xs font-semibold text-slate-700">
+                  <Text className="text-xs font-semibold text-foreground">
                     Requested change
                   </Text>
-                  <Text className="text-xs text-slate-400">
+                  <Text className="text-xs text-muted-foreground">
                     {trimmedText.length}/2000
                   </Text>
                 </View>
@@ -288,16 +284,16 @@ export function ChangeRequests({
                   maxLength={2000}
                   editable={!submitting}
                   textAlignVertical="top"
-                  className="bg-white border border-slate-300 rounded-lg p-3 text-sm text-slate-900 min-h-[96px]"
+                  className="bg-card border border-input rounded-lg p-3 text-sm text-foreground min-h-[96px]"
                 />
               </View>
 
               {submitError ? <ErrorBox message={submitError} /> : null}
 
               {submitting && (
-                <View className="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex-row items-center gap-3">
-                  <ActivityIndicator size="small" color="#4f46e5" />
-                  <Text className="text-sm font-medium text-indigo-900 flex-1">
+                <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
+                  <ActivityIndicator size="small" color={colors.primary} />
+                  <Text className="text-sm font-medium text-primary flex-1">
                     The local AI is working. This can take up to a minute.
                   </Text>
                 </View>
@@ -325,7 +321,7 @@ export function ChangeRequests({
 
       {loading && requests.length === 0 ? (
         <View className="py-4 items-center justify-center">
-          <ActivityIndicator size="small" color="#4f46e5" />
+          <ActivityIndicator size="small" color={colors.primary} />
           <Muted className="text-xs mt-1">Loading change requests...</Muted>
         </View>
       ) : requests.length === 0 ? (
@@ -352,45 +348,45 @@ export function ChangeRequests({
             return (
               <View
                 key={cr.id}
-                className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 gap-2.5"
+                className="bg-muted border border-border rounded-xl p-3.5 gap-2.5"
               >
                 <View className="flex-row items-center justify-between flex-wrap gap-2">
                   <View className="flex-row items-center gap-2 flex-wrap">
-                    <Text className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                    <Text className="text-xs font-bold uppercase tracking-wider text-primary">
                       {milestoneLabel}
                     </Text>
-                    <Text className="text-xs text-slate-500">
+                    <Text className="text-xs text-muted-foreground">
                       {formatDate(cr.created_at)}
                     </Text>
                   </View>
                   <ChangeRequestStatusBadge status={cr.status} />
                 </View>
 
-                <Text className="text-sm text-slate-900 leading-relaxed">
+                <Text className="text-sm text-foreground leading-relaxed">
                   {cr.text}
                 </Text>
 
                 {hasAiResult && (
-                  <View className="bg-white border border-slate-200 rounded-lg p-3 gap-1">
-                    <Text className="text-xs font-bold text-slate-800">
+                  <View className="bg-card border border-border rounded-lg p-3 gap-1">
+                    <Text className="text-xs font-bold text-foreground">
                       AI label (advice)
                     </Text>
                     <View className="flex-row items-center gap-2 flex-wrap">
                       {cr.ai_label ? (
-                        <View className="bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">
-                          <Text className="text-xs font-semibold text-indigo-700">
+                        <View className="bg-accent border border-primary/20 px-2 py-0.5 rounded-full">
+                          <Text className="text-xs font-semibold text-primary">
                             {formatAiLabel(cr.ai_label)}
                           </Text>
                         </View>
                       ) : null}
                       {cr.ai_confidence !== null ? (
-                        <Text className="text-xs font-medium text-slate-600">
+                        <Text className="text-xs font-medium text-muted-foreground">
                           {cr.ai_confidence}% confidence
                         </Text>
                       ) : null}
                     </View>
                     {cr.ai_reason ? (
-                      <Text className="text-xs text-slate-700 leading-relaxed mt-0.5">
+                      <Text className="text-xs text-foreground leading-relaxed mt-0.5">
                         {cr.ai_reason}
                       </Text>
                     ) : null}
@@ -398,15 +394,15 @@ export function ChangeRequests({
                 )}
 
                 {aiError ? (
-                  <View className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                    <Text className="text-xs font-medium text-amber-900">
+                  <View className="bg-warning-soft border border-warning/20 rounded-lg p-3">
+                    <Text className="text-xs font-medium text-warning">
                       {aiError}
                     </Text>
                   </View>
                 ) : null}
 
                 {canDecide && (
-                  <View className="pt-2 border-t border-slate-200 gap-2">
+                  <View className="pt-2 border-t border-border gap-2">
                     <View className="flex-row flex-wrap items-center gap-2">
                       <Button
                         variant="primary"

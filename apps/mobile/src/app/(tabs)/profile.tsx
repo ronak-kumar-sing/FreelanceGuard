@@ -29,6 +29,7 @@ import {
 } from "@/lib/format";
 import { SKILLS } from "@/lib/skills";
 import { cn } from "@/lib/utils";
+import { colors } from "@/lib/theme";
 
 interface ProfileFormErrors {
   headline?: string;
@@ -737,7 +738,7 @@ export default function ProfileScreen() {
 
             {saving && (
               <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
-                <ActivityIndicator size="small" color="#4f46e5" />
+                <ActivityIndicator size="small" color={colors.primary} />
                 <Text className="text-sm font-medium text-accent-foreground flex-1 min-w-0">
                   Saving… the local AI updates your matching profile (up to 30
                   seconds).

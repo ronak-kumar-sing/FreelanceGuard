@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Button, ErrorBox } from "./ui";
 import { api, ApiError } from "../lib/api";
 import { Action, DealDetailOut } from "../lib/types";
+import { Text } from "@/components/reusables/text";
 
 interface ReviewActionsProps {
   dealId: string;
@@ -67,7 +68,7 @@ export function ReviewActions({
           title="Ask for a revision"
         />
       </View>
-      <Text className="text-xs text-slate-500">
+      <Text className="text-xs text-muted-foreground">
         Approving releases the escrow for this milestone to {freelancerName}{" "}
         (simulated).
       </Text>

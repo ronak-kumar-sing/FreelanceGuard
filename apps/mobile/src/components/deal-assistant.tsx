@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import { Button, Card, ErrorBox, H2, Muted } from "./ui";
 import { api, ApiError } from "../lib/api";
 import { formatDate } from "../lib/format";
@@ -10,6 +10,8 @@ import {
   AssistantRunStatus,
   parseAssistantFindings,
 } from "../lib/types";
+import { colors } from "@/lib/theme";
+import { Text } from "@/components/reusables/text";
 
 interface DealAssistantProps {
   dealId: string;
@@ -29,21 +31,21 @@ function getErrorMessage(err: unknown, fallback: string): string {
 }
 
 function AssistantStatusBadge({ status }: { status: AssistantRunStatus }) {
-  let bgBorder = "bg-slate-100 border-slate-200";
-  let textColor = "text-slate-600";
+  let bgBorder = "bg-muted border-border";
+  let textColor = "text-muted-foreground";
 
   if (status === "running") {
-    bgBorder = "bg-indigo-50 border-indigo-200";
-    textColor = "text-indigo-700";
+    bgBorder = "bg-accent border-primary/20";
+    textColor = "text-primary";
   } else if (status === "waiting") {
-    bgBorder = "bg-amber-50 border-amber-200";
-    textColor = "text-amber-700";
+    bgBorder = "bg-warning-soft border-warning/20";
+    textColor = "text-warning";
   } else if (status === "done") {
-    bgBorder = "bg-emerald-50 border-emerald-200";
-    textColor = "text-emerald-700";
+    bgBorder = "bg-success-soft border-success/20";
+    textColor = "text-success";
   } else if (status === "failed") {
-    bgBorder = "bg-rose-50 border-rose-200";
-    textColor = "text-rose-700";
+    bgBorder = "bg-destructive-soft border-destructive/20";
+    textColor = "text-destructive";
   }
 
   return (
@@ -250,9 +252,9 @@ export function DealAssistant({
       )}
 
       {running && (
-        <View className="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex-row items-center gap-3">
-          <ActivityIndicator size="small" color="#4f46e5" />
-          <Text className="text-sm font-medium text-indigo-900 flex-1">
+        <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
+          <ActivityIndicator size="small" color={colors.primary} />
+          <Text className="text-sm font-medium text-primary flex-1">
             The local AI is working. This can take up to a minute.
           </Text>
         </View>
@@ -262,16 +264,16 @@ export function DealAssistant({
 
       {loading && runs.length === 0 ? (
         <View className="py-4 items-center justify-center">
-          <ActivityIndicator size="small" color="#4f46e5" />
+          <ActivityIndicator size="small" color={colors.primary} />
           <Muted className="text-xs mt-1">Loading assistant runs...</Muted>
         </View>
       ) : runs.length === 0 ? (
         <Muted className="text-xs">No assistant runs yet.</Muted>
       ) : (
-        <View className="gap-4 pt-2 border-t border-slate-100">
+        <View className="gap-4 pt-2 border-t border-border">
           {newestFindings.length > 0 && (
             <View className="gap-2">
-              <Text className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              <Text className="text-xs font-bold uppercase tracking-wider text-foreground">
                 Latest findings
               </Text>
               <View className="gap-2">
@@ -280,23 +282,23 @@ export function DealAssistant({
                   return (
                     <View
                       key={`${finding.milestone_id}-${finding.code}-${idx}`}
-                      className="bg-slate-50 border border-slate-200 rounded-lg p-3 gap-1"
+                      className="bg-muted border border-border rounded-lg p-3 gap-1"
                     >
                       <View className="flex-row items-center justify-between gap-2 flex-wrap">
-                        <Text className="text-xs font-bold text-slate-900 flex-1">
+                        <Text className="text-xs font-bold text-foreground flex-1">
                           {finding.position > 0
                             ? `Milestone ${finding.position}: `
                             : ""}
                           {finding.title}
                         </Text>
-                        <View className="bg-slate-200 px-2 py-0.5 rounded-full">
-                          <Text className="text-xs font-medium text-slate-700 capitalize">
+                        <View className="bg-accent px-2 py-0.5 rounded-full">
+                          <Text className="text-xs font-medium text-foreground capitalize">
                             {finding.code.replace(/_/g, " ")}
                           </Text>
                         </View>
                       </View>
                       {detail ? (
-                        <Text className="text-xs text-slate-600">{detail}</Text>
+                        <Text className="text-xs text-muted-foreground">{detail}</Text>
                       ) : null}
                     </View>
                   );
@@ -306,7 +308,7 @@ export function DealAssistant({
           )}
 
           <View className="gap-2">
-            <Text className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            <Text className="text-xs font-bold uppercase tracking-wider text-foreground">
               Past runs
             </Text>
             <View className="gap-2">
@@ -319,21 +321,21 @@ export function DealAssistant({
                 return (
                   <View
                     key={run.id}
-                    className="bg-slate-50 border border-slate-200 rounded-lg p-3 gap-1.5"
+                    className="bg-muted border border-border rounded-lg p-3 gap-1.5"
                   >
                     <View className="flex-row items-center justify-between gap-2 flex-wrap">
                       <AssistantStatusBadge status={run.status} />
-                      <Text className="text-xs text-slate-500">
+                      <Text className="text-xs text-muted-foreground">
                         {formatDate(run.created_at)}
                       </Text>
                     </View>
                     <View className="flex-row items-center flex-wrap gap-2">
-                      <Text className="text-xs font-semibold text-slate-700">
+                      <Text className="text-xs font-semibold text-foreground">
                         {findingCount}{" "}
                         {findingCount === 1 ? "finding" : "findings"}
                       </Text>
                       {outcomeText ? (
-                        <Text className="text-xs text-slate-600">
+                        <Text className="text-xs text-muted-foreground">
                           · {outcomeText}
                         </Text>
                       ) : null}

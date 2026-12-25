@@ -23,6 +23,7 @@ import { api, ApiError } from "@/lib/api";
 import { DealDetailOut } from "@/lib/types";
 import { formatMoney } from "@/lib/format";
 import { pendingActions } from "@/lib/activity";
+import { colors } from "@/lib/theme";
 
 export default function DealsListScreen() {
   const { user } = useSession();
@@ -243,7 +244,7 @@ export default function DealsListScreen() {
                 <View className="flex-row items-start justify-between gap-3 mb-2">
                   <View className="flex-row items-start gap-3 flex-1 min-w-0">
                     <View className="w-10 h-10 rounded-xl bg-accent items-center justify-center shrink-0">
-                      <Icon name="work" size={20} color="#4f46e5" />
+                      <Icon name="work" size={20} color={colors.primary} />
                     </View>
                     <View className="flex-1 min-w-0">
                       <Text
@@ -269,12 +270,12 @@ export default function DealsListScreen() {
                   </Text>
                   <View className="flex-row items-center justify-end gap-2 flex-1 min-w-0">
                     <View className="flex-row items-center gap-1 min-w-0 shrink">
-                      <Icon name="people" size={14} color="#64748b" />
+                      <Icon name="people" size={14} color={colors.mutedForeground} />
                       <Text className="text-xs font-medium text-muted-foreground shrink">
                         {roleText}
                       </Text>
                     </View>
-                    <Icon name="chevron" size={16} color="#94a3b8" />
+                    <Icon name="chevron" size={16} color={colors.mutedForeground} />
                   </View>
                 </View>
               </Card>

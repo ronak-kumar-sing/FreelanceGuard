@@ -7,6 +7,7 @@ import { Icon } from "@/components/icon";
 import { formatDemoUserLabel, shortDemoName } from "@/lib/demo-users";
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { colors } from "@/lib/theme";
 
 export function UserSwitcher() {
   const { user, config, demoLogin, logout } = useSession();
@@ -73,7 +74,7 @@ export function UserSwitcher() {
             accessibilityLabel="Log out"
             className="px-2 py-0.5 rounded-lg border border-border bg-card active:bg-muted flex-row items-center gap-1 shrink-0"
           >
-            <Icon name="logout" size={13} color="#334155" />
+            <Icon name="logout" size={13} color={colors.foreground} />
             <UIText className="text-xs font-semibold text-foreground">
               Log out
             </UIText>
@@ -147,7 +148,7 @@ export function UserSwitcher() {
                 }}
                 className="pl-0.5"
               >
-                <Icon name="close" size={12} color="#ffffff" />
+                <Icon name="close" size={12} color={colors.primaryForeground} />
               </Pressable>
             </View>
           ) : null}

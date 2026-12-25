@@ -1,11 +1,5 @@
 import React, { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import {
   Badge,
@@ -31,6 +25,8 @@ import {
 import { fromMinorUnits, toMinorUnits } from "../../lib/format";
 import { SAMPLE_CHAT } from "../../lib/sample-data";
 import { DEMO_USERS } from "../../lib/demo-users";
+import { colors } from "@/lib/theme";
+import { Text } from "@/components/reusables/text";
 
 interface FormMilestone {
   id: string;
@@ -102,7 +98,7 @@ export default function NewDealScreen() {
           <H1>New deal</H1>
         </View>
         <Card>
-          <Text className="text-base text-slate-700">
+          <Text className="text-base text-foreground">
             Switch to Asha (client) to create a deal.
           </Text>
         </Card>
@@ -364,7 +360,7 @@ export default function NewDealScreen() {
       {/* Step 1: The chat */}
       <Card className="mb-6">
         <H2 className="mb-2">Step 1: The chat</H2>
-        <Text className="text-sm text-slate-700 font-medium mb-2">
+        <Text className="text-sm text-foreground font-medium mb-2">
           Paste your chat with the freelancer
         </Text>
         <TextInput
@@ -374,7 +370,7 @@ export default function NewDealScreen() {
           multiline
           numberOfLines={6}
           textAlignVertical="top"
-          className="bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 mb-3 min-h-[120px]"
+          className="bg-card border border-input rounded-xl p-3 text-sm text-foreground mb-3 min-h-[120px]"
         />
 
         <View className="flex-row flex-wrap items-center gap-3">
@@ -394,9 +390,9 @@ export default function NewDealScreen() {
         </View>
 
         {drafting && (
-          <View className="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 mt-3 flex-row items-center gap-3">
-            <ActivityIndicator size="small" color="#4f46e5" />
-            <Text className="text-sm font-medium text-indigo-900 flex-1">
+          <View className="bg-accent border border-primary/20 rounded-xl p-3.5 mt-3 flex-row items-center gap-3">
+            <ActivityIndicator size="small" color={colors.primary} />
+            <Text className="text-sm font-medium text-primary flex-1">
               The local AI (Ollama) is reading the chat. This can take about a
               minute.
             </Text>
@@ -411,8 +407,8 @@ export default function NewDealScreen() {
         <H2 className="mb-3">Step 2: The editable draft</H2>
 
         {missingInfo.length > 0 && (
-          <View className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 mb-4">
-            <Text className="text-sm font-medium text-amber-800">
+          <View className="bg-warning-soft border border-warning/20 rounded-xl p-3.5 mb-4">
+            <Text className="text-sm font-medium text-warning">
               The AI could not find: {missingInfo.join("; ")}
             </Text>
           </View>
@@ -420,21 +416,21 @@ export default function NewDealScreen() {
 
         {/* Title */}
         <View className="mb-4">
-          <Text className="text-xs font-semibold text-slate-700 mb-1">
+          <Text className="text-xs font-semibold text-foreground mb-1">
             Deal title
           </Text>
           <TextInput
             value={title}
             onChangeText={setTitle}
             placeholder="e.g. Ramen Shop Website"
-            className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
+            className="bg-card border border-input rounded-lg px-3 py-2 text-sm text-foreground"
           />
         </View>
 
         {/* Country and Currency */}
         <View className="flex-row flex-wrap items-center gap-6 mb-4">
           <View>
-            <Text className="text-xs font-semibold text-slate-700 mb-1">
+            <Text className="text-xs font-semibold text-foreground mb-1">
               Country
             </Text>
             <View className="flex-row items-center gap-2">
@@ -442,13 +438,13 @@ export default function NewDealScreen() {
                 onPress={() => handleCountryChange("JP")}
                 className={`px-3 py-1.5 rounded-full border ${
                   country === "JP"
-                    ? "bg-indigo-600 border-indigo-600"
-                    : "bg-white border-slate-300 active:bg-slate-100"
+                    ? "bg-primary border-primary"
+                    : "bg-card border-input active:bg-accent"
                 }`}
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    country === "JP" ? "text-white" : "text-slate-700"
+                    country === "JP" ? "text-primary-foreground" : "text-foreground"
                   }`}
                 >
                   Japan
@@ -458,13 +454,13 @@ export default function NewDealScreen() {
                 onPress={() => handleCountryChange("IN")}
                 className={`px-3 py-1.5 rounded-full border ${
                   country === "IN"
-                    ? "bg-indigo-600 border-indigo-600"
-                    : "bg-white border-slate-300 active:bg-slate-100"
+                    ? "bg-primary border-primary"
+                    : "bg-card border-input active:bg-accent"
                 }`}
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    country === "IN" ? "text-white" : "text-slate-700"
+                    country === "IN" ? "text-primary-foreground" : "text-foreground"
                   }`}
                 >
                   India
@@ -474,11 +470,11 @@ export default function NewDealScreen() {
           </View>
 
           <View>
-            <Text className="text-xs font-semibold text-slate-700 mb-1">
+            <Text className="text-xs font-semibold text-foreground mb-1">
               Currency (read-only)
             </Text>
-            <View className="bg-slate-100 border border-slate-200 rounded-lg px-3 py-1.5 self-start">
-              <Text className="text-sm font-semibold text-slate-700">
+            <View className="bg-muted border border-border rounded-lg px-3 py-1.5 self-start">
+              <Text className="text-sm font-semibold text-foreground">
                 {currency ?? "—"}
               </Text>
             </View>
@@ -490,12 +486,12 @@ export default function NewDealScreen() {
 
         {/* Milestones list */}
         <View className="mb-4">
-          <Text className="text-sm font-semibold text-slate-800 mb-2">
+          <Text className="text-sm font-semibold text-foreground mb-2">
             Milestones
           </Text>
 
           {milestones.length === 0 ? (
-            <View className="bg-slate-50 border border-slate-200 border-dashed rounded-xl p-4 items-center">
+            <View className="bg-muted border border-border border-dashed rounded-xl p-4 items-center">
               <Muted>No milestones yet. Draft with AI or add one below.</Muted>
             </View>
           ) : (
@@ -506,10 +502,10 @@ export default function NewDealScreen() {
                 return (
                   <View
                     key={m.id}
-                    className="bg-slate-50 border border-slate-200 rounded-xl p-4 gap-3"
+                    className="bg-muted border border-border rounded-xl p-4 gap-3"
                   >
                     <View className="flex-row items-center justify-between">
-                      <Text className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                      <Text className="text-xs font-bold uppercase tracking-wider text-primary">
                         Milestone {idx + 1}
                       </Text>
                       <Button
@@ -522,7 +518,7 @@ export default function NewDealScreen() {
 
                     {/* Milestone title */}
                     <View>
-                      <Text className="text-xs font-semibold text-slate-700 mb-1">
+                      <Text className="text-xs font-semibold text-foreground mb-1">
                         Title
                       </Text>
                       <TextInput
@@ -531,13 +527,13 @@ export default function NewDealScreen() {
                           updateMilestone(idx, "title", val)
                         }
                         placeholder="e.g. Home page"
-                        className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
+                        className="bg-card border border-input rounded-lg px-3 py-2 text-sm text-foreground"
                       />
                     </View>
 
                     {/* Done when */}
                     <View>
-                      <Text className="text-xs font-semibold text-slate-700 mb-1">
+                      <Text className="text-xs font-semibold text-foreground mb-1">
                         Done when (one item per line)
                       </Text>
                       <TextInput
@@ -549,14 +545,14 @@ export default function NewDealScreen() {
                         multiline
                         numberOfLines={3}
                         textAlignVertical="top"
-                        className="bg-white border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 min-h-[72px]"
+                        className="bg-card border border-input rounded-lg p-2.5 text-sm text-foreground min-h-[72px]"
                       />
                     </View>
 
                     {/* Price and Due date */}
                     <View className="flex-row flex-wrap gap-3">
                       <View className="flex-1 min-w-[130px]">
-                        <Text className="text-xs font-semibold text-slate-700 mb-1">
+                        <Text className="text-xs font-semibold text-foreground mb-1">
                           {priceUnitLabel}
                         </Text>
                         <TextInput
@@ -568,11 +564,11 @@ export default function NewDealScreen() {
                             currency === "INR" ? "e.g. 1234.50" : "e.g. 60000"
                           }
                           keyboardType="numeric"
-                          className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
+                          className="bg-card border border-input rounded-lg px-3 py-2 text-sm text-foreground"
                         />
                       </View>
                       <View className="flex-1 min-w-[130px]">
-                        <Text className="text-xs font-semibold text-slate-700 mb-1">
+                        <Text className="text-xs font-semibold text-foreground mb-1">
                           Due date (YYYY-MM-DD)
                         </Text>
                         <TextInput
@@ -581,28 +577,28 @@ export default function NewDealScreen() {
                             updateMilestone(idx, "due_date", val)
                           }
                           placeholder="2026-12-15"
-                          className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900"
+                          className="bg-card border border-input rounded-lg px-3 py-2 text-sm text-foreground"
                         />
                       </View>
                     </View>
 
                     {/* Evidence */}
                     {m.evidence && m.evidence.length > 0 && (
-                      <Text className="text-xs text-slate-500 italic mt-0.5">
+                      <Text className="text-xs text-muted-foreground italic mt-0.5">
                         From the chat: {m.evidence.join("; ")}
                       </Text>
                     )}
 
                     {/* Per-milestone Clarity feedback */}
                     {clarityResult && (
-                      <View className="bg-white border border-slate-200 rounded-lg p-3 mt-1 gap-2">
+                      <View className="bg-card border border-border rounded-lg p-3 mt-1 gap-2">
                         <View className="flex-row items-center justify-between">
                           <View className="flex-row items-center gap-2">
                             <Badge
                               status={clarityResult.passed ? "pass" : "fail"}
                               label={clarityResult.passed ? "Pass" : "Fail"}
                             />
-                            <Text className="text-xs font-semibold text-slate-700">
+                            <Text className="text-xs font-semibold text-foreground">
                               Score: {clarityResult.score}
                             </Text>
                           </View>
@@ -614,7 +610,7 @@ export default function NewDealScreen() {
                               {clarityResult.problems.map((prob, pIdx) => (
                                 <Text
                                   key={pIdx}
-                                  className="text-xs text-rose-700"
+                                  className="text-xs text-destructive"
                                 >
                                   • {prob}
                                 </Text>
@@ -625,7 +621,7 @@ export default function NewDealScreen() {
                         {!clarityResult.passed &&
                           clarityResult.suggested_done_when &&
                           clarityResult.suggested_done_when.length > 0 && (
-                            <View className="pt-2 border-t border-slate-100 items-start">
+                            <View className="pt-2 border-t border-border items-start">
                               <Button
                                 variant="secondary"
                                 onPress={() =>
@@ -666,8 +662,8 @@ export default function NewDealScreen() {
         </Muted>
 
         {isFormChangedSinceCheck && (
-          <View className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-3">
-            <Text className="text-xs font-semibold text-amber-800">
+          <View className="bg-warning-soft border border-warning/20 rounded-lg p-3 mb-3">
+            <Text className="text-xs font-semibold text-warning">
               Changed since the check: check again.
             </Text>
           </View>
@@ -712,7 +708,7 @@ export default function NewDealScreen() {
           disabled={creating || !canCreateDeal}
         />
 
-        <Text className="text-xs text-slate-500 mt-2 text-center">
+        <Text className="text-xs text-muted-foreground mt-2 text-center">
           The AI only drafts. You decide what goes into the contract.
         </Text>
       </Card>

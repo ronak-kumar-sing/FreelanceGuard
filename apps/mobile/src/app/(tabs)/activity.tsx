@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import {
   Button,
@@ -12,12 +12,14 @@ import {
   Muted,
   Screen,
   SectionTitle,
-} from "../components/ui";
-import { Icon, type IconName } from "../components/icon";
-import { useSession } from "../lib/session";
-import { api, ApiError } from "../lib/api";
-import { DealDetailOut, EventOut } from "../lib/types";
-import { describeEvent, pendingActions } from "../lib/activity";
+} from "@/components/ui";
+import { Icon, type IconName } from "@/components/icon";
+import { useSession } from "@/lib/session";
+import { api, ApiError } from "@/lib/api";
+import { DealDetailOut, EventOut } from "@/lib/types";
+import { describeEvent, pendingActions } from "@/lib/activity";
+import { colors } from "@/lib/theme";
+import { Text } from "@/components/reusables/text";
 
 interface PendingActionItem {
   dealId: string;
@@ -43,24 +45,24 @@ function getEventVisual(eventType: string): EventVisual {
     case "milestone_auto_release":
     case "milestone_resolve_pay":
     case "wallet_topped_up":
-      return { icon: "money", circle: "bg-emerald-50", color: "#059669" };
+      return { icon: "money", circle: "bg-success-soft", color: colors.success };
     case "milestone_submit":
     case "submission_created":
-      return { icon: "send", circle: "bg-indigo-50", color: "#4f46e5" };
+      return { icon: "send", circle: "bg-accent", color: colors.primary };
     case "milestone_mark_ghosted":
-      return { icon: "warning", circle: "bg-rose-50", color: "#e11d48" };
+      return { icon: "warning", circle: "bg-destructive-soft", color: colors.destructive };
     case "milestone_open_dispute":
-      return { icon: "dispute", circle: "bg-rose-50", color: "#e11d48" };
+      return { icon: "dispute", circle: "bg-destructive-soft", color: colors.destructive };
     case "contract_locked":
-      return { icon: "lock", circle: "bg-indigo-50", color: "#4f46e5" };
+      return { icon: "lock", circle: "bg-accent", color: colors.primary };
     case "submission_checked":
     case "rescue_matched":
     case "breach_notice_drafted":
     case "rulebook_check_created":
     case "assistant_run_started":
-      return { icon: "ai", circle: "bg-purple-50", color: "#9333ea" };
+      return { icon: "ai", circle: "bg-accent", color: colors.primary };
     default:
-      return { icon: "history", circle: "bg-slate-100", color: "#475569" };
+      return { icon: "history", circle: "bg-muted", color: colors.mutedForeground };
   }
 }
 
@@ -210,17 +212,17 @@ export default function ActivityScreen() {
                     onPress={() => router.push(`/deals/${item.dealId}`)}
                   >
                     <View className="flex-row items-center gap-3">
-                      <View className="w-8 h-8 rounded-full items-center justify-center shrink-0 bg-amber-50">
-                        <Icon name="warning" size={16} color="#d97706" />
+                      <View className="w-8 h-8 rounded-full items-center justify-center shrink-0 bg-warning-soft">
+                        <Icon name="warning" size={16} color={colors.warning} />
                       </View>
                       <View className="flex-1 min-w-0">
-                        <Text className="text-base font-semibold text-slate-900 mb-0.5">
+                        <Text className="text-base font-semibold text-foreground mb-0.5">
                           {item.text}
                         </Text>
                         <Muted>{item.dealTitle}</Muted>
                       </View>
                       <View className="shrink-0">
-                        <Icon name="chevron" size={16} color="#94a3b8" />
+                        <Icon name="chevron" size={16} color={colors.mutedForeground} />
                       </View>
                     </View>
                   </Card>
@@ -269,7 +271,7 @@ export default function ActivityScreen() {
                           />
                         </View>
                         <View className="flex-1 min-w-0">
-                          <Text className="text-sm font-medium text-slate-900 mb-1">
+                          <Text className="text-sm font-medium text-foreground mb-1">
                             {describeEvent(ev, deal, user.id)}
                           </Text>
                           <View className="flex-row items-center justify-between flex-wrap gap-x-2 gap-y-0.5">
@@ -278,7 +280,7 @@ export default function ActivityScreen() {
                           </View>
                         </View>
                         <View className="shrink-0">
-                          <Icon name="chevron" size={16} color="#94a3b8" />
+                          <Icon name="chevron" size={16} color={colors.mutedForeground} />
                         </View>
                       </View>
                     </Card>

@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import {
   Badge,
@@ -34,6 +34,7 @@ import { RulebookCheck } from "../../components/rulebook-check";
 import { DealAssistant } from "../../components/deal-assistant";
 import { DisputePanel } from "../../components/dispute-panel";
 import { BreachNotice } from "../../components/breach-notice";
+import { Text } from "@/components/reusables/text";
 
 function doneWhenByPosition(content: Record<string, unknown>): string[][] {
   const raw = content.milestones;
@@ -290,7 +291,7 @@ export default function DealDetailScreen() {
     return (
       <Screen>
         <Card>
-          <Text className="text-base text-slate-700">Deal not found.</Text>
+          <Text className="text-base text-foreground">Deal not found.</Text>
         </Card>
       </Screen>
     );
@@ -501,7 +502,7 @@ export default function DealDetailScreen() {
       <Card className="mb-4">
         <View className="flex-row items-start justify-between gap-3 mb-3">
           <View className="flex-1">
-            <Text className="text-xl font-bold text-slate-900 mb-1">
+            <Text className="text-xl font-bold text-foreground mb-1">
               {deal.title}
             </Text>
             <Muted>
@@ -510,22 +511,22 @@ export default function DealDetailScreen() {
           </View>
           <Badge status={deal.status} />
         </View>
-        <View className="flex-row flex-wrap items-center justify-between pt-3 border-t border-slate-100 gap-3">
+        <View className="flex-row flex-wrap items-center justify-between pt-3 border-t border-border gap-3">
           <View>
             <Muted>Total</Muted>
-            <Text className="text-lg font-bold text-slate-900">
+            <Text className="text-lg font-bold text-foreground">
               {formatMoney(deal.total_price, deal.currency)}
             </Text>
           </View>
           <View>
             <Muted>Locked version</Muted>
-            <Text className="text-sm font-semibold text-slate-800">
+            <Text className="text-sm font-semibold text-foreground">
               {lockedVersionText}
             </Text>
           </View>
           <View>
             <Muted>Your role</Muted>
-            <Text className="text-sm font-semibold text-indigo-600 capitalize">
+            <Text className="text-sm font-semibold text-primary capitalize">
               {user.isAdmin || user.roleLabel === "Admin" ? "admin" : role}
             </Text>
           </View>
@@ -539,27 +540,27 @@ export default function DealDetailScreen() {
           <View className="flex-row flex-wrap justify-between gap-4">
             <View className="flex-1 min-w-[120px]">
               <Muted>Client wallet</Muted>
-              <Text className="text-base font-bold text-slate-900 mt-1">
+              <Text className="text-base font-bold text-foreground mt-1">
                 {formatMoney(balances.client_wallet, balances.currency)}
               </Text>
             </View>
             <View className="flex-1 min-w-[120px]">
               <Muted>Escrow</Muted>
-              <Text className="text-base font-bold text-slate-900 mt-1">
+              <Text className="text-base font-bold text-foreground mt-1">
                 {formatMoney(totalEscrow, balances.currency)}
               </Text>
             </View>
             <View className="flex-1 min-w-[120px]">
               <Muted>Freelancer wallet</Muted>
-              <Text className="text-base font-bold text-slate-900 mt-1">
+              <Text className="text-base font-bold text-foreground mt-1">
                 {formatMoney(balances.freelancer_wallet, balances.currency)}
               </Text>
             </View>
           </View>
 
           {role === "client" && isLocked && (
-            <View className="mt-4 pt-4 border-t border-slate-100">
-              <Text className="text-xs font-semibold text-slate-700 mb-1">
+            <View className="mt-4 pt-4 border-t border-border">
+              <Text className="text-xs font-semibold text-foreground mb-1">
                 {deal.currency === "INR"
                   ? "Amount (₹)"
                   : "Amount (¥, whole yen)"}
@@ -572,7 +573,7 @@ export default function DealDetailScreen() {
                     deal.currency === "INR" ? "e.g. 5000.00" : "e.g. 50000"
                   }
                   keyboardType="numeric"
-                  className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 flex-1 min-w-[140px]"
+                  className="bg-card border border-input rounded-lg px-3 py-2 text-sm text-foreground flex-1 min-w-[140px]"
                 />
                 <Button
                   variant="primary"
@@ -592,14 +593,14 @@ export default function DealDetailScreen() {
           {topUpError && <ErrorBox message={topUpError} className="mt-3" />}
 
           {hasFundByTransfer && (
-            <View className="mt-3 bg-indigo-50 border border-indigo-200 rounded-lg p-2.5">
-              <Text className="text-xs font-medium text-indigo-800">
+            <View className="mt-3 bg-accent border border-primary/20 rounded-lg p-2.5">
+              <Text className="text-xs font-medium text-primary">
                 Escrow moved from the original deal (simulated transfer).
               </Text>
             </View>
           )}
 
-          <Text className="text-xs text-slate-500 mt-3">
+          <Text className="text-xs text-muted-foreground mt-3">
             Simulated ledger: no real money moves (golden rule 2).
           </Text>
         </Card>
@@ -617,10 +618,10 @@ export default function DealDetailScreen() {
           {isLocked && <Badge status="pass" label="Locked" />}
         </View>
 
-        <View className="flex-row flex-wrap items-center gap-6 py-2 border-t border-b border-slate-100 my-2">
+        <View className="flex-row flex-wrap items-center gap-6 py-2 border-t border-b border-border my-2">
           <View>
             <Muted>Client accepted</Muted>
-            <Text className="text-sm font-semibold text-slate-800 mt-0.5">
+            <Text className="text-sm font-semibold text-foreground mt-0.5">
               {deal.latest_version.client_accepted_at
                 ? formatDate(deal.latest_version.client_accepted_at)
                 : "—"}
@@ -628,7 +629,7 @@ export default function DealDetailScreen() {
           </View>
           <View>
             <Muted>Freelancer accepted</Muted>
-            <Text className="text-sm font-semibold text-slate-800 mt-0.5">
+            <Text className="text-sm font-semibold text-foreground mt-0.5">
               {deal.latest_version.freelancer_accepted_at
                 ? formatDate(deal.latest_version.freelancer_accepted_at)
                 : "—"}
@@ -650,7 +651,7 @@ export default function DealDetailScreen() {
           </View>
         )}
 
-        <Text className="text-xs text-slate-500 mt-2">
+        <Text className="text-xs text-muted-foreground mt-2">
           Accepting locks the contract. After the lock, nobody can change it
           without a new version.
         </Text>
@@ -672,7 +673,7 @@ export default function DealDetailScreen() {
       {(handover || handoverError) && (
         <Card className="mb-4">
           <H2 className="mb-1">Handover from the previous freelancer</H2>
-          <Text className="text-xs text-slate-500 mb-3">
+          <Text className="text-xs text-muted-foreground mb-3">
             Only work from paid milestones is shared (contract clause 7).
           </Text>
 
@@ -684,8 +685,8 @@ export default function DealDetailScreen() {
             <View className="gap-3">
               {/* Summary */}
               {handover.summary && handover.summary.length > 0 && (
-                <View className="bg-slate-50 border border-slate-200 rounded-lg p-3 gap-1">
-                  <Text className="text-xs font-bold text-slate-800 mb-0.5">
+                <View className="bg-muted border border-border rounded-lg p-3 gap-1">
+                  <Text className="text-xs font-bold text-foreground mb-0.5">
                     Summary
                   </Text>
                   {handover.summary.map((item, idx) => {
@@ -693,7 +694,7 @@ export default function DealDetailScreen() {
                     return text ? (
                       <Text
                         key={idx}
-                        className="text-xs text-slate-700 leading-relaxed"
+                        className="text-xs text-foreground leading-relaxed"
                       >
                         • {text}
                       </Text>
@@ -705,7 +706,7 @@ export default function DealDetailScreen() {
               {/* Agreed */}
               {handover.agreed && handover.agreed.length > 0 && (
                 <View className="gap-1.5">
-                  <Text className="text-xs font-bold text-slate-800">
+                  <Text className="text-xs font-bold text-foreground">
                     Agreed milestones
                   </Text>
                   {handover.agreed.map((item, idx) => {
@@ -714,16 +715,16 @@ export default function DealDetailScreen() {
                     return (
                       <View
                         key={idx}
-                        className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 gap-1"
+                        className="bg-muted border border-border rounded-lg p-2.5 gap-1"
                       >
-                        <Text className="text-xs font-bold text-slate-900">
+                        <Text className="text-xs font-bold text-foreground">
                           {position ? `Milestone ${position}: ` : ""}
                           {title}
                         </Text>
                         {doneWhen.map((dw, dIdx) => (
                           <Text
                             key={dIdx}
-                            className="text-xs text-slate-600 pl-1"
+                            className="text-xs text-muted-foreground pl-1"
                           >
                             • {dw}
                           </Text>
@@ -737,7 +738,7 @@ export default function DealDetailScreen() {
               {/* Files shared */}
               {handover.files_shared && handover.files_shared.length > 0 && (
                 <View className="gap-1.5">
-                  <Text className="text-xs font-bold text-slate-800">
+                  <Text className="text-xs font-bold text-foreground">
                     Shared files
                   </Text>
                   <View className="gap-1">
@@ -746,10 +747,10 @@ export default function DealDetailScreen() {
                       return (
                         <View
                           key={idx}
-                          className="flex-row items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5"
+                          className="flex-row items-center gap-1.5 bg-muted border border-border rounded-lg px-2.5 py-1.5"
                         >
-                          <Text className="text-xs text-slate-500">📄</Text>
-                          <Text className="text-xs font-medium text-slate-800">
+                          <Text className="text-xs text-muted-foreground">📄</Text>
+                          <Text className="text-xs font-medium text-foreground">
                             {fname || "Shared file"}
                           </Text>
                         </View>
@@ -762,7 +763,7 @@ export default function DealDetailScreen() {
               {/* Links shared */}
               {handover.links_shared && handover.links_shared.length > 0 && (
                 <View className="gap-1.5">
-                  <Text className="text-xs font-bold text-slate-800">
+                  <Text className="text-xs font-bold text-foreground">
                     Shared links
                   </Text>
                   <View className="gap-1">
@@ -771,10 +772,10 @@ export default function DealDetailScreen() {
                       return (
                         <View
                           key={idx}
-                          className="flex-row items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5"
+                          className="flex-row items-center gap-1.5 bg-muted border border-border rounded-lg px-2.5 py-1.5"
                         >
-                          <Text className="text-xs text-slate-500">🔗</Text>
-                          <Text className="text-xs font-medium text-indigo-600">
+                          <Text className="text-xs text-muted-foreground">🔗</Text>
+                          <Text className="text-xs font-medium text-primary">
                             {link}
                           </Text>
                         </View>
@@ -792,7 +793,7 @@ export default function DealDetailScreen() {
       {role === "client" && (rescue || overdueMilestone || rescueError) && (
         <Card
           className={`mb-4 ${
-            !rescue && overdueMilestone ? "bg-rose-50 border-rose-200" : ""
+            !rescue && overdueMilestone ? "bg-destructive-soft border-destructive/20" : ""
           }`}
         >
           {rescue ? (
@@ -816,7 +817,7 @@ export default function DealDetailScreen() {
           ) : overdueMilestone ? (
             <View>
               <View className="mb-3">
-                <Text className="text-sm font-semibold text-rose-900">
+                <Text className="text-sm font-semibold text-destructive">
                   Milestone {overdueMilestone.position} is overdue with no word
                   from the freelancer.
                 </Text>
@@ -882,17 +883,17 @@ export default function DealDetailScreen() {
                 <Card key={m.id}>
                   <View className="flex-row items-start justify-between gap-2 mb-2">
                     <View className="flex-1">
-                      <Text className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-0.5">
+                      <Text className="text-xs font-semibold uppercase tracking-wider text-primary mb-0.5">
                         Milestone {m.position}
                       </Text>
-                      <Text className="text-base font-bold text-slate-900">
+                      <Text className="text-base font-bold text-foreground">
                         {m.title}
                       </Text>
                     </View>
                     <Badge status={m.status} />
                   </View>
                   <View className="flex-row items-center gap-4 mb-3">
-                    <Text className="text-sm font-semibold text-slate-800">
+                    <Text className="text-sm font-semibold text-foreground">
                       {formatMoney(m.price, deal.currency)}
                     </Text>
                     {m.due_date ? (
@@ -900,8 +901,8 @@ export default function DealDetailScreen() {
                     ) : null}
                   </View>
                   {doneWhen.length > 0 && (
-                    <View className="bg-slate-50 rounded-lg p-3 mb-3 border border-slate-100">
-                      <Text className="text-xs font-semibold text-slate-700 mb-1.5">
+                    <View className="bg-muted rounded-lg p-3 mb-3 border border-border">
+                      <Text className="text-xs font-semibold text-foreground mb-1.5">
                         Done when:
                       </Text>
                       {doneWhen.map((bullet, idx) => (
@@ -909,8 +910,8 @@ export default function DealDetailScreen() {
                           key={idx}
                           className="flex-row items-start gap-2 mb-1"
                         >
-                          <Text className="text-slate-400 leading-tight">•</Text>
-                          <Text className="text-sm text-slate-600 flex-1 leading-tight">
+                          <Text className="text-sm text-muted-foreground leading-tight">•</Text>
+                          <Text className="text-sm text-muted-foreground flex-1 leading-tight">
                             {bullet}
                           </Text>
                         </View>
@@ -920,7 +921,7 @@ export default function DealDetailScreen() {
 
                   {/* AI Submission Check report: shown when submitted, revision, or paid */}
                   {showReport && (
-                    <View className="pt-3 border-t border-slate-100 mb-3">
+                    <View className="pt-3 border-t border-border mb-3">
                       <SubmissionReport
                         dealId={deal.id}
                         milestoneId={m.id}
@@ -933,7 +934,7 @@ export default function DealDetailScreen() {
 
                   {/* Breach Notice (Clause 6): client draft/send or sent notice */}
                   {showBreachNotice && (
-                    <View className="pt-3 border-t border-slate-100 mb-3">
+                    <View className="pt-3 border-t border-border mb-3">
                       <BreachNotice
                         dealId={deal.id}
                         milestoneId={m.id}
@@ -949,7 +950,7 @@ export default function DealDetailScreen() {
 
                   {/* Dispute panel: shown when disputed */}
                   {m.status === "disputed" && (
-                    <View className="pt-3 border-t border-slate-100 mb-3">
+                    <View className="pt-3 border-t border-border mb-3">
                       <DisputePanel
                         dealId={deal.id}
                         milestoneId={m.id}
@@ -959,7 +960,7 @@ export default function DealDetailScreen() {
                   )}
 
                   {/* Milestone actions */}
-                  <View className="pt-2 border-t border-slate-100">
+                  <View className="pt-2 border-t border-border">
                     {role === "client" && isLocked && m.status === "draft" ? (
                       <View className="flex-row items-center justify-between flex-wrap gap-2">
                         <Button
@@ -1029,8 +1030,8 @@ export default function DealDetailScreen() {
                             />
                           </View>
                         ) : (
-                          <View className="bg-rose-50 border border-rose-200 rounded-xl p-3 gap-2.5">
-                            <Text className="text-xs font-medium text-rose-900">
+                          <View className="bg-destructive-soft border border-destructive/20 rounded-xl p-3 gap-2.5">
+                            <Text className="text-xs font-medium text-destructive">
                               A neutral admin will decide. Money stays in escrow
                               until then.
                             </Text>
@@ -1103,16 +1104,16 @@ export default function DealDetailScreen() {
         <View className="flex-row items-center justify-between flex-wrap gap-3">
           <View className="flex-row items-center gap-2">
             {isVerified ? (
-              <View className="flex-row items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
-                <Text className="text-emerald-700 font-bold">✓</Text>
-                <Text className="text-sm font-semibold text-emerald-800">
+              <View className="flex-row items-center gap-1.5 bg-success-soft border border-success/20 px-3 py-1.5 rounded-full">
+                <Text className="text-sm text-success font-bold">✓</Text>
+                <Text className="text-sm font-semibold text-success">
                   Event log verified
                 </Text>
               </View>
             ) : (
-              <View className="flex-row items-center gap-1.5 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-full">
-                <Text className="text-rose-700 font-bold">⚠️</Text>
-                <Text className="text-sm font-semibold text-rose-800">
+              <View className="flex-row items-center gap-1.5 bg-destructive-soft border border-destructive/20 px-3 py-1.5 rounded-full">
+                <Text className="text-sm text-destructive font-bold">⚠️</Text>
+                <Text className="text-sm font-semibold text-destructive">
                   Event log verification warning
                 </Text>
               </View>
@@ -1124,7 +1125,7 @@ export default function DealDetailScreen() {
         </View>
 
         {/* M9-03: Event log toggle */}
-        <View className="mt-4 pt-4 border-t border-slate-100">
+        <View className="mt-4 pt-4 border-t border-border">
           <View className="flex-row items-center justify-between mb-2">
             <Button
               variant="secondary"
@@ -1136,7 +1137,7 @@ export default function DealDetailScreen() {
 
           {showEventLog && (
             <View className="gap-2.5 mt-2">
-              <Text className="text-sm font-bold text-slate-800">
+              <Text className="text-sm font-bold text-foreground">
                 Event log (hash-chained: each event includes the hash of the one
                 before)
               </Text>
@@ -1147,33 +1148,33 @@ export default function DealDetailScreen() {
                   {sortedEvents.map((evt) => (
                     <View
                       key={evt.seq}
-                      className="bg-slate-50 border border-slate-200 rounded-lg p-3"
+                      className="bg-muted border border-border rounded-lg p-3"
                     >
                       <View className="flex-row items-center justify-between flex-wrap gap-2 mb-1">
                         <View className="flex-row items-center gap-2">
-                          <View className="bg-slate-200 px-2 py-0.5 rounded-full">
-                            <Text className="text-xs font-mono font-bold text-slate-700">
+                          <View className="bg-accent px-2 py-0.5 rounded-full">
+                            <Text className="text-xs font-mono font-bold text-foreground">
                               #{evt.seq}
                             </Text>
                           </View>
-                          <Text className="text-xs font-bold text-slate-900">
+                          <Text className="text-xs font-bold text-foreground">
                             {evt.event_type}
                           </Text>
                         </View>
-                        <Text className="text-xs text-slate-500">
+                        <Text className="text-xs text-muted-foreground">
                           {formatDate(evt.created_at)}
                         </Text>
                       </View>
                       <View className="flex-row flex-wrap items-center gap-4 mt-1">
-                        <Text className="text-xs font-mono text-slate-600">
+                        <Text className="text-xs font-mono text-muted-foreground">
                           hash:{" "}
-                          <Text className="font-semibold text-slate-800">
+                          <Text className="text-xs font-semibold text-foreground">
                             {evt.hash.slice(0, 10)}
                           </Text>
                         </Text>
-                        <Text className="text-xs font-mono text-slate-600">
+                        <Text className="text-xs font-mono text-muted-foreground">
                           prev:{" "}
-                          <Text className="font-semibold text-slate-800">
+                          <Text className="text-xs font-semibold text-foreground">
                             {evt.prev_hash.slice(0, 10)}
                           </Text>
                         </Text>

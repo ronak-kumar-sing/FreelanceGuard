@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Link, useFocusEffect, useRouter } from "expo-router";
 import {
   Button,
@@ -13,6 +13,7 @@ import {
 import { api, ApiError } from "../lib/api";
 import { useSession } from "../lib/session";
 import { OutboxEmailOut, UserOut, VerifyEmailIn } from "../lib/types";
+import { Text } from "@/components/reusables/text";
 
 function formatMessageDate(iso: string): string {
   if (!iso) return "";
@@ -146,8 +147,8 @@ export default function InboxScreen() {
         </View>
       </View>
 
-      <View className="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 mb-5">
-        <Text className="text-xs font-medium text-indigo-900">
+      <View className="bg-accent border border-primary/20 rounded-xl p-3.5 mb-5">
+        <Text className="text-xs font-medium text-primary">
           Demo only: FreelanceGuard does not send real email. Messages are kept
           here.
         </Text>
@@ -159,13 +160,13 @@ export default function InboxScreen() {
         <Loading message="Loading messages..." />
       ) : outboxOff ? (
         <Card>
-          <Text className="text-sm text-slate-700 font-medium">
+          <Text className="text-sm text-foreground font-medium">
             The demo inbox is off on this server.
           </Text>
         </Card>
       ) : messages && messages.length === 0 ? (
         <Card className="items-center py-12 gap-4">
-          <Text className="text-base text-slate-600 font-medium">
+          <Text className="text-base text-muted-foreground font-medium">
             No messages yet.
           </Text>
           <Button
@@ -187,7 +188,7 @@ export default function InboxScreen() {
             return (
               <Card key={msg.id} className="gap-3">
                 <View className="flex-row items-start justify-between gap-2 flex-wrap">
-                  <Text className="text-base font-bold text-slate-900 flex-1">
+                  <Text className="text-base font-bold text-foreground flex-1">
                     {msg.subject}
                   </Text>
                   <Muted className="text-xs">
@@ -197,7 +198,7 @@ export default function InboxScreen() {
 
                 <Text
                   selectable
-                  className="text-sm text-slate-700 leading-relaxed"
+                  className="text-sm text-foreground leading-relaxed"
                 >
                   {msg.body}
                 </Text>
@@ -206,20 +207,20 @@ export default function InboxScreen() {
 
                 {token ? (
                   isVerifiedHere ? (
-                    <View className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex-row flex-wrap items-center justify-between gap-3">
-                      <Text className="text-sm font-semibold text-emerald-800">
+                    <View className="bg-success-soft border border-success/20 rounded-xl p-3.5 flex-row flex-wrap items-center justify-between gap-3">
+                      <Text className="text-sm font-semibold text-success">
                         Email verified.
                       </Text>
                       <Link href="/" asChild>
                         <Pressable accessibilityRole="link">
-                          <Text className="text-sm font-semibold text-indigo-600">
+                          <Text className="text-sm font-semibold text-primary">
                             Deals
                           </Text>
                         </Pressable>
                       </Link>
                     </View>
                   ) : (
-                    <View className="pt-2 border-t border-slate-100 items-start">
+                    <View className="pt-2 border-t border-border items-start">
                       <Button
                         variant="primary"
                         onPress={() => {

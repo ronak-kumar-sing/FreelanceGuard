@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Link, useLocalSearchParams } from "expo-router";
 import { Card, ErrorBox, H1, Loading, Screen } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import { useSession } from "../lib/session";
 import { UserOut, VerifyEmailIn } from "../lib/types";
+import { Text } from "@/components/reusables/text";
 
 export default function VerifyEmailScreen() {
   const params = useLocalSearchParams<{ token?: string | string[] }>();
@@ -84,15 +85,15 @@ export default function VerifyEmailScreen() {
           <Loading message="Verifying email..." />
         ) : verified ? (
           <View className="gap-3">
-            <View className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-              <Text className="text-sm font-semibold text-emerald-800">
+            <View className="bg-success-soft border border-success/20 rounded-xl p-4">
+              <Text className="text-sm font-semibold text-success">
                 Email verified.
               </Text>
             </View>
             <View className="items-start">
               <Link href={user ? "/" : "/login"} asChild>
                 <Pressable accessibilityRole="link">
-                  <Text className="text-sm font-semibold text-indigo-600">
+                  <Text className="text-sm font-semibold text-primary">
                     {user ? "Back to Deals" : "Log in"}
                   </Text>
                 </Pressable>
@@ -105,7 +106,7 @@ export default function VerifyEmailScreen() {
             <View className="items-start">
               <Link href={user ? "/" : "/login"} asChild>
                 <Pressable accessibilityRole="link">
-                  <Text className="text-sm font-semibold text-indigo-600">
+                  <Text className="text-sm font-semibold text-primary">
                     {user ? "Back to Deals" : "Log in"}
                   </Text>
                 </Pressable>

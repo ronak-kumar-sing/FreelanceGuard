@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import {
   Button,
@@ -14,6 +14,7 @@ import {
 import { api, ApiError } from "../lib/api";
 import { useSession } from "../lib/session";
 import { UsageSummaryOut } from "../lib/types";
+import { Text } from "@/components/reusables/text";
 
 const PERIOD_OPTIONS = [7, 30, 90] as const;
 type PeriodDays = (typeof PERIOD_OPTIONS)[number];
@@ -110,7 +111,7 @@ export default function AdminUsageScreen() {
           />
         </View>
         <Card>
-          <Text className="text-base text-slate-700 font-medium">
+          <Text className="text-base text-foreground font-medium">
             Admins only.
           </Text>
         </Card>
@@ -151,13 +152,13 @@ export default function AdminUsageScreen() {
               accessibilityState={{ selected: isActive }}
               className={`px-3.5 py-1.5 rounded-full border ${
                 isActive
-                  ? "bg-indigo-600 border-indigo-600"
-                  : "bg-white border-slate-300 active:bg-slate-100"
+                  ? "bg-primary border-primary"
+                  : "bg-card border-input active:bg-accent"
               }`}
             >
               <Text
                 className={`text-xs font-semibold ${
-                  isActive ? "text-white" : "text-slate-700"
+                  isActive ? "text-primary-foreground" : "text-foreground"
                 }`}
               >
                 {option} days
@@ -173,7 +174,7 @@ export default function AdminUsageScreen() {
         <Loading message="Loading AI usage..." />
       ) : summary && summary.total_runs === 0 ? (
         <Card className="items-center py-12">
-          <Text className="text-base text-slate-600 font-medium">
+          <Text className="text-base text-muted-foreground font-medium">
             No AI runs in this period.
           </Text>
         </Card>
@@ -182,46 +183,46 @@ export default function AdminUsageScreen() {
           <Card className="gap-4">
             <H2>Totals ({days} days)</H2>
             <View className="flex-row flex-wrap gap-3">
-              <View className="flex-1 min-w-[130px] bg-slate-50 rounded-lg p-3 border border-slate-100 gap-1">
-                <Text className="text-xs font-medium text-slate-500">
+              <View className="flex-1 min-w-[130px] bg-muted rounded-lg p-3 border border-border gap-1">
+                <Text className="text-xs font-medium text-muted-foreground">
                   Total AI runs
                 </Text>
-                <Text className="text-xl font-bold text-slate-900">
+                <Text className="text-xl font-bold text-foreground">
                   {formatCount(summary.total_runs)}
                 </Text>
               </View>
 
-              <View className="flex-1 min-w-[130px] bg-slate-50 rounded-lg p-3 border border-slate-100 gap-1">
-                <Text className="text-xs font-medium text-slate-500">
+              <View className="flex-1 min-w-[130px] bg-muted rounded-lg p-3 border border-border gap-1">
+                <Text className="text-xs font-medium text-muted-foreground">
                   Actual cost
                 </Text>
-                <Text className="text-xl font-bold text-slate-900">
+                <Text className="text-xl font-bold text-foreground">
                   {summary.total_cost_display}
                 </Text>
                 {summary.total_cost_micro_usd === 0 ? (
-                  <Text className="text-xs font-medium text-emerald-700">
+                  <Text className="text-xs font-medium text-success">
                     Local model: free
                   </Text>
                 ) : null}
               </View>
 
-              <View className="flex-1 min-w-[130px] bg-slate-50 rounded-lg p-3 border border-slate-100 gap-1">
-                <Text className="text-xs font-medium text-slate-500">
+              <View className="flex-1 min-w-[130px] bg-muted rounded-lg p-3 border border-border gap-1">
+                <Text className="text-xs font-medium text-muted-foreground">
                   Reference cost (paid)
                 </Text>
-                <Text className="text-xl font-bold text-slate-900">
+                <Text className="text-xl font-bold text-foreground">
                   {summary.total_reference_cost_display}
                 </Text>
               </View>
 
-              <View className="flex-1 min-w-[130px] bg-slate-50 rounded-lg p-3 border border-slate-100 gap-1">
-                <Text className="text-xs font-medium text-slate-500">
+              <View className="flex-1 min-w-[130px] bg-muted rounded-lg p-3 border border-border gap-1">
+                <Text className="text-xs font-medium text-muted-foreground">
                   Reference cost / deal
                 </Text>
-                <Text className="text-xl font-bold text-slate-900">
+                <Text className="text-xl font-bold text-foreground">
                   {summary.reference_cost_per_deal_display}
                 </Text>
-                <Text className="text-xs text-slate-500">
+                <Text className="text-xs text-muted-foreground">
                   {formatCount(summary.deals_with_ai)}{" "}
                   {summary.deals_with_ai === 1 ? "deal" : "deals"} with AI
                 </Text>
@@ -239,44 +240,44 @@ export default function AdminUsageScreen() {
               return (
                 <Card key={item.feature} className="gap-3">
                   <View className="flex-row items-center justify-between gap-2 flex-wrap">
-                    <Text className="text-base font-bold text-slate-900">
+                    <Text className="text-base font-bold text-foreground">
                       {formatFeatureName(item.feature)}
                     </Text>
-                    <Text className="text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                    <Text className="text-xs font-semibold text-primary bg-accent border border-primary/20 px-2.5 py-0.5 rounded-full">
                       {formatMicroUsd(refCostPerRunMicroUsd)} / run
                     </Text>
                   </View>
 
-                  <View className="flex-row flex-wrap gap-y-2.5 gap-x-4 pt-2 border-t border-slate-100">
+                  <View className="flex-row flex-wrap gap-y-2.5 gap-x-4 pt-2 border-t border-border">
                     <View className="min-w-[90px] flex-1 gap-0.5">
-                      <Text className="text-xs text-slate-500">Runs</Text>
-                      <Text className="text-sm font-semibold text-slate-900">
+                      <Text className="text-xs text-muted-foreground">Runs</Text>
+                      <Text className="text-sm font-semibold text-foreground">
                         {formatCount(item.runs)}
                       </Text>
                     </View>
 
                     <View className="min-w-[90px] flex-1 gap-0.5">
-                      <Text className="text-xs text-slate-500">OK rate</Text>
-                      <Text className="text-sm font-semibold text-slate-900">
+                      <Text className="text-xs text-muted-foreground">OK rate</Text>
+                      <Text className="text-sm font-semibold text-foreground">
                         {okPercent}%
                       </Text>
                     </View>
 
                     <View className="min-w-[120px] flex-1 gap-0.5">
-                      <Text className="text-xs text-slate-500">
+                      <Text className="text-xs text-muted-foreground">
                         p50 / p95 latency
                       </Text>
-                      <Text className="text-sm font-semibold text-slate-900">
+                      <Text className="text-sm font-semibold text-foreground">
                         {formatSeconds(item.latency_p50_ms)} /{" "}
                         {formatSeconds(item.latency_p95_ms)}
                       </Text>
                     </View>
 
                     <View className="min-w-[130px] flex-1 gap-0.5">
-                      <Text className="text-xs text-slate-500">
+                      <Text className="text-xs text-muted-foreground">
                         Avg tokens (in / out)
                       </Text>
-                      <Text className="text-sm font-semibold text-slate-900">
+                      <Text className="text-sm font-semibold text-foreground">
                         {formatCount(item.avg_input_tokens)} /{" "}
                         {formatCount(item.avg_output_tokens)}
                       </Text>

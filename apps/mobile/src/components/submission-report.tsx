@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import { Badge, Button, ErrorBox, Muted } from "./ui";
 import { api, ApiError } from "../lib/api";
 import {
@@ -11,6 +11,8 @@ import {
 } from "../lib/types";
 import { formatDate } from "../lib/format";
 import { useSession } from "../lib/session";
+import { colors } from "@/lib/theme";
+import { Text } from "@/components/reusables/text";
 
 interface SubmissionReportProps {
   dealId: string;
@@ -140,7 +142,7 @@ export function SubmissionReport({
   if (loading && !latestSub && !checkDoc) {
     return (
       <View className="py-4 items-center justify-center">
-        <ActivityIndicator size="small" color="#4f46e5" />
+        <ActivityIndicator size="small" color={colors.primary} />
         <Muted className="text-xs mt-1">Loading submission report...</Muted>
       </View>
     );
@@ -150,38 +152,38 @@ export function SubmissionReport({
     <View className="gap-3">
       {/* Latest round info */}
       {latestSub ? (
-        <View className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+        <View className="bg-muted border border-border rounded-lg p-3">
           <View className="flex-row items-center justify-between mb-1.5 flex-wrap gap-1">
-            <Text className="text-xs font-bold uppercase tracking-wider text-slate-800">
+            <Text className="text-xs font-bold uppercase tracking-wider text-foreground">
               Latest delivery · Round {latestSub.round}
             </Text>
-            <Text className="text-xs text-slate-500">
+            <Text className="text-xs text-muted-foreground">
               {formatDate(latestSub.created_at)}
             </Text>
           </View>
 
           {latestSub.note ? (
-            <Text className="text-sm text-slate-800 mb-2">
-              <Text className="font-semibold text-slate-700">Note: </Text>
+            <Text className="text-sm text-foreground mb-2">
+              <Text className="text-xs font-semibold text-foreground">Note: </Text>
               {latestSub.note}
             </Text>
           ) : (
-            <Text className="text-xs text-slate-500 italic mb-2">
+            <Text className="text-xs text-muted-foreground italic mb-2">
               No note included
             </Text>
           )}
 
           {latestSub.files && latestSub.files.length > 0 ? (
             <View className="flex-row flex-wrap items-center gap-1.5">
-              <Text className="text-xs font-semibold text-slate-600">
+              <Text className="text-xs font-semibold text-muted-foreground">
                 Delivered files:
               </Text>
               {latestSub.files.map((file) => (
                 <View
                   key={file.id}
-                  className="bg-white border border-slate-200 rounded px-2 py-0.5"
+                  className="bg-card border border-border rounded px-2 py-0.5"
                 >
-                  <Text className="text-xs font-mono text-slate-800">
+                  <Text className="text-xs font-mono text-foreground">
                     {file.filename}
                   </Text>
                 </View>
@@ -208,9 +210,9 @@ export function SubmissionReport({
 
       {/* Waiting banner */}
       {checking && (
-        <View className="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex-row items-center gap-3">
-          <ActivityIndicator size="small" color="#4f46e5" />
-          <Text className="text-sm font-medium text-indigo-900 flex-1">
+        <View className="bg-accent border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-3">
+          <ActivityIndicator size="small" color={colors.primary} />
+          <Text className="text-sm font-medium text-primary flex-1">
             The local AI is checking the work against the contract. This can take
             1–2 minutes.
           </Text>
@@ -221,24 +223,24 @@ export function SubmissionReport({
 
       {/* Report view */}
       {report && (
-        <View className="bg-white border border-slate-200 rounded-xl p-4 gap-3 mt-1 shadow-sm">
-          <View className="flex-row items-center justify-between pb-2 border-b border-slate-100 flex-wrap gap-2">
-            <Text className="text-sm font-bold text-slate-900">
+        <View className="bg-card border border-border rounded-xl p-4 gap-3 mt-1 shadow-sm">
+          <View className="flex-row items-center justify-between pb-2 border-b border-border flex-wrap gap-2">
+            <Text className="text-sm font-bold text-foreground">
               AI Submission Check
             </Text>
             {report.summary && (
               <View className="flex-row items-center gap-2">
-                <Text className="text-xs text-emerald-700 font-semibold">
+                <Text className="text-xs text-success font-semibold">
                   {report.summary.met} met
                 </Text>
-                <Text className="text-slate-300">·</Text>
-                <Text className="text-xs text-rose-700 font-semibold">
+                <Text className="text-xs text-muted-foreground">·</Text>
+                <Text className="text-xs text-destructive font-semibold">
                   {report.summary.not_met} not met
                 </Text>
                 {report.summary.cannot_check > 0 && (
                   <>
-                    <Text className="text-slate-300">·</Text>
-                    <Text className="text-xs text-amber-700 font-semibold">
+                    <Text className="text-xs text-muted-foreground">·</Text>
+                    <Text className="text-xs text-warning font-semibold">
                       {report.summary.cannot_check} cannot check
                     </Text>
                   </>
@@ -249,13 +251,13 @@ export function SubmissionReport({
 
           {/* Rose banner for injection warning */}
           {report.injection_warning ? (
-            <View className="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+            <View className="bg-destructive-soft border border-destructive/20 rounded-xl p-3.5">
               {injectionWarningText ? (
-                <Text className="text-xs font-semibold text-rose-900 mb-1">
+                <Text className="text-xs font-semibold text-destructive mb-1">
                   {injectionWarningText}
                 </Text>
               ) : null}
-              <Text className="text-xs text-rose-800">
+              <Text className="text-xs text-destructive">
                 FreelanceGuard removed lines that looked like instructions to the AI.
               </Text>
             </View>
@@ -263,8 +265,8 @@ export function SubmissionReport({
 
           {/* Amber banner for review banner */}
           {report.review_banner ? (
-            <View className="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
-              <Text className="text-xs font-semibold text-amber-900">
+            <View className="bg-warning-soft border border-warning/20 rounded-xl p-3.5">
+              <Text className="text-xs font-semibold text-warning">
                 {report.review_banner}
               </Text>
             </View>
@@ -272,8 +274,8 @@ export function SubmissionReport({
 
           {/* Notice when AI verdicts are unavailable */}
           {!report.ai_verdicts_available && (
-            <View className="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
-              <Text className="text-xs font-semibold text-amber-900">
+            <View className="bg-warning-soft border border-warning/20 rounded-xl p-3.5">
+              <Text className="text-xs font-semibold text-warning">
                 The AI could not give verdicts this time. Please review the work
                 yourself.
               </Text>
@@ -304,14 +306,14 @@ export function SubmissionReport({
               return (
                 <View
                   key={item.item}
-                  className="bg-slate-50 border border-slate-200 rounded-lg p-3.5"
+                  className="bg-muted border border-border rounded-lg p-3.5"
                 >
                   <View className="flex-row items-start justify-between gap-2 mb-2">
                     <View className="flex-1">
-                      <Text className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-0.5">
+                      <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-0.5">
                         Criterion {item.item}
                       </Text>
-                      <Text className="text-sm font-semibold text-slate-900">
+                      <Text className="text-sm font-semibold text-foreground">
                         {item.done_when}
                       </Text>
                     </View>
@@ -319,7 +321,7 @@ export function SubmissionReport({
                   </View>
 
                   {/* Reason */}
-                  <Text className="text-xs text-slate-700 mb-2">
+                  <Text className="text-xs text-foreground mb-2">
                     {item.reason}
                   </Text>
 
@@ -329,14 +331,14 @@ export function SubmissionReport({
                       {item.evidence.map((ev, evIdx) => (
                         <View
                           key={evIdx}
-                          className="bg-slate-200/60 border border-slate-200 rounded-md p-2.5"
+                          className="bg-accent border border-border rounded-md p-2.5"
                         >
                           {ev.filename ? (
-                            <Text className="text-xs font-mono font-semibold text-slate-600 mb-0.5">
+                            <Text className="text-xs font-mono font-semibold text-muted-foreground mb-0.5">
                               {ev.filename}
                             </Text>
                           ) : null}
-                          <Text className="text-xs italic text-slate-700">
+                          <Text className="text-xs italic text-foreground">
                             "{ev.quote}"
                           </Text>
                         </View>
@@ -346,8 +348,8 @@ export function SubmissionReport({
 
                   {/* Needs review amber tag */}
                   {item.needs_review && (
-                    <View className="self-start mt-2 px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300">
-                      <Text className="text-xs font-semibold text-amber-800">
+                    <View className="self-start mt-2 px-2.5 py-0.5 rounded-full bg-warning-soft border border-warning/20">
+                      <Text className="text-xs font-semibold text-warning">
                         Needs human review
                       </Text>
                     </View>
@@ -359,8 +361,8 @@ export function SubmissionReport({
 
           {/* Sources summary if present */}
           {report.sources && report.sources.length > 0 && (
-            <View className="pt-2 border-t border-slate-100 flex-row flex-wrap items-center gap-1.5">
-              <Text className="text-xs font-semibold text-slate-500">
+            <View className="pt-2 border-t border-border flex-row flex-wrap items-center gap-1.5">
+              <Text className="text-xs font-semibold text-muted-foreground">
                 Sources:
               </Text>
               {report.sources.map((src, sIdx) => (
@@ -368,13 +370,13 @@ export function SubmissionReport({
                   key={sIdx}
                   className={`px-2 py-0.5 rounded border ${
                     src.removed
-                      ? "bg-rose-50 border-rose-200"
-                      : "bg-slate-100 border-slate-200"
+                      ? "bg-destructive-soft border-destructive/20"
+                      : "bg-muted border-border"
                   }`}
                 >
                   <Text
                     className={`text-xs font-mono ${
-                      src.removed ? "text-rose-700" : "text-slate-700"
+                      src.removed ? "text-destructive" : "text-foreground"
                     }`}
                   >
                     {src.filename}
@@ -386,12 +388,12 @@ export function SubmissionReport({
           )}
 
           {/* Bottom disclaimer and bold notice */}
-          <View className="pt-3 border-t border-slate-100">
-            <Text className="text-xs text-slate-500">
+          <View className="pt-3 border-t border-border">
+            <Text className="text-xs text-muted-foreground">
               {report.disclaimer ||
                 "Advice only. The client decides whether to approve."}
             </Text>
-            <Text className="text-xs font-bold text-slate-900 mt-1">
+            <Text className="text-xs font-bold text-foreground mt-1">
               The AI advises. You decide.
             </Text>
           </View>

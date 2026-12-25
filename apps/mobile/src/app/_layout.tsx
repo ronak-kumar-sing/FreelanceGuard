@@ -1,11 +1,17 @@
 import "../tailwind.css";
 import React from "react";
 import { ActivityIndicator, View } from "react-native";
+import { useFonts } from "expo-font";
+import { Manrope_400Regular } from "@expo-google-fonts/manrope/400Regular";
+import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
+import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
+import { Manrope_700Bold } from "@expo-google-fonts/manrope/700Bold";
 import { Redirect, Stack, useSegments } from "expo-router";
 import { SessionProvider, useSession } from "../lib/session";
 import { UserSwitcher } from "../components/user-switcher";
 import { DemoBanner } from "../components/demo-banner";
 import { VerifyBanner } from "../components/verify-banner";
+import { colors } from "@/lib/theme";
 
 function RootNavigator() {
   const { user, ready } = useSession();
@@ -13,8 +19,8 @@ function RootNavigator() {
 
   if (!ready) {
     return (
-      <View className="flex-1 items-center justify-center bg-slate-50">
-        <ActivityIndicator size="large" color="#4f46e5" />
+      <View className="flex-1 items-center justify-center bg-muted">
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -47,11 +53,11 @@ function RootNavigator() {
       screenOptions={{
         headerTitle: "FreelanceGuard",
         headerTitleStyle: {
-          fontWeight: "bold",
-          color: "#0f172a",
+          fontFamily: "Manrope_700Bold",
+          color: colors.foreground,
         },
         headerStyle: {
-          backgroundColor: "#ffffff",
+          backgroundColor: colors.primaryForeground,
         },
         headerShadowVisible: false,
       }}
@@ -139,6 +145,18 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Manrope_400Regular,
+    Manrope_500Medium,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
+  });
+
+  // Wait for the font so text does not jump. If it fails, show the app in the system font.
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
+
   return (
     <SessionProvider>
       <RootNavigator />

@@ -1,5 +1,6 @@
 import React from "react";
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
+import { colors } from "@/lib/theme";
 
 const ICONS = {
   home: { ios: "house", android: "home" },
@@ -40,7 +41,7 @@ export type IconName = keyof typeof ICONS;
 export function Icon({
   name,
   size = 20,
-  color = "#475569",
+  color = colors.mutedForeground,
 }: {
   name: IconName;
   size?: number;

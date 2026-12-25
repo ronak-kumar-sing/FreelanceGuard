@@ -27,6 +27,7 @@ import {
 } from "@/lib/types";
 import { formatDate, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { colors } from "@/lib/theme";
 
 export default function InvitesScreen() {
   const router = useRouter();
@@ -196,7 +197,7 @@ export default function InvitesScreen() {
                 <View className="flex-row items-start justify-between gap-3 flex-wrap">
                   <View className="flex-row items-start gap-3 flex-1 min-w-[200px]">
                     <View className="w-10 h-10 rounded-xl bg-destructive/10 items-center justify-center shrink-0">
-                      <Icon name="rescue" size={20} color="#e11d48" />
+                      <Icon name="rescue" size={20} color={colors.destructive} />
                     </View>
                     <View className="flex-1 min-w-0">
                       <View className="flex-row items-center gap-2 mb-1 flex-wrap">
@@ -204,7 +205,7 @@ export default function InvitesScreen() {
                         <Badge status={inv.status} />
                       </View>
                       <View className="flex-row items-center gap-1.5 min-w-0">
-                        <Icon name="clock" size={14} color="#64748b" />
+                        <Icon name="clock" size={14} color={colors.mutedForeground} />
                         <Text className="text-xs text-muted-foreground flex-1 min-w-0">
                           Answer by {formatDate(inv.expires_at)}
                         </Text>
@@ -218,7 +219,7 @@ export default function InvitesScreen() {
                       className={cn(
                         "flex-row items-center gap-1.5 px-2.5 py-1 rounded-full border self-start max-w-full",
                         brief.redaction === "ai"
-                          ? "bg-purple-50 border-purple-200"
+                          ? "bg-accent border-primary/20"
                           : "bg-muted border-border"
                       )}
                     >
@@ -226,14 +227,14 @@ export default function InvitesScreen() {
                         name="shield"
                         size={14}
                         color={
-                          brief.redaction === "ai" ? "#7e22ce" : "#475569"
+                          brief.redaction === "ai" ? colors.primary : colors.mutedForeground
                         }
                       />
                       <Text
                         className={cn(
                           "text-xs font-semibold flex-shrink",
                           brief.redaction === "ai"
-                            ? "text-purple-700"
+                            ? "text-primary"
                             : "text-foreground"
                         )}
                       >
@@ -249,7 +250,7 @@ export default function InvitesScreen() {
                 {revealed && (
                   <View className="bg-success/10 border border-success/30 rounded-xl p-3.5 flex-row items-start gap-2.5">
                     <View className="pt-0.5 shrink-0">
-                      <Icon name="verified" size={18} color="#059669" />
+                      <Icon name="verified" size={18} color={colors.success} />
                     </View>
                     <Text className="text-sm font-semibold text-success flex-1 min-w-0">
                       Now visible to you: client {revealed.client_display_name},
@@ -325,7 +326,7 @@ export default function InvitesScreen() {
                               className="flex-row items-start gap-2 pl-0.5"
                             >
                               <View className="pt-0.5 shrink-0">
-                                <Icon name="check" size={14} color="#059669" />
+                                <Icon name="check" size={14} color={colors.success} />
                               </View>
                               <Text className="text-xs text-muted-foreground flex-1 min-w-0 leading-4">
                                 {bullet}
@@ -401,7 +402,7 @@ export default function InvitesScreen() {
                 {inv.status === "accepted" && (
                   <View className="bg-success/10 border border-success/20 rounded-xl p-3 mt-1 flex-row items-start gap-2">
                     <View className="pt-0.5 shrink-0">
-                      <Icon name="verified" size={16} color="#059669" />
+                      <Icon name="verified" size={16} color={colors.success} />
                     </View>
                     <Text className="text-xs font-medium text-success flex-1 min-w-0">
                       Accepted. The client now confirms. Then you get the new
