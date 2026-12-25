@@ -206,18 +206,20 @@ A longer click-by-click script is in [`docs/DEMO.md`](docs/DEMO.md).
 
 ## Tests
 
-The tests use their own empty database. Create it once:
+The tests use their own database. Create it once:
 
 ```bash
 docker exec freelanceguard-db createdb -U freelanceguard freelanceguard_test
 ```
 
-Then:
+Then add the tables and run the checks:
 
 ```bash
 cd backend
+export TEST_DATABASE_URL=postgresql+psycopg://freelanceguard:freelanceguard@localhost:5432/freelanceguard_test
+DATABASE_URL=$TEST_DATABASE_URL uv run alembic upgrade head
 uv run ruff check . && uv run ruff format --check .
-TEST_DATABASE_URL=postgresql+psycopg://freelanceguard:freelanceguard@localhost:5432/freelanceguard_test uv run pytest
+uv run pytest
 uv run python -m tests.evals.check_regression
 ```
 
