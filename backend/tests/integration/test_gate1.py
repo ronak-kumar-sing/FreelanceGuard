@@ -88,7 +88,7 @@ def test_gate1_full_deal_by_api(client: TestClient) -> None:
     assert topup_res.status_code == 200
     balances = topup_res.json()
     assert balances["client_wallet"] == 200_000
-    assert balances["freelancer_wallet"] == 0
+    assert balances["freelancer_wallet"] is None  # the client cannot see it (D29)
     assert balances["escrow"][m1_id] == 0
     assert balances["escrow"][m2_id] == 0
 
@@ -123,19 +123,13 @@ def test_gate1_full_deal_by_api(client: TestClient) -> None:
     assert approve_fail.status_code == 409
 
     # 6. Freelancer submits both, client approves both -> completed deal and settled balances
-    sub1_res = client.post(
-        f"/deals/{deal_id}/milestones/{m1_id}/actions",
-        json={"action": "submit"},
-        headers=as_user(FREELANCER_ID),
-    )
-    assert sub1_res.status_code == 200
-
-    sub2_res = client.post(
-        f"/deals/{deal_id}/milestones/{m2_id}/actions",
-        json={"action": "submit"},
-        headers=as_user(FREELANCER_ID),
-    )
-    assert sub2_res.status_code == 200
+    for milestone_id in (m1_id, m2_id):
+        sub_res = client.post(
+            f"/deals/{deal_id}/milestones/{milestone_id}/submissions",
+            data={"note": "Delivered"},
+            headers=as_user(FREELANCER_ID),
+        )
+        assert sub_res.status_code == 201
 
     app1_res = client.post(
         f"/deals/{deal_id}/milestones/{m1_id}/actions",
@@ -154,7 +148,8 @@ def test_gate1_full_deal_by_api(client: TestClient) -> None:
     assert final_deal["status"] == "completed"
 
     final_bal = client.get(f"/deals/{deal_id}/balances", headers=as_user(CLIENT_ID)).json()
-    assert final_bal["freelancer_wallet"] == 200_000
+    earned = client.get(f"/deals/{deal_id}/balances", headers=as_user(FREELANCER_ID)).json()
+    assert earned["freelancer_wallet"] == 200_000
     assert final_bal["client_wallet"] == 0
     assert final_bal["escrow"][m1_id] == 0
     assert final_bal["escrow"][m2_id] == 0

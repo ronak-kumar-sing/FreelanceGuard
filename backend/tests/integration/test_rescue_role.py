@@ -21,6 +21,7 @@ from app.domain.rescue import RescueStatus
 from app.services.contracts import AccessDenied, ContractError, accept_version, create_deal
 from app.services.events import load_chain
 from app.services.rescue import build_role, set_role_skills, start_rescue
+from tests.integration.conftest import set_event_times
 
 NOW = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
 TODAY = date(2026, 12, 1)
@@ -324,6 +325,7 @@ def test_abandoned_funded_milestone_is_movable(db_session: Session) -> None:
     m3.status = MilestoneStatus.FUNDED
     m3.has_submission = False
     db_session.flush()
+    set_event_times(db_session, deal_row.id, NOW)
 
     # On 2026-12-30, m3 (due Dec 20 + 3 grace days) is abandoned: no freelancer event since Dec 20
     role = build_role(db_session, deal_row.id, today=date(2026, 12, 30))

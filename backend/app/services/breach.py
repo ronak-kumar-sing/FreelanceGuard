@@ -36,6 +36,11 @@ class AbandonmentFacts:
     last_freelancer_activity_on: date | None = None
 
 
+def _as_utc(dt: datetime) -> datetime:
+    """Normalize a datetime to UTC-aware."""
+    return dt.astimezone(UTC) if dt.tzinfo is not None else dt.replace(tzinfo=UTC)
+
+
 def detect_abandonment(
     session: Session,
     deal_id: UUID | str,
@@ -46,8 +51,9 @@ def detect_abandonment(
 
     Triggered only if ALL hold:
     1. Deal is locked and milestone is funded or revision.
-    2. now.date() >= due_date + abandonment_grace_days (grace from locked terms).
-    3. No event with actor_id == freelancer_id and created_at on or after the due date
+    2. now.date() >= start + abandonment_grace_days (grace from locked terms), where
+       start is the due date, or the day of the last "extend" if that is later.
+    3. No event with actor_id == freelancer_id and created_at on or after start
        (00:00 UTC of that day).
     """
     if isinstance(deal_id, str):
@@ -79,26 +85,31 @@ def detect_abandonment(
     contract_deal = deal_from_content(locked_version.content)
     grace_days = contract_deal.terms.abandonment_grace_days
 
-    due_date = milestone.due_date
-    trigger_date = due_date + timedelta(days=grace_days)
-    if now.date() < trigger_date:
-        return None
-
-    due_start = datetime(due_date.year, due_date.month, due_date.day, 0, 0, 0, tzinfo=UTC)
-
     event_stmt = select(EventRow).where(EventRow.deal_id == deal_id).order_by(EventRow.seq.asc())
     events = list(session.execute(event_stmt).scalars().all())
+
+    # The wait starts at the due date, or later at the client's last "extend" (D29).
+    due_date = milestone.due_date
+    wait_from = max(
+        [due_date]
+        + [
+            _as_utc(ev.created_at).date()
+            for ev in events
+            if ev.event_type == "milestone_extend"
+            and ev.payload.get("milestone_id") == str(milestone.id)
+        ]
+    )
+    if now.date() < wait_from + timedelta(days=grace_days):
+        return None
+
+    wait_start = datetime(wait_from.year, wait_from.month, wait_from.day, tzinfo=UTC)
 
     last_freelancer_ref: str | None = None
     last_freelancer_activity_on: date | None = None
     for ev in events:
         if ev.actor_id == deal.freelancer_id:
-            ev_dt = (
-                ev.created_at.astimezone(UTC)
-                if ev.created_at.tzinfo is not None
-                else ev.created_at.replace(tzinfo=UTC)
-            )
-            if ev_dt >= due_start:
+            ev_dt = _as_utc(ev.created_at)
+            if ev_dt >= wait_start:
                 return None
             last_freelancer_ref = f"E{ev.seq}"
             last_freelancer_activity_on = ev_dt.date()

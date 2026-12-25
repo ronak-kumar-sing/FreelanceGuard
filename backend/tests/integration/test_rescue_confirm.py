@@ -52,6 +52,7 @@ from app.services.rescue_confirm import (
     transfer_on_lock,
 )
 from app.services.submissions import create_submission
+from tests.integration.conftest import set_event_times
 
 NOW = datetime(2030, 6, 1, 9, 0, tzinfo=UTC)
 TODAY = date(2030, 6, 1)
@@ -132,6 +133,8 @@ def setup_confirm_deal(
 
     # M3: fund (past grace period 3 days from 2030-05-10; detect_abandonment triggers)
     perform_action(db_session, deal_row.id, m3.id, Action.FUND, CLIENT_ID, NOW)
+    # Before every due date, so M3 counts as abandoned whatever day the test runs.
+    set_event_times(db_session, deal_row.id, datetime(2030, 4, 1, tzinfo=UTC))
 
     # Seed candidate 1 (replacement)
     new_freelancer_id = uuid.uuid4()

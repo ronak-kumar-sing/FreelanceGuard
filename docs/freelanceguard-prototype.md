@@ -1,6 +1,6 @@
 # FreelanceGuard — Prototype Documentation
 
-Nov 12, 2026 · @Jyoti
+Nov 12, 2026 · Ronak Kumar Singh
 
 ## One-line pitch
 

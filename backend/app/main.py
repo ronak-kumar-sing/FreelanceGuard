@@ -9,13 +9,20 @@ from typing import Any, Literal
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import DataError
 from sqlalchemy.orm import Session, sessionmaker
 from starlette.middleware.cors import CORSMiddleware
 
 import app as app_package
 from app.ai.embeddings import EmbeddingClient
 from app.ai.factory import make_embedding_client
-from app.ai.llm_client import LLMClient
+from app.ai.llm_client import (
+    LLMClient,
+    LLMError,
+    LLMInputTooLong,
+    LLMOutputInvalid,
+    LLMUnavailable,
+)
 from app.api import (
     ai,
     ai_usage,
@@ -156,6 +163,24 @@ def create_app(
 
     def value_error_handler(request: Request, exc: ValueError) -> JSONResponse:
         return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+    def fixed_message_handler(code: int, detail: str):
+        def handler(request: Request, exc: Exception) -> JSONResponse:
+            logger.warning("%s on %s", type(exc).__name__, request.url.path)
+            return JSONResponse(status_code=code, content={"detail": detail})
+
+        return handler
+
+    # Endpoints that catch these keep their own answer; this covers all the others.
+    unavailable = "The AI model is not available right now"
+    for error_type, code, detail in (
+        (LLMUnavailable, 503, unavailable),
+        (LLMOutputInvalid, 502, "The AI answer was not valid. Try again."),
+        (LLMInputTooLong, 413, "The text is too long"),
+        (LLMError, 503, unavailable),
+        (DataError, 422, "Some text or numbers cannot be saved. Check your input."),
+    ):
+        application.add_exception_handler(error_type, fixed_message_handler(code, detail))
 
     application.add_exception_handler(LookupError, lookup_error_handler)
     application.add_exception_handler(AccessDenied, access_denied_handler)

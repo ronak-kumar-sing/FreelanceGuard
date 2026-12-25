@@ -140,6 +140,9 @@ export default function DealDetailScreen() {
   const [disputingMilestoneId, setDisputingMilestoneId] = useState<
     string | null
   >(null);
+  const [confirmCancelMilestoneId, setConfirmCancelMilestoneId] = useState<
+    string | null
+  >(null);
   const [milestoneErrors, setMilestoneErrors] = useState<
     Record<string, string>
   >({});
@@ -460,6 +463,32 @@ export default function DealDetailScreen() {
     }
   };
 
+  const handleGhostedChoice = async (
+    milestoneId: string,
+    action: "extend" | "cancel_refund"
+  ) => {
+    if (actingMilestoneId || disputingMilestoneId) return;
+    setActingMilestoneId(milestoneId);
+    setMilestoneErrors((prev) => ({ ...prev, [milestoneId]: "" }));
+
+    try {
+      await api<DealDetailOut>(
+        `/deals/${id}/milestones/${milestoneId}/actions`,
+        { method: "POST", json: { action } }
+      );
+      setConfirmCancelMilestoneId(null);
+      await loadDealData(true);
+    } catch (err: unknown) {
+      setMilestoneErrors((prev) => ({
+        ...prev,
+        [milestoneId]:
+          err instanceof Error ? err.message : "Failed to update milestone.",
+      }));
+    } finally {
+      setActingMilestoneId(null);
+    }
+  };
+
   const handleOpenDispute = async (milestoneId: string) => {
     if (disputingMilestoneId || actingMilestoneId) return;
     setDisputingMilestoneId(milestoneId);
@@ -560,33 +589,38 @@ export default function DealDetailScreen() {
             note="Simulated ledger: no real money moves."
           />
 
+          {/* Each side sees only its own wallet; the admin sees both. */}
           <View className="gap-1.5">
             <View className="flex-row flex-wrap gap-6">
-              <View>
-                <Text className="text-xs text-muted-foreground">
-                  Client wallet
-                </Text>
-                <Text
-                  className="text-sm font-semibold text-foreground mt-0.5"
-                  style={{ fontVariant: ["tabular-nums"] }}
-                >
-                  {formatMoney(balances.client_wallet, balances.currency)}
-                </Text>
-              </View>
-              <View>
-                <Text className="text-xs text-muted-foreground">
-                  Freelancer wallet
-                </Text>
-                <Text
-                  className="text-sm font-semibold text-foreground mt-0.5"
-                  style={{ fontVariant: ["tabular-nums"] }}
-                >
-                  {formatMoney(balances.freelancer_wallet, balances.currency)}
-                </Text>
-              </View>
+              {balances.client_wallet !== null && (
+                <View>
+                  <Text className="text-xs text-muted-foreground">
+                    {role === "client" ? "Your wallet" : "Client wallet"}
+                  </Text>
+                  <Text
+                    className="text-sm font-semibold text-foreground mt-0.5"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
+                    {formatMoney(balances.client_wallet, balances.currency)}
+                  </Text>
+                </View>
+              )}
+              {balances.freelancer_wallet !== null && (
+                <View>
+                  <Text className="text-xs text-muted-foreground">
+                    {role === "freelancer" ? "Your wallet" : "Freelancer wallet"}
+                  </Text>
+                  <Text
+                    className="text-sm font-semibold text-foreground mt-0.5"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
+                    {formatMoney(balances.freelancer_wallet, balances.currency)}
+                  </Text>
+                </View>
+              )}
             </View>
             <Text className="text-xs text-muted-foreground">
-              Wallets cover all of a person's deals.
+              A wallet covers all of a person's deals.
             </Text>
           </View>
 
@@ -1086,6 +1120,72 @@ export default function DealDetailScreen() {
                           freelancerName={freelancerName}
                           onSuccess={() => loadDealData(true)}
                         />
+                      ) : role === "client" && m.status === "ghosted" ? (
+                        /* The freelancer went silent: the client chooses. */
+                        <View className="gap-3">
+                          <Muted className="text-xs">
+                            No work and no reply. Your money is still in escrow.
+                            You can give more time, take the money back, or move
+                            the work with AI Rescue. More time restarts the
+                            grace period.
+                          </Muted>
+                          {confirmCancelMilestoneId !== m.id ? (
+                            <View className="flex-row flex-wrap items-center gap-2">
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                onPress={() => {
+                                  void handleGhostedChoice(m.id, "extend");
+                                }}
+                                loading={actingMilestoneId === m.id}
+                                disabled={
+                                  actingMilestoneId !== null ||
+                                  disputingMilestoneId !== null
+                                }
+                                title="Give more time"
+                              />
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                onPress={() => setConfirmCancelMilestoneId(m.id)}
+                                disabled={
+                                  actingMilestoneId !== null ||
+                                  disputingMilestoneId !== null
+                                }
+                                title="Cancel and get money back"
+                              />
+                            </View>
+                          ) : (
+                            <View className="bg-destructive-soft border border-destructive/20 rounded-xl p-3 gap-2.5">
+                              <Text className="text-xs font-medium text-destructive">
+                                This ends the milestone and returns the money to
+                                your wallet. You cannot undo it.
+                              </Text>
+                              <View className="flex-row flex-wrap items-center gap-2">
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  onPress={() => setConfirmCancelMilestoneId(null)}
+                                  disabled={actingMilestoneId !== null}
+                                  title="Keep milestone"
+                                />
+                                <Button
+                                  variant="danger"
+                                  size="sm"
+                                  onPress={() => {
+                                    void handleGhostedChoice(
+                                      m.id,
+                                      "cancel_refund"
+                                    );
+                                  }}
+                                  loading={actingMilestoneId === m.id}
+                                  disabled={actingMilestoneId !== null}
+                                  title="Yes, cancel milestone"
+                                />
+                              </View>
+                            </View>
+                          )}
+                        </View>
                       ) : role === "freelancer" &&
                         (m.status === "funded" || m.status === "revision") ? (
                         /* M9-03: submit */

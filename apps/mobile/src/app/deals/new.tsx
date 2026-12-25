@@ -755,6 +755,11 @@ export default function NewDealScreen() {
               </ErrorBox>
             )}
 
+            <Text className="text-xs text-muted-foreground">
+              This deal goes to Kenji, the demo freelancer. Inviting a freelancer
+              by email is not built yet.
+            </Text>
+
             <Button
               variant="primary"
               onPress={handleCreateDeal}

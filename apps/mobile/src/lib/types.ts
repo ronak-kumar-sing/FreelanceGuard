@@ -67,8 +67,9 @@ export interface DealDetailOut {
 
 export interface BalancesOut {
   currency: Currency;
-  client_wallet: number;
-  freelancer_wallet: number;
+  // Each side sees only its own wallet; the other one is null.
+  client_wallet: number | null;
+  freelancer_wallet: number | null;
   escrow: Record<string, number>;
 }
 
